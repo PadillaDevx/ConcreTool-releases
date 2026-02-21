@@ -1,0 +1,51 @@
+// Global type declarations for the Electron bridge exposed via contextBridge
+
+type AnyRecord = Record<string, unknown>
+
+interface ElectronAPI {
+    estimates: {
+        create: (payload: AnyRecord) => Promise<AnyRecord>
+        get: (id: number) => Promise<AnyRecord | null>
+        update: (id: number, payload: AnyRecord) => Promise<AnyRecord | null>
+        updateStatus: (id: number, status: string) => Promise<AnyRecord | null>
+        delete: (id: number) => Promise<{ success: boolean }>
+        list: (opts?: AnyRecord) => Promise<AnyRecord[]>
+        search: (query: string) => Promise<AnyRecord[]>
+    }
+    templates: {
+        list: () => Promise<AnyRecord[]>
+        save: (payload: AnyRecord) => Promise<AnyRecord>
+    }
+    settings: {
+        get: (key: string) => Promise<string | null>
+        getAll: () => Promise<Record<string, string>>
+        set: (key: string, value: string) => Promise<{ success: boolean }>
+        setMany: (entries: Record<string, string>) => Promise<{ success: boolean }>
+        delete: (key: string) => Promise<{ success: boolean }>
+    }
+    pdf: {
+        save: (buffer: ArrayBuffer, suggestedName: string) => Promise<{
+            success: boolean
+            filePath?: string
+            fileName?: string
+            canceled?: boolean
+            error?: string
+        }>
+        print: (buffer: ArrayBuffer) => Promise<{ success: boolean; error?: string }>
+    }
+    system: {
+        getAppVersion: () => Promise<string>
+        showSaveDialog: (opts: unknown) => Promise<{ filePath?: string; canceled: boolean }>
+        showOpenDialog: (opts: unknown) => Promise<{ filePaths: string[]; canceled: boolean }>
+        getUserDataPath: () => Promise<string>
+        readFileAsDataUrl: (filePath: string) => Promise<string>
+    }
+}
+
+declare global {
+    interface Window {
+        electronAPI: ElectronAPI
+    }
+}
+
+export { }

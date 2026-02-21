@@ -1,0 +1,197 @@
+import Database from 'better-sqlite3'
+import { app } from 'electron'
+import path from 'path'
+
+let db: Database.Database | null = null
+
+export function getDatabase(): Database.Database {
+    if (db) return db
+
+    const userDataPath = app.getPath('userData')
+    const dbPath = path.join(userDataPath, 'padilla-estimator.db')
+
+    db = new Database(dbPath)
+
+    // Enable WAL mode for better performance
+    db.pragma('journal_mode = WAL')
+    db.pragma('foreign_keys = ON')
+
+    runMigrations(db)
+
+    return db
+}
+
+export function closeDatabase(): void {
+    if (db) {
+        db.close()
+        db = null
+    }
+}
+
+function runMigrations(database: Database.Database): void {
+    // Create migrations table
+    database.exec(`
+    CREATE TABLE IF NOT EXISTS migrations (
+      id   INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT    NOT NULL UNIQUE,
+      run_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `)
+
+    const applied = database
+        .prepare('SELECT name FROM migrations')
+        .all()
+        .map((r: any) => r.name as string)
+
+    const migrations: Record<string, () => void> = {
+        '001_initial': () => migration001(database)
+    }
+
+    for (const [name, fn] of Object.entries(migrations)) {
+        if (!applied.includes(name)) {
+            fn()
+            database.prepare('INSERT INTO migrations (name) VALUES (?)').run(name)
+        }
+    }
+}
+
+function migration001(database: Database.Database): void {
+    database.exec(`
+    CREATE TABLE IF NOT EXISTS estimates (
+      id              INTEGER  PRIMARY KEY AUTOINCREMENT,
+      estimate_number TEXT     NOT NULL UNIQUE,
+      client_name     TEXT     NOT NULL DEFAULT '',
+      client_address  TEXT     NOT NULL DEFAULT '',
+      project_type    TEXT     NOT NULL DEFAULT 'regular',
+      status          TEXT     NOT NULL DEFAULT 'draft'
+                               CHECK(status IN ('draft','pending','sent','approved','rejected','pending_response')),  
+      currency        TEXT     NOT NULL DEFAULT 'USD'
+                               CHECK(currency IN ('USD','MXN')),
+      unit_system     TEXT     NOT NULL DEFAULT 'imperial'
+                               CHECK(unit_system IN ('imperial','metric')),
+      total_amount    REAL     NOT NULL DEFAULT 0,
+      data_json       TEXT     NOT NULL DEFAULT '{}',
+      notes           TEXT     NOT NULL DEFAULT '',
+      created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_estimates_number     ON estimates(estimate_number);
+    CREATE INDEX IF NOT EXISTS idx_estimates_client     ON estimates(client_name);
+    CREATE INDEX IF NOT EXISTS idx_estimates_status     ON estimates(status);
+    CREATE INDEX IF NOT EXISTS idx_estimates_created_at ON estimates(created_at);
+
+    CREATE TRIGGER IF NOT EXISTS estimates_updated_at
+      AFTER UPDATE ON estimates
+    BEGIN
+      UPDATE estimates SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+    END;
+
+    CREATE TABLE IF NOT EXISTS settings (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS templates (
+      id         INTEGER  PRIMARY KEY AUTOINCREMENT,
+      name       TEXT     NOT NULL,
+      type       TEXT     NOT NULL DEFAULT 'custom',
+      data_json  TEXT     NOT NULL DEFAULT '{}',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+  `)
+
+    // Seed default settings
+    const insertSetting = database.prepare(
+        'INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)'
+    )
+    insertSetting.run('language', 'en')
+    insertSetting.run('unitSystem', 'imperial')
+    insertSetting.run('currency', 'USD')
+    insertSetting.run('exchangeRate', '17.5')
+    insertSetting.run('theme', 'dark')
+    insertSetting.run('companyName', "Padilla's Concrete L.L.C.")
+    insertSetting.run('companyPhone', '')
+    insertSetting.run('companyAddress', '')
+    insertSetting.run('companyLogo', '')
+
+    // Seed default templates
+    seedTemplates(database)
+}
+
+function seedTemplates(database: Database.Database): void {
+    const insert = database.prepare(
+        'INSERT OR IGNORE INTO templates (name, type, data_json) VALUES (?, ?, ?)'
+    )
+
+    insert.run(
+        'Regular Slab',
+        'regular',
+        JSON.stringify({
+            projectType: 'regular',
+            sections: { demolition: { enabled: false }, materials: { items: [] } }
+        })
+    )
+
+    insert.run(
+        'Stamped Concrete',
+        'stamped',
+        JSON.stringify({
+            projectType: 'stamped',
+            sections: {
+                demolition: { enabled: false },
+                materials: {
+                    items: [
+                        { id: '1', name: 'Color', qty: 1, unitPrice: 0 },
+                        { id: '2', name: 'Stamps', qty: 1, unitPrice: 0 },
+                        { id: '3', name: 'Sealer', qty: 1, unitPrice: 0 }
+                    ]
+                }
+            }
+        })
+    )
+
+    insert.run(
+        'Demolition Only',
+        'demolition',
+        JSON.stringify({
+            projectType: 'demolition',
+            sections: { demolition: { enabled: true } }
+        })
+    )
+
+    insert.run(
+        'Driveway',
+        'driveway',
+        JSON.stringify({
+            projectType: 'driveway',
+            sections: { demolition: { enabled: true }, materials: { items: [] } }
+        })
+    )
+
+    insert.run(
+        'Patio + Sidewalk',
+        'patio_sidewalk',
+        JSON.stringify({
+            projectType: 'patio',
+            sections: { materials: { items: [] } }
+        })
+    )
+}
+
+export function getNextEstimateNumber(database: Database.Database): string {
+    const year = new Date().getFullYear()
+    const row = database
+        .prepare(
+            `SELECT estimate_number FROM estimates
+       WHERE estimate_number LIKE ?
+       ORDER BY id DESC LIMIT 1`
+        )
+        .get(`EST-${year}-%`) as { estimate_number: string } | undefined
+
+    if (!row) return `EST-${year}-001`
+
+    const parts = row.estimate_number.split('-')
+    const lastNum = parseInt(parts[2] || '0', 10)
+    return `EST-${year}-${String(lastNum + 1).padStart(3, '0')}`
+}

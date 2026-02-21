@@ -1,0 +1,161 @@
+import React from 'react'
+import { Layout, Menu, Badge, Tooltip } from 'antd'
+import {
+    AppstoreOutlined,
+    PlusCircleOutlined,
+    HistoryOutlined,
+    SettingOutlined,
+    ThunderboltOutlined,
+    AppstoreAddOutlined
+} from '@ant-design/icons'
+import { useNavigate, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useEstimatesListStore } from '../../store/estimatesListStore'
+import { useEstimateStore } from '../../store/estimateStore'
+import { useSettingsStore } from '../../store/settingsStore'
+import { defaultEstimate } from '../../types/estimate'
+import type { ProjectType } from '../../types/estimate'
+
+const { Sider } = Layout
+
+export function Sidebar() {
+    const { t } = useTranslation()
+    const navigate = useNavigate()
+    const location = useLocation()
+    const { rows } = useEstimatesListStore()
+    const setEstimate = useEstimateStore((s) => s.setEstimate)
+    const priceList = useSettingsStore((s) => s.settings.priceList)
+    const company = useSettingsStore((s) => s.settings.company)
+
+    const TEMPLATE_TYPES = ['stamped', 'regular', 'demolition', 'driveway'] as const
+
+    const menuItems = [
+        {
+            type: 'group' as const,
+            label: t('nav.principal'),
+            key: 'g-principal',
+            children: [
+                {
+                    key: '/',
+                    icon: <AppstoreOutlined />,
+                    label: t('nav.dashboard')
+                },
+                {
+                    key: '/estimate/new',
+                    icon: <PlusCircleOutlined />,
+                    label: t('nav.newEstimate')
+                },
+                {
+                    key: '/history',
+                    icon: <HistoryOutlined />,
+                    label: (
+                        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            {t('nav.history')}
+                            {rows.length > 0 && (
+                                <Badge
+                                    count={rows.length}
+                                    size="small"
+                                    style={{ backgroundColor: '#ef4444', fontSize: 10 }}
+                                />
+                            )}
+                        </span>
+                    )
+                }
+            ]
+        },
+        {
+            type: 'group' as const,
+            label: t('nav.templates').toUpperCase(),
+            key: 'g-templates',
+            children: [
+                ...TEMPLATE_TYPES.map((type) => ({
+                    key: `tpl-${type}`,
+                    icon: <ThunderboltOutlined />,
+                    label: (
+                        <Tooltip title={t(`projectTypes.${type}`)} placement="right" mouseEnterDelay={0.5}>
+                            <span>{t(`projectTypes.${type}`)}</span>
+                        </Tooltip>
+                    )
+                })),
+                {
+                    key: '/templates',
+                    icon: <AppstoreAddOutlined />,
+                    label: t('nav.allTemplates')
+                }
+            ]
+        },
+        {
+            type: 'group' as const,
+            label: t('nav.settings').toUpperCase(),
+            key: 'g-config',
+            children: [
+                {
+                    key: '/settings',
+                    icon: <SettingOutlined />,
+                    label: t('nav.settings')
+                }
+            ]
+        }
+    ]
+
+    const handleClick = ({ key }: { key: string }) => {
+        if (key.startsWith('tpl-')) {
+            const projectType = key.replace('tpl-', '') as ProjectType
+            const fresh = defaultEstimate()
+            fresh.meta.projectType = projectType
+            if (projectType === 'demolition') {
+                fresh.serviceAreas[0].demolition.enabled = true
+            }
+
+            // Apply labor rate from price list if available
+            const priceItem = priceList.find((p) => p.projectType === projectType)
+            if (priceItem && priceItem.laborRate > 0) {
+                fresh.serviceAreas.forEach((area) => {
+                    area.concrete.pricePerSqFt = priceItem.laborRate
+                })
+            }
+
+            setEstimate(fresh)
+            navigate('/estimate/new')
+        } else {
+            navigate(key)
+        }
+    }
+
+    const selectedKey =
+        location.pathname === '/'
+            ? '/'
+            : location.pathname.startsWith('/estimate')
+                ? '/estimate/new'
+                : location.pathname
+
+    return (
+        <Sider width={256} className="sidebar-container">
+            <div className="sidebar-logo">
+                <div className="sidebar-logo-icon" style={company.logoPath ? { background: 'none', padding: 0, overflow: 'hidden' } : {}}>
+                    {company.logoPath ? (
+                        <img
+                            src={company.logoPath}
+                            alt={company.name}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 10 }}
+                        />
+                    ) : (
+                        (company.name || 'C').charAt(0).toUpperCase()
+                    )}
+                </div>
+                <div>
+                    <div className="sidebar-logo-title">{company.name || "ConcreTool"}</div>
+                    <div className="sidebar-logo-subtitle">{t('app.tagline')}</div>
+                </div>
+            </div>
+
+            <Menu
+                mode="inline"
+                selectedKeys={[selectedKey]}
+                items={menuItems}
+                onClick={handleClick}
+                className="sidebar-menu"
+            />
+        </Sider>
+    )
+}

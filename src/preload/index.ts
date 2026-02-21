@@ -1,0 +1,69 @@
+import { contextBridge, ipcRenderer } from 'electron'
+
+// ─── Type helpers ────────────────────────────────────────────────────────────
+type AnyRecord = Record<string, unknown>
+
+// ─── Expose safe API to renderer ─────────────────────────────────────────────
+contextBridge.exposeInMainWorld('electronAPI', {
+    // ── Estimates ──────────────────────────────────────────────────────────────
+    estimates: {
+        create: (payload: AnyRecord) =>
+            ipcRenderer.invoke('estimates:create', payload),
+        get: (id: number) =>
+            ipcRenderer.invoke('estimates:get', id),
+        update: (id: number, payload: AnyRecord) =>
+            ipcRenderer.invoke('estimates:update', id, payload),
+        updateStatus: (id: number, status: string) =>
+            ipcRenderer.invoke('estimates:updateStatus', id, status),
+        delete: (id: number) =>
+            ipcRenderer.invoke('estimates:delete', id),
+        list: (opts?: AnyRecord) =>
+            ipcRenderer.invoke('estimates:list', opts),
+        search: (query: string) =>
+            ipcRenderer.invoke('estimates:search', query)
+    },
+
+    // ── Templates ──────────────────────────────────────────────────────────────
+    templates: {
+        list: () =>
+            ipcRenderer.invoke('templates:list'),
+        save: (payload: AnyRecord) =>
+            ipcRenderer.invoke('templates:save', payload)
+    },
+
+    // ── Settings ───────────────────────────────────────────────────────────────
+    settings: {
+        get: (key: string) =>
+            ipcRenderer.invoke('settings:get', key),
+        getAll: () =>
+            ipcRenderer.invoke('settings:getAll'),
+        set: (key: string, value: string) =>
+            ipcRenderer.invoke('settings:set', key, value),
+        setMany: (entries: Record<string, string>) =>
+            ipcRenderer.invoke('settings:setMany', entries),
+        delete: (key: string) =>
+            ipcRenderer.invoke('settings:delete', key)
+    },
+
+    // ── PDF ────────────────────────────────────────────────────────────────────
+    pdf: {
+        save: (buffer: ArrayBuffer, suggestedName: string) =>
+            ipcRenderer.invoke('pdf:save', buffer, suggestedName),
+        print: (buffer: ArrayBuffer) =>
+            ipcRenderer.invoke('pdf:print', buffer)
+    },
+
+    // ── System ─────────────────────────────────────────────────────────────────
+    system: {
+        getAppVersion: () =>
+            ipcRenderer.invoke('system:getAppVersion'),
+        showSaveDialog: (opts: unknown) =>
+            ipcRenderer.invoke('system:showSaveDialog', opts),
+        showOpenDialog: (opts: unknown) =>
+            ipcRenderer.invoke('system:showOpenDialog', opts),
+        getUserDataPath: () =>
+            ipcRenderer.invoke('system:getUserDataPath'),
+        readFileAsDataUrl: (filePath: string) =>
+            ipcRenderer.invoke('system:readFileAsDataUrl', filePath)
+    }
+})

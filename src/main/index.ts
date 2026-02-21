@@ -1,0 +1,114 @@
+import { app, BrowserWindow, shell } from 'electron'
+import { join } from 'path'
+import { applySecurityPolicy } from './security'
+import { registerEstimateHandlers } from './ipc/database'
+import { registerSettingsHandlers } from './ipc/settings'
+import { registerPdfHandlers } from './ipc/pdf'
+import { registerSystemHandlers } from './ipc/system'
+import { getDatabase, closeDatabase } from './database'
+import { setupAutoUpdater } from './updater'
+
+// ─── Prevent multiple instances ─────────────────────────────────────────────
+const gotTheLock = app.requestSingleInstanceLock()
+if (!gotTheLock) {
+    app.quit()
+} else {
+
+    let mainWindow: BrowserWindow | null = null
+
+    function createWindow(): void {
+        mainWindow = new BrowserWindow({
+            width: 1280,
+            height: 800,
+            minWidth: 1024,
+            minHeight: 680,
+            show: false,
+            title: 'Padilla Estimator',
+            titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+            trafficLightPosition: process.platform === 'darwin' ? { x: 16, y: 16 } : undefined,
+            icon: join(__dirname, '../../resources/icon.png'),
+            backgroundColor: '#0e1420',
+            webPreferences: {
+                preload: join(__dirname, '../preload/index.js'),
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: false,
+                webSecurity: true,
+                allowRunningInsecureContent: false,
+                experimentalFeatures: false
+            }
+        })
+
+        // Show window when ready (avoid white flash)
+        mainWindow.once('ready-to-show', () => {
+            mainWindow?.show()
+        })
+
+        // Cleanup reference on close
+        mainWindow.on('closed', () => {
+            mainWindow = null
+        })
+
+        // Open external links in the OS browser
+        mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+            shell.openExternal(url)
+            return { action: 'deny' }
+        })
+
+        // Load renderer
+        if (process.env['ELECTRON_RENDERER_URL']) {
+            mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
+            mainWindow.webContents.openDevTools({ mode: 'detach' })
+        } else {
+            mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+        }
+    }
+
+    // ─── App lifecycle ───────────────────────────────────────────────────────────
+    app.whenReady().then(() => {
+        try {
+            applySecurityPolicy()
+
+            // Init DB
+            getDatabase()
+
+            // Register IPC handlers
+            registerEstimateHandlers()
+            registerSettingsHandlers()
+            registerPdfHandlers()
+            registerSystemHandlers()
+
+            createWindow()
+
+            // Setup auto-updater (production only)
+            setupAutoUpdater()
+
+            app.on('activate', () => {
+                if (BrowserWindow.getAllWindows().length === 0) createWindow()
+            })
+        } catch (err) {
+            console.error('FATAL: Failed to initialize app:', err)
+        }
+    })
+
+    app.on('second-instance', () => {
+        if (mainWindow) {
+            if (mainWindow.isMinimized()) mainWindow.restore()
+            mainWindow.focus()
+        }
+    })
+
+    app.on('window-all-closed', () => {
+        if (process.platform !== 'darwin') app.quit()
+    })
+
+    // Close database on quit
+    app.on('before-quit', () => {
+        try {
+            closeDatabase()
+        } catch {
+            // Ignore — DB may not have been initialized
+        }
+    })
+
+} // end single-instance else block

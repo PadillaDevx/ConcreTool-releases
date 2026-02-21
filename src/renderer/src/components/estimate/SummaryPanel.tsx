@@ -1,0 +1,114 @@
+import React from 'react'
+import { Card, Divider, Button, Space, Typography, Spin } from 'antd'
+import { FilePdfOutlined, SaveOutlined, SendOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { useEstimateStore } from '../../store/estimateStore'
+import { useCalculations } from '../../hooks/useCalculations'
+import { useEstimateActions } from '../../hooks/useEstimateActions'
+import { usePDF } from '../../hooks/usePDF'
+import { MoneyDisplay } from '../ui/MoneyDisplay'
+
+const { Text, Title } = Typography
+
+interface SummaryRowProps {
+    label: string
+    amount: number
+    isTotal?: boolean
+}
+
+function SummaryRow({ label, amount, isTotal }: SummaryRowProps) {
+    return (
+        <div className={`flex justify-between items-center py-1 ${isTotal ? 'mt-2' : ''}`}>
+            <Text className={isTotal ? 'text-base font-semibold' : 'text-sm text-gray-600 dark:text-gray-400'}>
+                {label}
+            </Text>
+            <MoneyDisplay amountUSD={amount} size={isTotal ? 'lg' : 'sm'} muted={!isTotal} />
+        </div>
+    )
+}
+
+export function SummaryPanel() {
+    const { t } = useTranslation()
+    const { allSubtotals, grandTotal } = useCalculations()
+    const isSaving = useEstimateStore((s) => s.isSaving)
+    const current = useEstimateStore((s) => s.current)
+    const { saveEstimate, markSent } = useEstimateActions()
+    const { generateAndSave } = usePDF()
+
+    const rows = [
+        { key: 'labor', label: t('summary.labor'), amount: allSubtotals.labor },
+        { key: 'demolition', label: t('summary.demolition'), amount: allSubtotals.demolition },
+        { key: 'materials', label: t('summary.materials'), amount: allSubtotals.materials },
+        { key: 'rebar', label: t('summary.rebar'), amount: allSubtotals.rebar },
+        { key: 'gravel', label: t('summary.gravel'), amount: allSubtotals.gravel },
+        { key: 'helpers', label: t('summary.helpers'), amount: allSubtotals.helpers },
+        { key: 'concrete', label: t('summary.concrete'), amount: allSubtotals.concrete }
+    ]
+
+    return (
+        <Card
+            className="sticky top-4 shadow-md"
+            title={
+                <div className="flex items-center gap-2">
+                    <span className="text-base font-semibold">{t('estimate.summary')}</span>
+                    {current.estimateNumber && (
+                        <span className="text-xs text-gray-400">{current.estimateNumber}</span>
+                    )}
+                </div>
+            }
+        >
+            <Spin spinning={isSaving}>
+                {/* Section subtotals */}
+                <div className="space-y-0.5">
+                    {rows.map((row) => (
+                        <SummaryRow key={row.key} label={row.label} amount={row.amount} />
+                    ))}
+                </div>
+
+                <Divider className="my-3" />
+
+                {/* Grand Total */}
+                <div className="flex justify-between items-center py-3 rounded-lg bg-[var(--surface2)] px-4 -mx-1">
+                    <Title level={5} className="!mb-0">
+                        {t('estimate.grandTotal')}
+                    </Title>
+                    <MoneyDisplay amountUSD={grandTotal} size="xl" className="!text-emerald-400 dark:!text-emerald-400" />
+                </div>
+
+                <Divider className="my-4" />
+
+                {/* Actions */}
+                <Space direction="vertical" className="w-full" size="middle">
+                    <Button
+                        type="primary"
+                        icon={<SaveOutlined />}
+                        block
+                        size="large"
+                        loading={isSaving}
+                        onClick={() => saveEstimate('draft')}
+                    >
+                        {t('estimate.saveDraft')}
+                    </Button>
+                    <Button
+                        type="primary"
+                        ghost
+                        icon={<FilePdfOutlined />}
+                        block
+                        onClick={generateAndSave}
+                        disabled={isSaving}
+                    >
+                        {t('common.export')}
+                    </Button>
+                    <Button
+                        icon={<SendOutlined />}
+                        block
+                        disabled={isSaving}
+                        onClick={markSent}
+                    >
+                        {t('estimate.markSent')}
+                    </Button>
+                </Space>
+            </Spin>
+        </Card>
+    )
+}

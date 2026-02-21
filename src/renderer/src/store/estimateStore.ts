@@ -1,0 +1,261 @@
+import { create } from 'zustand'
+import { immer } from 'zustand/middleware/immer'
+import type {
+    Estimate,
+    ServiceArea,
+    ConcreteSection,
+    DemolitionSection,
+    MaterialsSection,
+    RebarSection,
+    GravelSection,
+    HelpersSection,
+    ConcretePriceSection,
+    MaterialItem
+} from '../types/estimate'
+import {
+    defaultEstimate,
+    defaultServiceArea
+} from '../types/estimate'
+import {
+    calcTotalSqFt,
+    calcTotalYards,
+    calcLaborConcrete,
+    calcDemolition,
+    calcMaterialsTotal,
+    calcLineTotal,
+    calcRebarTotal,
+    calcGravelTotal,
+    calcHelpersTotal,
+    calcConcretePrice,
+    calcGrandTotal
+} from '../utils/calculations'
+
+// ─── State shape ──────────────────────────────────────────────────────────────
+interface EstimateState {
+    current: Estimate
+    isDirty: boolean
+    isSaving: boolean
+}
+
+// ─── Actions ──────────────────────────────────────────────────────────────────
+interface EstimateActions {
+    // Whole estimate
+    setEstimate: (estimate: Estimate) => void
+    resetEstimate: () => void
+    setMeta: (meta: Partial<Estimate['meta']>) => void
+    setStatus: (status: Estimate['status']) => void
+
+    // Service areas
+    addServiceArea: (label?: string) => void
+    removeServiceArea: (areaId: string) => void
+    renameServiceArea: (areaId: string, label: string) => void
+
+    // Sections (by area id)
+    setConcrete: (areaId: string, data: Partial<ConcreteSection>) => void
+    setDemolition: (areaId: string, data: Partial<DemolitionSection>) => void
+    setMaterials: (areaId: string, data: Partial<MaterialsSection>) => void
+    addMaterialItem: (areaId: string, item: Omit<MaterialItem, 'lineTotal'>) => void
+    updateMaterialItem: (areaId: string, itemId: string, data: Partial<MaterialItem>) => void
+    removeMaterialItem: (areaId: string, itemId: string) => void
+    setRebar: (areaId: string, data: Partial<RebarSection>) => void
+    setGravel: (areaId: string, data: Partial<GravelSection>) => void
+    setHelpers: (areaId: string, data: Partial<HelpersSection>) => void
+    setConcretePrice: (areaId: string, data: Partial<ConcretePriceSection>) => void
+
+    // Computed
+    recalculate: () => void
+    setSaving: (v: boolean) => void
+}
+
+// ─── Recalculation helper ─────────────────────────────────────────────────────
+function recalcArea(area: ServiceArea): ServiceArea {
+    // Concrete
+    const sqFt = calcTotalSqFt(area.concrete.length, area.concrete.width)
+    const yards = calcTotalYards(sqFt, area.concrete.thickness)
+    const labor = calcLaborConcrete(area.concrete.pricePerSqFt, sqFt)
+    area.concrete.totalSqFt = sqFt
+    area.concrete.totalYards = yards
+    area.concrete.laborTotal = labor
+
+    // Demolition
+    if (area.demolition.enabled) {
+        const demoSqFt = calcTotalSqFt(area.demolition.length, area.demolition.width)
+        const demoTotal = calcDemolition(
+            area.demolition.length,
+            area.demolition.width,
+            area.demolition.pricePerSqFt
+        )
+        area.demolition.totalSqFt = demoSqFt
+        area.demolition.demolitionTotal = demoTotal
+    } else {
+        area.demolition.totalSqFt = 0
+        area.demolition.demolitionTotal = 0
+    }
+
+    // Materials
+    area.materials.items = area.materials.items.map((item) => ({
+        ...item,
+        lineTotal: calcLineTotal(item.qty, item.unitPrice)
+    }))
+    area.materials.materialsTotal = calcMaterialsTotal(area.materials.items)
+
+    // Rebar
+    area.rebar.rebarTotal = calcRebarTotal(area.rebar.pieces, area.rebar.costPerPiece)
+
+    // Gravel
+    area.gravel.gravelTotal = area.gravel.enabled
+        ? calcGravelTotal(area.gravel.quantity, area.gravel.pricePerTrailer, area.gravel.trailers)
+        : 0
+
+    // Helpers
+    area.helpers.helpersTotal = calcHelpersTotal(area.helpers.helpers, area.helpers.gas)
+
+    // Concrete price (uses yards from concrete section)
+    area.concretePrice.totalYards = yards
+    area.concretePrice.concreteTotal = calcConcretePrice(yards, area.concretePrice.pricePerYard)
+
+    // Area subtotal
+    area.areaSubtotal = calcGrandTotal({
+        laborConcrete: labor,
+        demolition: area.demolition.demolitionTotal,
+        materials: area.materials.materialsTotal,
+        rebar: area.rebar.rebarTotal,
+        gravel: area.gravel.gravelTotal,
+        helpers: area.helpers.helpersTotal,
+        concretePrice: area.concretePrice.concreteTotal
+    })
+
+    return area
+}
+
+/**
+ * Recalculate grandTotal from all service area subtotals.
+ * Call inside any `set()` callback after `recalcArea()`.
+ */
+function updateGrandTotal(s: EstimateState): void {
+    s.current.grandTotal = s.current.serviceAreas.reduce(
+        (sum: number, a: { areaSubtotal: number }) => sum + a.areaSubtotal, 0
+    )
+}
+
+/**
+ * Common pattern: find an area by id, run an updater, recalculate, mark dirty.
+ * Eliminates the repeated find → update → recalc → grandTotal → isDirty boilerplate.
+ */
+function withAreaUpdate(
+    s: EstimateState,
+    areaId: string,
+    updater: (area: ServiceArea) => void
+): void {
+    const area = s.current.serviceAreas.find((a: { id: string }) => a.id === areaId)
+    if (!area) return
+    updater(area)
+    recalcArea(area)
+    updateGrandTotal(s)
+    s.isDirty = true
+}
+
+// ─── Store ────────────────────────────────────────────────────────────────────
+export const useEstimateStore = create<EstimateState & EstimateActions>()(
+    immer((set, get) => ({
+        current: defaultEstimate(),
+        isDirty: false,
+        isSaving: false,
+
+        setEstimate: (estimate) =>
+            set((s) => {
+                s.current = estimate
+                s.isDirty = false
+            }),
+
+        resetEstimate: () =>
+            set((s) => {
+                s.current = defaultEstimate()
+                s.isDirty = false
+            }),
+
+        setMeta: (meta) =>
+            set((s) => {
+                Object.assign(s.current.meta, meta)
+                s.isDirty = true
+            }),
+
+        setStatus: (status) =>
+            set((s) => {
+                s.current.status = status
+                s.isDirty = true
+            }),
+
+        addServiceArea: (label) =>
+            set((s) => {
+                const n = s.current.serviceAreas.length + 1
+                s.current.serviceAreas.push(defaultServiceArea(label ?? `Area ${n}`))
+                s.isDirty = true
+            }),
+
+        removeServiceArea: (areaId) =>
+            set((s) => {
+                if (s.current.serviceAreas.length <= 1) return
+                s.current.serviceAreas = s.current.serviceAreas.filter((a: { id: string }) => a.id !== areaId)
+                updateGrandTotal(s)
+                s.isDirty = true
+            }),
+
+        renameServiceArea: (areaId, label) =>
+            set((s) => {
+                const area = s.current.serviceAreas.find((a: { id: string }) => a.id === areaId)
+                if (area) {
+                    area.label = label
+                    s.isDirty = true
+                }
+            }),
+
+        setConcrete: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.concrete, data))),
+
+        setDemolition: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.demolition, data))),
+
+        setMaterials: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.materials, data))),
+
+        addMaterialItem: (areaId, item) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => {
+                a.materials.items.push({ ...item, lineTotal: calcLineTotal(item.qty, item.unitPrice) })
+            })),
+
+        updateMaterialItem: (areaId, itemId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => {
+                const item = a.materials.items.find((i: { id: string }) => i.id === itemId)
+                if (item) Object.assign(item, data)
+            })),
+
+        removeMaterialItem: (areaId, itemId) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => {
+                a.materials.items = a.materials.items.filter((i: { id: string }) => i.id !== itemId)
+            })),
+
+        setRebar: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.rebar, data))),
+
+        setGravel: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.gravel, data))),
+
+        setHelpers: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.helpers, data))),
+
+        setConcretePrice: (areaId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.concretePrice, data))),
+
+        recalculate: () =>
+            set((s) => {
+                s.current.serviceAreas = s.current.serviceAreas.map(recalcArea)
+                updateGrandTotal(s)
+            }),
+
+        setSaving: (v) =>
+            set((s) => {
+                s.isSaving = v
+            })
+    }))
+)

@@ -1,0 +1,50 @@
+import type { Currency, UnitSystem, ProjectType } from './estimate'
+
+export type Theme = 'light' | 'dark'
+export type Language = 'en' | 'es'
+
+export interface CompanyInfo {
+    name: string
+    phone: string
+    address: string
+    logoPath: string
+}
+
+export interface PriceListItem {
+    projectType: ProjectType
+    laborRate: number  // USD per sq ft
+}
+
+export interface AppSettings {
+    language: Language
+    unitSystem: UnitSystem
+    currency: Currency
+    exchangeRate: number
+    theme: Theme
+    company: CompanyInfo
+    priceList: PriceListItem[]
+}
+
+export const defaultSettings: AppSettings = {
+    language: 'en',
+    unitSystem: 'imperial',
+    currency: 'USD',
+    exchangeRate: 17.5,
+    theme: 'dark',
+    company: {
+        name: "Padilla's Concrete L.L.C.",
+        phone: '',
+        address: '',
+        logoPath: ''
+    },
+    priceList: [
+        { projectType: 'regular', laborRate: 0 },
+        { projectType: 'stamped', laborRate: 0 },
+        { projectType: 'demolition', laborRate: 0 },
+        { projectType: 'driveway', laborRate: 0 },
+        { projectType: 'patio', laborRate: 0 },
+        { projectType: 'sidewalk', laborRate: 0 },
+        { projectType: 'steps', laborRate: 0 },
+        { projectType: 'custom', laborRate: 0 }
+    ]
+}

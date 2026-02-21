@@ -1,0 +1,71 @@
+{
+    "name": "concretool",
+    "version": "0.1.0",
+    "description": "Professional concrete estimation desktop app for Padilla's Concrete L.L.C.",
+    "main": "./out/main/index.js",
+    "license": "MIT",
+    "author": {
+        "name": "Padilla's Concrete L.L.C."
+    },
+    "engines": {
+        "node": ">=18",
+        "npm": ">=9"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/PadillaDevx/ConcreTool-app.git"
+    },
+    "keywords": [
+        "concrete",
+        "estimator",
+        "construction",
+        "electron",
+        "desktop-app"
+    ],
+    "scripts": {
+        "start": "electron-vite dev",
+        "dev": "electron-vite dev",
+        "build": "electron-vite build && electron-builder",
+        "build:only": "electron-vite build",
+        "preview": "electron-vite preview",
+        "lint": "eslint . --ext .ts,.tsx",
+        "postinstall": "electron-rebuild -f -w better-sqlite3",
+        "dist:win": "electron-vite build && electron-builder --win",
+        "dist:mac": "electron-vite build && electron-builder --mac",
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "@ant-design/icons": "^5.3.7",
+        "@react-pdf/renderer": "^3.4.0",
+        "antd": "^5.16.1",
+        "better-sqlite3": "^9.4.3",
+        "dayjs": "^1.11.10",
+        "electron-updater": "^6.8.3",
+        "i18next": "^23.10.1",
+        "immer": "^11.1.4",
+        "react": "^18.3.1",
+        "react-dom": "^18.3.1",
+        "react-i18next": "^14.1.1",
+        "react-router-dom": "^6.23.0",
+        "zustand": "^4.5.2"
+    },
+    "devDependencies": {
+        "@types/better-sqlite3": "^7.6.10",
+        "@types/node": "^20.12.7",
+        "@types/react": "^18.3.1",
+        "@types/react-dom": "^18.3.0",
+        "@vitejs/plugin-react": "^4.2.1",
+        "autoprefixer": "^10.4.19",
+        "electron": "^30.0.1",
+        "electron-builder": "^24.13.3",
+        "electron-rebuild": "^3.2.9",
+        "electron-vite": "^2.1.0",
+        "eslint": "^8.57.0",
+        "postcss": "^8.4.38",
+        "tailwindcss": "^3.4.3",
+        "typescript": "^5.4.5",
+        "vite": "^5.2.11",
+        "vitest": "^4.0.18"
+    }
+}

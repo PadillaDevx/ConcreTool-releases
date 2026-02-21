@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS custom properties ─────────────────────────────────────────── */
+:root {
+    /* dark mode defaults (tema por defecto) */
+    --brand: #ef4444;
+    --brand-hover: #dc2626;
+    --bg: #0b1018;
+    --surface: #131b28;
+    --surface2: #1a2636;
+    --border: #2a3a52;
+    --text: #dde6f5;
+    --text2: #7d95b8;
+
+    /* calc readonly fields — azul suave (campos calculados) */
+    --calc-bg: transparent;
+    --calc-border: #3b82f6;
+    --calc-text: #93c5fd;
+}
+
+:root:not(.dark) {
+    --brand: #ef4444;
+    --brand-hover: #dc2626;
+    --bg: #f0f4fa;
+    --surface: #ffffff;
+    --surface2: #f5f8fe;
+    --border: #d8e2f0;
+    --text: #1a2540;
+    --text2: #4a6080;
+
+    /* calc readonly fields — azul suave (campos calculados) */
+    --calc-bg: transparent;
+    --calc-border: #3b82f6;
+    --calc-text: #1d4ed8;
+}
+
+/* ── Base resets ────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #0b1018;
+    color: #dde6f5;
+}
+
+.dark body {
+    background: #0b1018;
+    color: #dde6f5;
+}
+
+.ant-layout {
+    height: 100%;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────────── */
+/* ── Smooth transitions for cards and buttons ──────────────────────── */
+.ant-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.ant-btn {
+    transition: all 0.15s ease;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────────── */
+.sidebar-container {
+    border-right: 1px solid #2a3a52;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+:root:not(.dark) .sidebar-container {
+    border-right-color: #d8e2f0;
+}
+
+.sidebar-container .ant-layout-sider-children {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #2a3a52;
+    margin-bottom: 4px;
+    -webkit-app-region: drag;
+}
+
+:root:not(.dark) .sidebar-logo {
+    border-bottom-color: #d8e2f0;
+}
+
+.sidebar-logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.sidebar-logo-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #dde6f5;
+}
+
+:root:not(.dark) .sidebar-logo-title {
+    color: #1a2540;
+}
+
+.sidebar-logo-subtitle {
+    font-size: 11px;
+    color: #435570;
+    line-height: 1.2;
+}
+
+:root:not(.dark) .sidebar-logo-subtitle {
+    color: #8da0be;
+}
+
+.sidebar-menu {
+    flex: 1;
+    border-inline-end: none !important;
+}
+
+.sidebar-menu .ant-menu-item-group-title {
+    text-transform: uppercase;
+    font-size: 11px !important;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding-left: 24px !important;
+    margin-top: 4px;
+}
+
+.sidebar-menu .ant-menu-item {
+    border-radius: 0 !important;
+    margin-inline: 0 !important;
+    width: 100% !important;
+}
+
+.sidebar-menu .ant-menu-item-selected {
+    border-left: 3px solid var(--brand) !important;
+}
+
+/* ── Topbar ────────────────────────────────────────────────────────── */
+.topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+    height: 56px !important;
+    line-height: normal !important;
+    border-bottom: 1px solid #2a3a52;
+    -webkit-app-region: drag;
+}
+
+:root:not(.dark) .topbar {
+    border-bottom-color: #d8e2f0;
+}
+
+.topbar>* {
+    -webkit-app-region: no-drag;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.topbar-search {
+    width: 200px;
+}
+
+/* ── Stat cards ────────────────────────────────────────────────────── */
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand) !important;
+}
+
+.stat-card .ant-statistic-title {
+    font-size: 13px;
+}
+
+/* ── Calc readonly (campos calculados — rojo de marca) ──────────── */
+.calc-readonly.ant-input-number,
+.calc-readonly .ant-input-number {
+    background-color: var(--calc-bg) !important;
+    border-color: var(--calc-border) !important;
+}
+
+.calc-readonly .ant-input-number-input,
+.calc-readonly.ant-input-number .ant-input-number-input {
+    background-color: var(--calc-bg) !important;
+    color: var(--calc-text) !important;
+    font-weight: 600;
+}
+
+.calc-readonly .ant-input-number-suffix {
+    color: var(--calc-text) !important;
+    opacity: 0.7;
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2a3a52;
+    border-radius: 3px;
+    transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3a4f6e;
+}
+
+:root:not(.dark) ::-webkit-scrollbar-thumb {
+    background: #d8e2f0;
+}
+
+:root:not(.dark) ::-webkit-scrollbar-thumb:hover {
+    background: #b0c4de;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background: #2a3a52;
+}

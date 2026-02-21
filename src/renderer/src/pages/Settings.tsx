@@ -1,0 +1,265 @@
+import React, { useEffect, useState } from 'react'
+import {
+    Tabs, Form, Input, Select, InputNumber, Button, Typography,
+    Divider, Space, Table
+} from 'antd'
+import { UploadOutlined, SaveOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { useSettingsStore } from '../store/settingsStore'
+import { notifySuccess, notifyError } from '../utils/appModals'
+import type { PriceListItem } from '../types/settings'
+import type { ProjectType } from '../types/estimate'
+
+const { Title, Text } = Typography
+
+export function Settings() {
+    const { t } = useTranslation()
+    const { settings, setLanguage, setTheme, setUnitSystem, setCurrency, setExchangeRate, setCompany, setPriceList } = useSettingsStore()
+    const [appVersion, setAppVersion] = useState('')
+    const [editablePrices, setEditablePrices] = useState<PriceListItem[]>([])
+
+    useEffect(() => {
+        window.electronAPI.system.getAppVersion().then(setAppVersion)
+    }, [])
+
+    useEffect(() => {
+        setEditablePrices(settings.priceList)
+    }, [settings.priceList])
+
+    const tabItems = [
+        {
+            key: 'appearance',
+            label: t('settings.appearance'),
+            children: (
+                <Form layout="vertical" style={{ maxWidth: 480 }}>
+                    <Form.Item label={t('settings.language')}>
+                        <Select
+                            value={settings.language}
+                            onChange={(v) => setLanguage(v)}
+                            options={[
+                                { value: 'en', label: 'English' },
+                                { value: 'es', label: 'Español' }
+                            ]}
+                        />
+                    </Form.Item>
+                    <Form.Item label={t('settings.theme')}>
+                        <Select
+                            value={settings.theme}
+                            onChange={(v) => setTheme(v)}
+                            options={[
+                                { value: 'light', label: `☀ ${t('settings.light')}` },
+                                { value: 'dark', label: `🌙 ${t('settings.dark')}` }
+                            ]}
+                        />
+                    </Form.Item>
+                </Form>
+            )
+        },
+        {
+            key: 'units',
+            label: t('settings.unitsAndCurrency'),
+            children: (
+                <Form layout="vertical" style={{ maxWidth: 480 }}>
+                    <Form.Item label={t('settings.unitSystem')}>
+                        <Select
+                            value={settings.unitSystem}
+                            onChange={(v) => setUnitSystem(v)}
+                            options={[
+                                { value: 'imperial', label: t('settings.imperial') },
+                                { value: 'metric', label: t('settings.metric') }
+                            ]}
+                        />
+                    </Form.Item>
+                    <Form.Item label={t('settings.currency')}>
+                        <Select
+                            value={settings.currency}
+                            onChange={(v) => setCurrency(v)}
+                            options={[
+                                { value: 'USD', label: t('settings.usd') },
+                                { value: 'MXN', label: t('settings.mxn') }
+                            ]}
+                        />
+                    </Form.Item>
+                    <Form.Item label={t('settings.exchangeRate')}>
+                        <InputNumber
+                            value={settings.exchangeRate}
+                            min={1}
+                            step={0.5}
+                            precision={2}
+                            onChange={(v) => setExchangeRate(v ?? 17.5)}
+                            style={{ width: '100%' }}
+                            addonBefore="$1 USD ="
+                            addonAfter="MXN"
+                        />
+                    </Form.Item>
+                </Form>
+            )
+        },
+        {
+            key: 'company',
+            label: t('settings.company'),
+            children: (
+                <Form layout="vertical" style={{ maxWidth: 480 }}>
+                    <Form.Item label={t('settings.companyName')}>
+                        <Input
+                            value={settings.company.name}
+                            onChange={(e) => setCompany({ name: e.target.value })}
+                        />
+                    </Form.Item>
+                    <Form.Item label={t('settings.companyPhone')}>
+                        <Input
+                            value={settings.company.phone}
+                            onChange={(e) => setCompany({ phone: e.target.value })}
+                        />
+                    </Form.Item>
+                    <Form.Item label={t('settings.companyAddress')}>
+                        <Input.TextArea
+                            rows={2}
+                            value={settings.company.address}
+                            onChange={(e) => setCompany({ address: e.target.value })}
+                        />
+                    </Form.Item>
+                    <Form.Item label={t('settings.companyLogo')}>
+                        <Space direction="vertical" size="small">
+                            <Space>
+                                <Button
+                                    icon={<UploadOutlined />}
+                                    onClick={async () => {
+                                        const result = await window.electronAPI.system.showOpenDialog({
+                                            filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'svg'] }],
+                                            properties: ['openFile']
+                                        })
+                                        if (!result.canceled && result.filePaths[0]) {
+                                            const dataUrl = await window.electronAPI.system.readFileAsDataUrl(result.filePaths[0])
+                                            // Validate size (~500 KB base64 limit)
+                                            if (dataUrl.length > 700_000) {
+                                                notifyError(t('settings.logoTooLarge'))
+                                                return
+                                            }
+                                            setCompany({ logoPath: dataUrl })
+                                            notifySuccess(t('settings.logoUpdated'))
+                                        }
+                                    }}
+                                >
+                                    {t('settings.uploadLogo')}
+                                </Button>
+                                {settings.company.logoPath && (
+                                    <Button
+                                        danger
+                                        type="text"
+                                        size="small"
+                                        onClick={() => {
+                                            setCompany({ logoPath: '' })
+                                            notifySuccess(t('settings.logoRemoved'))
+                                        }}
+                                    >
+                                        {t('settings.removeLogo')}
+                                    </Button>
+                                )}
+                            </Space>
+                            {settings.company.logoPath && (
+                                <img
+                                    src={settings.company.logoPath}
+                                    alt="Logo"
+                                    style={{ maxWidth: 120, maxHeight: 80, objectFit: 'contain', borderRadius: 6, border: '1px solid #d9d9d9' }}
+                                />
+                            )}
+                        </Space>
+                    </Form.Item>
+                </Form>
+            )
+        },
+        {
+            key: 'priceList',
+            label: t('settings.priceList'),
+            children: (
+                <div style={{ maxWidth: 720 }}>
+                    <Text type="secondary" className="block mb-4">
+                        {t('settings.priceListDescription')}
+                    </Text>
+                    <Table
+                        dataSource={editablePrices}
+                        rowKey="projectType"
+                        pagination={false}
+                        size="small"
+                        columns={[
+                            {
+                                title: t('client.projectType'),
+                                dataIndex: 'projectType',
+                                key: 'projectType',
+                                render: (v: ProjectType) => t(`projectTypes.${v}`)
+                            },
+                            {
+                                title: t('settings.laborRatePerSqFt'),
+                                dataIndex: 'laborRate',
+                                key: 'laborRate',
+                                width: 200,
+                                render: (v: number, record: PriceListItem) => (
+                                    <InputNumber
+                                        value={v}
+                                        min={0}
+                                        step={0.5}
+                                        precision={2}
+                                        addonBefore="$"
+                                        style={{ width: '100%' }}
+                                        onChange={(newVal) => {
+                                            setEditablePrices(
+                                                editablePrices.map((item) =>
+                                                    item.projectType === record.projectType
+                                                        ? { ...item, laborRate: newVal ?? 0 }
+                                                        : item
+                                                )
+                                            )
+                                        }}
+                                    />
+                                )
+                            }
+                        ]}
+                    />
+                    <Button
+                        type="primary"
+                        icon={<SaveOutlined />}
+                        className="mt-4"
+                        onClick={() => {
+                            setPriceList(editablePrices)
+                            notifySuccess(t('settings.pricesUpdated'))
+                        }}
+                    >
+                        {t('common.save')}
+                    </Button>
+                </div>
+            )
+        },
+        {
+            key: 'about',
+            label: t('settings.about'),
+            children: (
+                <div style={{ maxWidth: 480 }}>
+                    <Divider orientation="left">{t('app.name')}</Divider>
+                    <p>
+                        <Text strong>{t('settings.version')}: </Text>
+                        <Text
+                            copyable
+                            className="font-mono"
+                        >
+                            {appVersion || '0.1.0'}
+                        </Text>
+                    </p>
+                    <p><Text strong>{t('settings.aboutCompany')}: </Text><Text>{settings.company.name || 'ConcreTool'}</Text></p>
+                    <p><Text type="secondary">{t('settings.aboutDescription')}</Text></p>
+                </div>
+            )
+        }
+    ]
+
+    return (
+        <div>
+            <Title level={4} className="mb-6">{t('settings.title')}</Title>
+            <Tabs
+                tabPosition="left"
+                items={tabItems}
+                style={{ minHeight: 400 }}
+            />
+        </div>
+    )
+}

@@ -1,0 +1,390 @@
+import React from 'react'
+import {
+    Document,
+    Page,
+    View,
+    Text,
+    StyleSheet,
+    Image
+} from '@react-pdf/renderer'
+import type { Estimate, ServiceArea } from '../types/estimate'
+import type { AppSettings } from '../types/settings'
+import {
+    lengthToDisplay,
+    areaToDisplay,
+    volumeToDisplay,
+    thicknessToDisplay,
+    getUnitLabel
+} from './units'
+
+// ─── Brand ───────────────────────────────────────────────────────────────────
+const BRAND_COLOR = '#ef4444'
+const DARK = '#1a1a1a'
+const GRAY = '#6b7280'
+const LIGHT = '#f3f4f6'
+const WHITE = '#ffffff'
+
+// ─── Styles ──────────────────────────────────────────────────────────────────
+const s = StyleSheet.create({
+    page: { fontFamily: 'Helvetica', fontSize: 9, color: DARK, padding: 40, backgroundColor: WHITE },
+
+    // Header
+    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 },
+    logo: { width: 80, height: 60, objectFit: 'contain' },
+    companyBlock: { alignItems: 'flex-end' },
+    companyName: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
+    companyDetail: { fontSize: 8, color: GRAY, marginTop: 2 },
+
+    // Estimate Info
+    infoRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
+    infoBox: { backgroundColor: LIGHT, borderRadius: 4, padding: 10, width: '48%' },
+    infoLabel: { fontSize: 7, color: GRAY, textTransform: 'uppercase', letterSpacing: 0.5 },
+    infoValue: { fontSize: 10, fontFamily: 'Helvetica-Bold', marginTop: 2 },
+    infoValueSmall: { fontSize: 9, marginTop: 2 },
+
+    // Section
+    sectionTitle: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: WHITE, backgroundColor: BRAND_COLOR, padding: '5 8', borderRadius: 3, marginBottom: 4, marginTop: 10 },
+    areaHeader: { fontSize: 11, fontFamily: 'Helvetica-Bold', color: DARK, borderBottomWidth: 2, borderBottomColor: BRAND_COLOR, paddingBottom: 4, marginTop: 16, marginBottom: 8 },
+
+    // Table
+    table: { marginBottom: 8 },
+    tableHeader: { flexDirection: 'row', backgroundColor: DARK, color: WHITE, padding: '4 6', borderRadius: 2 },
+    tableRow: { flexDirection: 'row', padding: '3 6', borderBottomWidth: 0.5, borderBottomColor: '#e5e7eb' },
+    tableRowAlt: { flexDirection: 'row', padding: '3 6', backgroundColor: LIGHT, borderBottomWidth: 0.5, borderBottomColor: '#e5e7eb' },
+    colHeaderText: { fontSize: 7, fontFamily: 'Helvetica-Bold', color: WHITE },
+    colText: { fontSize: 8 },
+    colRight: { textAlign: 'right' },
+
+    // Widths
+    w30: { width: '30%' },
+    w20: { width: '20%' },
+    w15: { width: '15%' },
+    w25: { width: '25%' },
+
+    // Subtotal
+    subtotalRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: '4 6', borderTopWidth: 1, borderTopColor: BRAND_COLOR },
+    subtotalLabel: { fontSize: 8, color: GRAY, marginRight: 20 },
+    subtotalValue: { fontSize: 9, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
+
+    // Grand Total
+    totalBox: { marginTop: 20, padding: 14, backgroundColor: BRAND_COLOR, borderRadius: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    totalLabel: { fontSize: 14, fontFamily: 'Helvetica-Bold', color: WHITE },
+    totalValue: { fontSize: 20, fontFamily: 'Helvetica-Bold', color: WHITE },
+
+    // Footer
+    footer: { position: 'absolute', bottom: 24, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: '#e5e7eb', paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between' },
+    footerText: { fontSize: 7, color: GRAY },
+    pageNum: { fontSize: 7, color: GRAY }
+})
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function makeFmt(currency: string, rate: number) {
+    return (usd: number): string => {
+        const amount = currency === 'MXN' ? usd * rate : usd
+        if (currency === 'MXN') {
+            return `MX$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        }
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+    }
+}
+
+function fmtNum(val: number, decimals = 2): string {
+    return val.toFixed(decimals)
+}
+
+// ─── Area Section ─────────────────────────────────────────────────────────────
+function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
+    area: ServiceArea
+    currency: string
+    lang: string
+    unitSystem: string
+    exchangeRate: number
+}) {
+    const isES = lang === 'es'
+    const isMetric = unitSystem === 'metric'
+    const fmt = makeFmt(currency, exchangeRate)
+    const c = area.concrete
+    const d = area.demolition
+    const m = area.materials
+    const r = area.rebar
+    const g = area.gravel
+    const h = area.helpers
+    const cp = area.concretePrice
+
+    // Unit labels
+    const lenLabel = getUnitLabel('length', unitSystem as 'imperial' | 'metric')
+    const areaLabel = getUnitLabel('area', unitSystem as 'imperial' | 'metric')
+    const volLabel = getUnitLabel('volume', unitSystem as 'imperial' | 'metric')
+    const thkLabel = getUnitLabel('thickness', unitSystem as 'imperial' | 'metric')
+
+    // Display conversions
+    const dispLen = (ft: number) => fmtNum(lengthToDisplay(ft, unitSystem as 'imperial' | 'metric'))
+    const dispArea = (sqft: number) => fmtNum(areaToDisplay(sqft, unitSystem as 'imperial' | 'metric'))
+    const dispVol = (yd3: number) => fmtNum(volumeToDisplay(yd3, unitSystem as 'imperial' | 'metric'))
+    const dispThk = (inches: number) => fmtNum(thicknessToDisplay(inches, unitSystem as 'imperial' | 'metric'))
+
+    return (
+        <View>
+            <Text style={s.areaHeader}>{area.label}</Text>
+
+            {/* Concrete */}
+            {c.totalSqFt > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Concreto' : 'Concrete'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Item' : 'Item'}</Text>
+                            <Text style={[s.colHeaderText, { width: '70%' }, s.colRight]}>{isES ? 'Valor' : 'Value'}</Text>
+                        </View>
+                        {[
+                            [isES ? 'Dimensiones' : 'Dimensions', `${dispLen(c.length)} × ${dispLen(c.width)} ${lenLabel}`],
+                            [isES ? 'Área total' : 'Total area', `${dispArea(c.totalSqFt)} ${areaLabel}`],
+                            [isES ? 'Espesor' : 'Thickness', `${dispThk(c.thickness)} ${thkLabel}`],
+                            [isES ? 'Total yardas' : 'Total yards', `${dispVol(c.totalYards)} ${isMetric ? 'm³' : 'yd³'}`],
+                            [isES ? 'Mano de obra' : 'Labor', fmt(c.laborTotal)]
+                        ].map(([label, value], i) => (
+                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                <Text style={[s.colText, s.w30]}>{label}</Text>
+                                <Text style={[s.colText, { width: '70%' }, s.colRight]}>{value}</Text>
+                            </View>
+                        ))}
+                    </View>
+                </>
+            )}
+
+            {/* Demolition */}
+            {d.enabled && d.demolitionTotal > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Demolición' : 'Demolition'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Área' : 'Area'}</Text>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? `Precio/${areaLabel}` : `Price/${areaLabel}`}</Text>
+                            <Text style={[s.colHeaderText, { width: '45%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                        </View>
+                        <View style={s.tableRow}>
+                            <Text style={[s.colText, s.w30]}>{dispArea(d.totalSqFt)} {areaLabel}</Text>
+                            <Text style={[s.colText, s.w25]}>{fmt(d.pricePerSqFt)}</Text>
+                            <Text style={[s.colText, { width: '45%' }, s.colRight]}>{fmt(d.demolitionTotal)}</Text>
+                        </View>
+                    </View>
+                </>
+            )}
+
+            {/* Materials */}
+            {m.items.length > 0 && m.materialsTotal > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Materiales' : 'Materials'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Descripción' : 'Description'}</Text>
+                            <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Cant.' : 'Qty'}</Text>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Precio unit.' : 'Unit price'}</Text>
+                            <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                        </View>
+                        {m.items.map((item, i) => (
+                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                <Text style={[s.colText, s.w30]}>{item.name}</Text>
+                                <Text style={[s.colText, s.w20]}>{fmtNum(item.qty, 0)}</Text>
+                                <Text style={[s.colText, s.w25]}>{fmt(item.unitPrice)}</Text>
+                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(item.lineTotal)}</Text>
+                            </View>
+                        ))}
+                    </View>
+                </>
+            )}
+
+            {/* Rebar */}
+            {r.pieces > 0 && r.rebarTotal > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Varilla' : 'Rebar'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Tamaño' : 'Size'}</Text>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Pzas.' : 'Pieces'}</Text>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Precio/pza.' : 'Price/pc'}</Text>
+                            <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                        </View>
+                        <View style={s.tableRow}>
+                            <Text style={[s.colText, s.w25]}>{r.size}</Text>
+                            <Text style={[s.colText, s.w25]}>{r.pieces}</Text>
+                            <Text style={[s.colText, s.w25]}>{fmt(r.costPerPiece)}</Text>
+                            <Text style={[s.colText, s.w25, s.colRight]}>{fmt(r.rebarTotal)}</Text>
+                        </View>
+                    </View>
+                </>
+            )}
+
+            {/* Gravel */}
+            {g.enabled && g.gravelTotal > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Grava' : 'Gravel'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Trailers' : 'Trailers'}</Text>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Precio/trailer' : 'Price/trailer'}</Text>
+                            <Text style={[s.colHeaderText, { width: '40%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                        </View>
+                        <View style={s.tableRow}>
+                            <Text style={[s.colText, s.w30]}>{g.trailers}</Text>
+                            <Text style={[s.colText, s.w30]}>{fmt(g.pricePerTrailer)}</Text>
+                            <Text style={[s.colText, { width: '40%' }, s.colRight]}>{fmt(g.gravelTotal)}</Text>
+                        </View>
+                    </View>
+                </>
+            )}
+
+            {/* Helpers */}
+            {h.helpers.length > 0 && h.helpersTotal > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Ayudantes' : 'Helpers'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Nombre' : 'Name'}</Text>
+                            <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Días' : 'Days'}</Text>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Pago' : 'Pay'}</Text>
+                            <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                        </View>
+                        {h.helpers.map((worker, i) => (
+                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                <Text style={[s.colText, s.w30]}>{worker.name}</Text>
+                                <Text style={[s.colText, s.w20]}>{worker.days}</Text>
+                                <Text style={[s.colText, s.w25]}>{fmt(worker.pay)}</Text>
+                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(worker.days * worker.pay)}</Text>
+                            </View>
+                        ))}
+                        {h.gas > 0 && (
+                            <View style={s.tableRow}>
+                                <Text style={[s.colText, s.w30]}>{isES ? 'Gasolina' : 'Gas'}</Text>
+                                <Text style={[s.colText, s.w20]}>—</Text>
+                                <Text style={[s.colText, s.w25]}>—</Text>
+                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(h.gas)}</Text>
+                            </View>
+                        )}
+                    </View>
+                </>
+            )}
+
+            {/* Concrete Price */}
+            {cp.totalYards > 0 && cp.concreteTotal > 0 && (
+                <>
+                    <Text style={s.sectionTitle}>{isES ? 'Precio del concreto' : 'Concrete Price'}</Text>
+                    <View style={s.table}>
+                        <View style={s.tableHeader}>
+                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Yardas' : 'Yards'}</Text>
+                            <Text style={[s.colHeaderText, { width: '35%' }]}>{isES ? `Precio/${volLabel}` : `Price/${volLabel}`}</Text>
+                            <Text style={[s.colHeaderText, { width: '35%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                        </View>
+                        <View style={s.tableRow}>
+                            <Text style={[s.colText, s.w30]}>{dispVol(cp.totalYards)}</Text>
+                            <Text style={[s.colText, { width: '35%' }]}>{fmt(cp.pricePerYard)}</Text>
+                            <Text style={[s.colText, { width: '35%' }, s.colRight]}>{fmt(cp.concreteTotal)}</Text>
+                        </View>
+                    </View>
+                </>
+            )}
+
+            {/* Area Subtotal */}
+            <View style={s.subtotalRow}>
+                <Text style={s.subtotalLabel}>{isES ? 'Subtotal área' : 'Area subtotal'}</Text>
+                <Text style={s.subtotalValue}>{fmt(area.areaSubtotal)}</Text>
+            </View>
+        </View>
+    )
+}
+
+// ─── Main PDF Document ────────────────────────────────────────────────────────
+interface EstimatePDFProps {
+    estimate: Estimate
+    settings: AppSettings
+}
+
+export function EstimatePDF({ estimate, settings }: EstimatePDFProps) {
+    const isES = settings.language === 'es'
+    // Use the currency/unitSystem stored in the estimate itself (not current settings)
+    const currency = estimate.currency ?? settings.currency
+    const unitSystem = estimate.unitSystem ?? settings.unitSystem
+    const exchangeRate = settings.exchangeRate > 0 ? settings.exchangeRate : 17.5
+    const company = settings.company
+
+    const fmt = makeFmt(currency, exchangeRate)
+
+    const validityText = isES
+        ? 'Este estimado es válido por 30 días a partir de la fecha de emisión.'
+        : 'This estimate is valid for 30 days from the date of issue.'
+
+    return (
+        <Document
+            title={`${estimate.estimateNumber} — ${estimate.meta.clientName}`}
+            author={company.name}
+            creator="Padilla Estimator"
+        >
+            <Page size="LETTER" style={s.page} wrap>
+                {/* Header */}
+                <View style={s.header} fixed>
+                    {company.logoPath ? (
+                        <Image src={company.logoPath} style={s.logo} />
+                    ) : (
+                        <View style={{ width: 80 }}>
+                            <Text style={{ fontSize: 14, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR }}>
+                                {company.name.split(' ')[0]}
+                            </Text>
+                        </View>
+                    )}
+                    <View style={s.companyBlock}>
+                        <Text style={s.companyName}>{company.name}</Text>
+                        {company.phone && <Text style={s.companyDetail}>{company.phone}</Text>}
+                        {company.address && <Text style={s.companyDetail}>{company.address}</Text>}
+                    </View>
+                </View>
+
+                {/* Estimate info */}
+                <View style={s.infoRow}>
+                    <View style={s.infoBox}>
+                        <Text style={s.infoLabel}>{isES ? 'Número de estimado' : 'Estimate Number'}</Text>
+                        <Text style={s.infoValue}>{estimate.estimateNumber}</Text>
+                        <Text style={s.infoLabel}>{isES ? 'Fecha' : 'Date'}</Text>
+                        <Text style={s.infoValueSmall}>{estimate.meta.date}</Text>
+                    </View>
+                    <View style={s.infoBox}>
+                        <Text style={s.infoLabel}>{isES ? 'Cliente' : 'Client'}</Text>
+                        <Text style={s.infoValue}>{estimate.meta.clientName}</Text>
+                        {estimate.meta.clientAddress && (
+                            <Text style={s.infoValueSmall}>{estimate.meta.clientAddress}</Text>
+                        )}
+                    </View>
+                </View>
+
+                {/* Service areas */}
+                {estimate.serviceAreas.map((area, i) => (
+                    <AreaSection key={i} area={area} currency={currency} lang={settings.language} unitSystem={unitSystem} exchangeRate={exchangeRate} />
+                ))}
+
+                {/* Grand Total */}
+                <View style={s.totalBox}>
+                    <Text style={s.totalLabel}>{isES ? 'TOTAL DEL ESTIMADO' : 'ESTIMATE TOTAL'}</Text>
+                    <Text style={s.totalValue}>{fmt(estimate.grandTotal)}</Text>
+                </View>
+
+                {/* Notes */}
+                {estimate.meta.notes && (
+                    <View style={{ marginTop: 16 }}>
+                        <Text style={{ fontSize: 8, fontFamily: 'Helvetica-Bold', color: GRAY, marginBottom: 4 }}>
+                            {isES ? 'NOTAS' : 'NOTES'}
+                        </Text>
+                        <Text style={{ fontSize: 8, color: DARK }}>{estimate.meta.notes}</Text>
+                    </View>
+                )}
+
+                {/* Footer */}
+                <View style={s.footer} fixed>
+                    <Text style={s.footerText}>{validityText}</Text>
+                    <Text
+                        style={s.pageNum}
+                        render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
+                    />
+                </View>
+            </Page>
+        </Document>
+    )
+}
