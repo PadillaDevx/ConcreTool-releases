@@ -108,11 +108,10 @@ export function validateTemplatePayload(payload: unknown): ValidatedTemplateRow 
 
 /** Validate status for the dedicated updateStatus handler. */
 export function validateStatus(value: unknown): string {
-    const status = validateEnum(value, VALID_STATUSES, '' as any)
-    if (!status) {
-        throw new Error(`Invalid status: must be one of ${VALID_STATUSES.join(', ')}`)
+    if (typeof value === 'string' && (VALID_STATUSES as readonly string[]).includes(value)) {
+        return value
     }
-    return status
+    throw new Error(`Invalid status: must be one of ${VALID_STATUSES.join(', ')}`)
 }
 
 /** Validate and clamp list options. */
@@ -132,9 +131,8 @@ export function validateListOptions(opts: unknown): {
         offset: clampInt(o.offset, 0, 10000, 0)
     }
 
-    if (o.status !== undefined && o.status !== null) {
-        const status = validateEnum(o.status, VALID_STATUSES, '' as any)
-        if (status) result.status = status
+    if (typeof o.status === 'string' && (VALID_STATUSES as readonly string[]).includes(o.status)) {
+        result.status = o.status
     }
 
     return result
