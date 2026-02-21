@@ -293,7 +293,9 @@
         "agreementText": "By signing below, both parties agree to the terms and conditions outlined in this contract.",
         "contractorSignature": "Contractor Signature",
         "clientSignature": "Client Signature",
-        "generated": "Generated"
+        "generated": "Generated",
+        "date": "Date",
+        "contract": "Contract"
     },
     "history": {
         "title": "Estimate History",

@@ -157,6 +157,4 @@ export const darkTheme: ThemeConfig = {
     }
 }
 
-// Tokens exportados para usar en componentes
-export const darkTokens = { D_BG, D_SURFACE, D_SURFACE2, D_BORDER, D_ACCENT, D_GREEN, D_YELLOW, D_RED, D_INDIGO, D_TEXT, D_TEXT2, D_TEXT3 }
-export const lightTokens = { L_BG, L_SURFACE, L_SURFACE2, L_BORDER, L_ACCENT, L_GREEN, L_YELLOW, L_RED, L_INDIGO, L_TEXT, L_TEXT2, L_TEXT3 }
+

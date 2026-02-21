@@ -293,7 +293,9 @@
         "agreementText": "Al firmar a continuación, ambas partes aceptan los términos y condiciones descritos en este contrato.",
         "contractorSignature": "Firma del Contratista",
         "clientSignature": "Firma del Cliente",
-        "generated": "Generado"
+        "generated": "Generado",
+        "date": "Fecha",
+        "contract": "Contrato"
     },
     "history": {
         "title": "Historial de Estimados",

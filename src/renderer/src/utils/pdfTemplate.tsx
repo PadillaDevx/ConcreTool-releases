@@ -16,13 +16,8 @@ import {
     thicknessToDisplay,
     getUnitLabel
 } from './units'
-
-// ─── Brand ───────────────────────────────────────────────────────────────────
-const BRAND_COLOR = '#ef4444'
-const DARK = '#1a1a1a'
-const GRAY = '#6b7280'
-const LIGHT = '#f3f4f6'
-const WHITE = '#ffffff'
+import { formatCurrency } from './currency'
+import { BRAND_COLOR, DARK, GRAY, LIGHT, WHITE } from './pdfColors'
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
@@ -79,13 +74,7 @@ const s = StyleSheet.create({
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 function makeFmt(currency: string, rate: number) {
-    return (usd: number): string => {
-        const amount = currency === 'MXN' ? usd * rate : usd
-        if (currency === 'MXN') {
-            return `MX$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-        }
-        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
-    }
+    return (usd: number): string => formatCurrency(usd, currency as 'USD' | 'MXN', rate)
 }
 
 function fmtNum(val: number, decimals = 2): string {

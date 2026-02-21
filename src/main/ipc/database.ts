@@ -1,6 +1,21 @@
 import { ipcMain } from 'electron'
 import { getDatabase, getNextEstimateNumber } from '../database'
 
+/** Map a camelCase IPC payload to snake_case DB row fields */
+function mapPayloadToRow(payload: Record<string, unknown>) {
+    return {
+        client_name: payload.clientName ?? '',
+        client_address: payload.clientAddress ?? '',
+        project_type: payload.projectType ?? 'regular',
+        status: payload.status ?? 'draft',
+        currency: payload.currency ?? 'USD',
+        unit_system: payload.unitSystem ?? 'imperial',
+        total_amount: payload.totalAmount ?? 0,
+        data_json: JSON.stringify(payload.data ?? {}),
+        notes: payload.notes ?? ''
+    }
+}
+
 export function registerEstimateHandlers(): void {
     const db = () => getDatabase()
 
@@ -20,15 +35,7 @@ export function registerEstimateHandlers(): void {
 
         const result = stmt.run({
             estimate_number: estimateNumber,
-            client_name: payload.clientName ?? '',
-            client_address: payload.clientAddress ?? '',
-            project_type: payload.projectType ?? 'regular',
-            status: payload.status ?? 'draft',
-            currency: payload.currency ?? 'USD',
-            unit_system: payload.unitSystem ?? 'imperial',
-            total_amount: payload.totalAmount ?? 0,
-            data_json: JSON.stringify(payload.data ?? {}),
-            notes: payload.notes ?? ''
+            ...mapPayloadToRow(payload)
         })
 
         return database
@@ -60,15 +67,7 @@ export function registerEstimateHandlers(): void {
 
         stmt.run({
             id,
-            client_name: payload.clientName ?? '',
-            client_address: payload.clientAddress ?? '',
-            project_type: payload.projectType ?? 'regular',
-            status: payload.status ?? 'draft',
-            currency: payload.currency ?? 'USD',
-            unit_system: payload.unitSystem ?? 'imperial',
-            total_amount: payload.totalAmount ?? 0,
-            data_json: JSON.stringify(payload.data ?? {}),
-            notes: payload.notes ?? ''
+            ...mapPayloadToRow(payload)
         })
 
         return database.prepare('SELECT * FROM estimates WHERE id = ?').get(id) ?? null
