@@ -34,6 +34,7 @@ export function useEstimateActions() {
     const [isLoading, setIsLoading] = useState(false)
     const navigate = useNavigate()
     const setEstimate = useEstimateStore((s) => s.setEstimate)
+    const resetEstimate = useEstimateStore((s) => s.resetEstimate)
     const setSaving = useEstimateStore((s) => s.setSaving)
     const settings = useSettingsStore((s) => s.settings)
 
@@ -52,6 +53,8 @@ export function useEstimateActions() {
                 const row = (await window.electronAPI.estimates.get(id)) as unknown as EstimateRow | null
                 if (!row) {
                     message.error(t('estimate.notFound'))
+                    resetEstimate()
+                    navigate(-1)
                     return
                 }
                 setEstimate(rowToEstimate(row))
@@ -59,7 +62,7 @@ export function useEstimateActions() {
                 setIsLoading(false)
             }
         },
-        [setEstimate]
+        [setEstimate, resetEstimate, navigate, t]
     )
 
     const saveEstimate = useCallback(async (statusOverride?: string): Promise<boolean> => {
