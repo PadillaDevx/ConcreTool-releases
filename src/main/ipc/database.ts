@@ -1,26 +1,20 @@
 import { ipcMain } from 'electron'
 import { getDatabase, getNextEstimateNumber } from '../database'
-
-/** Map a camelCase IPC payload to snake_case DB row fields */
-function mapPayloadToRow(payload: Record<string, unknown>) {
-    return {
-        client_name: payload.clientName ?? '',
-        client_address: payload.clientAddress ?? '',
-        project_type: payload.projectType ?? 'regular',
-        status: payload.status ?? 'draft',
-        currency: payload.currency ?? 'USD',
-        unit_system: payload.unitSystem ?? 'imperial',
-        total_amount: payload.totalAmount ?? 0,
-        data_json: JSON.stringify(payload.data ?? {}),
-        notes: payload.notes ?? ''
-    }
-}
+import {
+    validateEstimatePayload,
+    validateTemplatePayload,
+    validateId,
+    validateStatus,
+    validateListOptions,
+    sanitizeSearchQuery
+} from './validation'
 
 export function registerEstimateHandlers(): void {
     const db = () => getDatabase()
 
     // ─── Create ───────────────────────────────────────────────────────────────
-    ipcMain.handle('estimates:create', (_event, payload: Record<string, unknown>) => {
+    ipcMain.handle('estimates:create', (_event, payload: unknown) => {
+        const validated = validateEstimatePayload(payload)
         const database = db()
         const estimateNumber = getNextEstimateNumber(database)
 
@@ -35,7 +29,7 @@ export function registerEstimateHandlers(): void {
 
         const result = stmt.run({
             estimate_number: estimateNumber,
-            ...mapPayloadToRow(payload)
+            ...validated
         })
 
         return database
@@ -44,12 +38,15 @@ export function registerEstimateHandlers(): void {
     })
 
     // ─── Get by ID ────────────────────────────────────────────────────────────
-    ipcMain.handle('estimates:get', (_event, id: number) => {
-        return db().prepare('SELECT * FROM estimates WHERE id = ?').get(id) ?? null
+    ipcMain.handle('estimates:get', (_event, id: unknown) => {
+        const validId = validateId(id)
+        return db().prepare('SELECT * FROM estimates WHERE id = ?').get(validId) ?? null
     })
 
     // ─── Update ───────────────────────────────────────────────────────────────
-    ipcMain.handle('estimates:update', (_event, id: number, payload: Record<string, unknown>) => {
+    ipcMain.handle('estimates:update', (_event, id: unknown, payload: unknown) => {
+        const validId = validateId(id)
+        const validated = validateEstimatePayload(payload)
         const database = db()
         const stmt = database.prepare(`
       UPDATE estimates SET
@@ -66,36 +63,31 @@ export function registerEstimateHandlers(): void {
     `)
 
         stmt.run({
-            id,
-            ...mapPayloadToRow(payload)
+            id: validId,
+            ...validated
         })
 
-        return database.prepare('SELECT * FROM estimates WHERE id = ?').get(id) ?? null
+        return database.prepare('SELECT * FROM estimates WHERE id = ?').get(validId) ?? null
     })
 
     // ─── Delete ───────────────────────────────────────────────────────────────
-    ipcMain.handle('estimates:delete', (_event, id: number) => {
-        db().prepare('DELETE FROM estimates WHERE id = ?').run(id)
+    ipcMain.handle('estimates:delete', (_event, id: unknown) => {
+        const validId = validateId(id)
+        db().prepare('DELETE FROM estimates WHERE id = ?').run(validId)
         return { success: true }
     })
 
     // ─── List (with optional filters) ────────────────────────────────────────
-    ipcMain.handle('estimates:list', (_event, opts?: {
-        status?: string
-        limit?: number
-        offset?: number
-        orderBy?: string
-    }) => {
+    ipcMain.handle('estimates:list', (_event, opts?: unknown) => {
         const database = db()
-        const limit = opts?.limit ?? 50
-        const offset = opts?.offset ?? 0
+        const { status, limit, offset } = validateListOptions(opts)
 
-        if (opts?.status) {
+        if (status) {
             return database
                 .prepare(
                     'SELECT * FROM estimates WHERE status = ? ORDER BY created_at DESC LIMIT ? OFFSET ?'
                 )
-                .all(opts.status, limit, offset)
+                .all(status, limit, offset)
         }
 
         return database
@@ -104,8 +96,10 @@ export function registerEstimateHandlers(): void {
     })
 
     // ─── Search ───────────────────────────────────────────────────────────────
-    ipcMain.handle('estimates:search', (_event, query: string) => {
-        const like = `%${query}%`
+    ipcMain.handle('estimates:search', (_event, query: unknown) => {
+        const sanitized = sanitizeSearchQuery(query)
+        if (!sanitized) return []
+        const like = `%${sanitized}%`
         return db()
             .prepare(
                 `SELECT * FROM estimates
@@ -117,9 +111,11 @@ export function registerEstimateHandlers(): void {
     })
 
     // ─── Update status only ───────────────────────────────────────────────────
-    ipcMain.handle('estimates:updateStatus', (_event, id: number, status: string) => {
-        db().prepare('UPDATE estimates SET status = ? WHERE id = ?').run(status, id)
-        return db().prepare('SELECT * FROM estimates WHERE id = ?').get(id) ?? null
+    ipcMain.handle('estimates:updateStatus', (_event, id: unknown, status: unknown) => {
+        const validId = validateId(id)
+        const validStatus = validateStatus(status)
+        db().prepare('UPDATE estimates SET status = ? WHERE id = ?').run(validStatus, validId)
+        return db().prepare('SELECT * FROM estimates WHERE id = ?').get(validId) ?? null
     })
 
     // ─── Get templates ────────────────────────────────────────────────────────
@@ -127,16 +123,13 @@ export function registerEstimateHandlers(): void {
         return db().prepare('SELECT * FROM templates ORDER BY name').all()
     })
 
-    ipcMain.handle('templates:save', (_event, payload: Record<string, unknown>) => {
+    ipcMain.handle('templates:save', (_event, payload: unknown) => {
+        const validated = validateTemplatePayload(payload)
         const database = db()
         const stmt = database.prepare(
             'INSERT INTO templates (name, type, data_json) VALUES (@name, @type, @data_json)'
         )
-        const result = stmt.run({
-            name: payload.name ?? 'Custom',
-            type: payload.type ?? 'custom',
-            data_json: JSON.stringify(payload.data ?? {})
-        })
+        const result = stmt.run(validated)
         return database.prepare('SELECT * FROM templates WHERE id = ?').get(result.lastInsertRowid)
     })
 }
