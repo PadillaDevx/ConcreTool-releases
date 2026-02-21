@@ -2,6 +2,7 @@ import React from 'react'
 import { Form, Row, Col, Select } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { SectionCard } from '../ui/SectionCard'
 import { CalcInput } from '../ui/CalcInput'
 import { usePriceInput } from '../../hooks/usePriceInput'
@@ -12,7 +13,7 @@ interface RebarSectionProps {
 
 export function RebarSection({ areaId }: RebarSectionProps) {
     const { t } = useTranslation()
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const setRebar = useEstimateStore((s) => s.setRebar)
     const { symbol: currSymbol, toDisplay, toStore } = usePriceInput()
 

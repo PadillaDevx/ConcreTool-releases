@@ -2,6 +2,7 @@ import React from 'react'
 import { Form, Row, Col, Switch } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { useUnits } from '../../hooks/useUnits'
 import { usePriceInput } from '../../hooks/usePriceInput'
 import { SectionCard } from '../ui/SectionCard'
@@ -16,7 +17,7 @@ interface DemolitionSectionProps {
 export function DemolitionSection({ areaId }: DemolitionSectionProps) {
     const { t } = useTranslation()
     const setDemolition = useEstimateStore((s) => s.setDemolition)
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const { displayLength, displayArea, lengthLabel, areaLabel, unitSystem } = useUnits()
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
 

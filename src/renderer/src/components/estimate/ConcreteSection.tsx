@@ -2,12 +2,13 @@ import React from 'react'
 import { Form, Row, Col } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { useUnits } from '../../hooks/useUnits'
 import { usePriceInput } from '../../hooks/usePriceInput'
 import { SectionCard } from '../ui/SectionCard'
 import { CalcInput } from '../ui/CalcInput'
 import { UnitLabel } from '../ui/UnitLabel'
-import { lengthFromInput } from '../../utils/units'
+import { lengthFromInput, thicknessFromInput } from '../../utils/units'
 
 interface ConcreteSectionProps {
     areaId: string
@@ -16,7 +17,7 @@ interface ConcreteSectionProps {
 export function ConcreteSection({ areaId }: ConcreteSectionProps) {
     const { t } = useTranslation()
     const setConcrete = useEstimateStore((s) => s.setConcrete)
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const { displayArea, displayVolume, displayLength, displayThickness, lengthLabel, thicknessLabel, areaLabel, volumeLabel, unitSystem } = useUnits()
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
 
@@ -30,9 +31,7 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
         if (field === 'length' || field === 'width') {
             stored = lengthFromInput(stored, unitSystem)
         } else if (field === 'thickness') {
-            // reutilizamos la constante: pulgadas → cm es multiplicar por 2.54
-            // cm → pulgadas es dividir por 2.54
-            stored = unitSystem === 'metric' ? Math.round((stored / 2.54) * 100) / 100 : stored
+            stored = thicknessFromInput(stored, unitSystem)
         }
         setConcrete(areaId, { [field]: stored })
     }

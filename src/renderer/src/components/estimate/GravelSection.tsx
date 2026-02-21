@@ -2,6 +2,7 @@ import React from 'react'
 import { Form, Row, Col, Switch } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { SectionCard } from '../ui/SectionCard'
 import { CalcInput } from '../ui/CalcInput'
 import { usePriceInput } from '../../hooks/usePriceInput'
@@ -12,7 +13,7 @@ interface GravelSectionProps {
 
 export function GravelSection({ areaId }: GravelSectionProps) {
     const { t } = useTranslation()
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const setGravel = useEstimateStore((s) => s.setGravel)
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
 
