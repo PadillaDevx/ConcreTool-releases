@@ -313,5 +313,29 @@
         "title": "Algo salió mal",
         "description": "Ocurrió un error inesperado.",
         "reload": "Recargar App"
+    },
+    "ledger": {
+        "title": "Bitácora de Estimados",
+        "export": "Exportar",
+        "exportPDF": "Exportar como PDF",
+        "exportExcel": "Exportar como Excel",
+        "totalEstimates": "Total de Estimados",
+        "totalAmount": "Monto Total",
+        "approved": "Aprobados",
+        "pending": "Pendientes",
+        "date": "Fecha",
+        "client": "Cliente",
+        "type": "Tipo",
+        "status": "Estado",
+        "amount": "Monto",
+        "currency": "Moneda",
+        "grandTotal": "Total General",
+        "estimates": "estimados",
+        "generatedOn": "Generado el",
+        "generating": "Generando reporte...",
+        "saved": "Reporte guardado",
+        "saveFailed": "Error al guardar el reporte",
+        "exportFailed": "Error al exportar el reporte",
+        "noData": "No hay estimados para exportar"
     }
 }

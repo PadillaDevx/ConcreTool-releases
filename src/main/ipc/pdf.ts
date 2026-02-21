@@ -45,4 +45,29 @@ export function registerPdfHandlers(): void {
             return { success: false, error: String(err) }
         }
     })
+
+    ipcMain.handle(
+        'xlsx:save',
+        async (_event, buffer: ArrayBuffer, suggestedName: string) => {
+            const win = getWindow()
+            if (!win) return { success: false, error: 'No active window' }
+
+            const { filePath, canceled } = await dialog.showSaveDialog(win, {
+                title: 'Save Excel File',
+                defaultPath: suggestedName,
+                filters: [{ name: 'Excel Files', extensions: ['xlsx'] }]
+            })
+
+            if (canceled || !filePath) return { success: false, canceled: true }
+
+            try {
+                const buf = Buffer.from(buffer)
+                fs.writeFileSync(filePath, buf)
+                return { success: true, filePath, fileName: path.basename(filePath) }
+            } catch (err) {
+                console.error('Excel save error:', err)
+                return { success: false, error: String(err) }
+            }
+        }
+    )
 }

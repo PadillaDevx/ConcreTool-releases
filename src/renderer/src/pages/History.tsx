@@ -3,16 +3,18 @@ import {
     Card, Table, Button, Input, Select, DatePicker,
     Typography, Spin, Row, Col, Dropdown
 } from 'antd'
-import { DownOutlined, FilterOutlined } from '@ant-design/icons'
+import { DownOutlined, FilterOutlined, FileExcelOutlined, FilePdfOutlined, ExportOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimatesListStore } from '../store/estimatesListStore'
 import { useEstimateActions, rowToEstimate } from '../hooks/useEstimateActions'
 import { useEstimateColumns } from '../hooks/useEstimateColumns'
 import { useContract } from '../hooks/useContract'
+import { useLedgerExport } from '../hooks/useLedgerExport'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { confirmAction, notifySuccess } from '../utils/appModals'
 import { PROJECT_TYPES, STATUS_OPTIONS, STATUS_CHANGE_OPTIONS } from '../utils/constants'
 import type { EstimateRow, EstimateStatus } from '../types/estimate'
+import type { Dayjs } from 'dayjs'
 
 const { Search } = Input
 const { Title } = Typography
@@ -23,18 +25,34 @@ export function History() {
     const { rows, total, isLoading, load, search, setFilters, setSelectedIds, selectedIds, deleteEstimate: storeDelete, updateEstimateStatus, page, setPage, pageSize, setPageSize } = useEstimatesListStore()
     const { duplicateEstimate } = useEstimateActions()
     const { generateAndSaveContract } = useContract()
+    const { exportLedger } = useLedgerExport()
     const [statusFilter, setStatusFilter] = useState<string | undefined>(undefined)
     const [typeFilter, setTypeFilter] = useState<string | undefined>(undefined)
     const [searchValue, setSearchValue] = useState('')
+    const [dateRange, setDateRange] = useState<[string, string] | null>(null)
 
-    const hasActiveFilters = !!statusFilter || !!typeFilter || !!searchValue
+    const hasActiveFilters = !!statusFilter || !!typeFilter || !!searchValue || !!dateRange
 
     const clearAllFilters = () => {
         setStatusFilter(undefined)
         setTypeFilter(undefined)
         setSearchValue('')
+        setDateRange(null)
         setFilters({ status: '', projectType: '', dateFrom: undefined, dateTo: undefined })
         load()
+    }
+
+    const handleDateRangeChange = (dates: [Dayjs | null, Dayjs | null] | null, dateStrings: [string, string]) => {
+        const from = dateStrings[0] || undefined
+        const to = dateStrings[1] || undefined
+        setDateRange(from && to ? [from, to] : null)
+        setFilters({ dateFrom: from, dateTo: to })
+    }
+
+    const handleExport = (format: 'pdf' | 'excel') => {
+        const from = dateRange?.[0] || rows[rows.length - 1]?.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10)
+        const to = dateRange?.[1] || rows[0]?.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10)
+        exportLedger(rows, from, to, format)
     }
 
     useEffect(() => {
@@ -151,8 +169,37 @@ export function History() {
                     <Col xs={24} sm={6}>
                         <RangePicker
                             style={{ width: '100%' }}
-                            onChange={(_, [from, to]) => setFilters({ dateFrom: from || undefined, dateTo: to || undefined })}
+                            onChange={handleDateRangeChange}
                         />
+                    </Col>
+                    <Col xs={24} sm={3}>
+                        <Dropdown
+                            menu={{
+                                items: [
+                                    {
+                                        key: 'pdf',
+                                        icon: <FilePdfOutlined />,
+                                        label: t('ledger.exportPDF')
+                                    },
+                                    {
+                                        key: 'excel',
+                                        icon: <FileExcelOutlined />,
+                                        label: t('ledger.exportExcel')
+                                    }
+                                ],
+                                onClick: ({ key }) => handleExport(key as 'pdf' | 'excel')
+                            }}
+                            disabled={rows.length === 0}
+                        >
+                            <Button
+                                icon={<ExportOutlined />}
+                                type="primary"
+                                ghost
+                                block
+                            >
+                                {t('ledger.export')} <DownOutlined />
+                            </Button>
+                        </Dropdown>
                     </Col>
                     {hasActiveFilters && (
                         <Col xs={24} sm={3}>

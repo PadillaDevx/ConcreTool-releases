@@ -33,6 +33,15 @@ interface ElectronAPI {
         }>
         print: (buffer: ArrayBuffer) => Promise<{ success: boolean; error?: string }>
     }
+    xlsx: {
+        save: (buffer: ArrayBuffer, suggestedName: string) => Promise<{
+            success: boolean
+            filePath?: string
+            fileName?: string
+            canceled?: boolean
+            error?: string
+        }>
+    }
     system: {
         getAppVersion: () => Promise<string>
         showSaveDialog: (opts: unknown) => Promise<{ filePath?: string; canceled: boolean }>

@@ -313,5 +313,29 @@
         "title": "Something went wrong",
         "description": "An unexpected error occurred.",
         "reload": "Reload App"
+    },
+    "ledger": {
+        "title": "Estimate Ledger",
+        "export": "Export",
+        "exportPDF": "Export as PDF",
+        "exportExcel": "Export as Excel",
+        "totalEstimates": "Total Estimates",
+        "totalAmount": "Total Amount",
+        "approved": "Approved",
+        "pending": "Pending",
+        "date": "Date",
+        "client": "Client",
+        "type": "Type",
+        "status": "Status",
+        "amount": "Amount",
+        "currency": "Currency",
+        "grandTotal": "Grand Total",
+        "estimates": "estimates",
+        "generatedOn": "Generated on",
+        "generating": "Generating report...",
+        "saved": "Report saved",
+        "saveFailed": "Failed to save report",
+        "exportFailed": "Failed to export report",
+        "noData": "No estimates to export"
     }
 }

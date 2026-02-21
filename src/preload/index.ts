@@ -53,6 +53,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.invoke('pdf:print', buffer)
     },
 
+    // ── Excel ──────────────────────────────────────────────────────────────────
+    xlsx: {
+        save: (buffer: ArrayBuffer, suggestedName: string) =>
+            ipcRenderer.invoke('xlsx:save', buffer, suggestedName)
+    },
+
     // ── System ─────────────────────────────────────────────────────────────────
     system: {
         getAppVersion: () =>
