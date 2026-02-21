@@ -44,7 +44,7 @@ export async function generateLedgerExcel({
     wb.created = new Date()
 
     const ws = wb.addWorksheet(t('ledger.title'), {
-        pageSetup: { paperSize: 1, orientation: 'landscape', fitToPage: true }
+        pageSetup: { paperSize: undefined, orientation: 'landscape', fitToPage: true }
     })
 
     // ── Brand colors ─────────────────────────────────────────────────────────
