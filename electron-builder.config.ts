@@ -38,6 +38,16 @@ const config: Configuration = {
         createStartMenuShortcut: true,
         shortcutName: 'Padilla Estimator'
     },
+    linux: {
+        target: ['AppImage', 'deb'],
+        icon: 'resources/icon.png',
+        category: 'Office',
+        synopsis: 'Concrete estimation tool',
+        desktop: {
+            Name: 'Padilla Estimator',
+            StartupWMClass: 'padilla-estimator'
+        }
+    },
     mac: {
         target: ['dmg'],
         icon: 'resources/icon.icns',

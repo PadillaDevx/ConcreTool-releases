@@ -16,7 +16,7 @@ if (!gotTheLock) {
 
     let mainWindow: BrowserWindow | null = null
 
-    function createWindow(): void {
+    const createWindow = (): void => {
         mainWindow = new BrowserWindow({
             width: 1280,
             height: 800,
