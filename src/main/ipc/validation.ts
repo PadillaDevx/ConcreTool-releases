@@ -14,8 +14,7 @@ const MAX_TEMPLATE_NAME_LENGTH = 200
 /** Strip HTML/script tags and trim. Returns a plain string. */
 export function sanitizeString(value: unknown, maxLength = MAX_STRING_LENGTH): string {
     if (typeof value !== 'string') return ''
-    return value
-        .replace(/<[^>]*>/g, '')  // strip HTML tags
+    return stripHtmlTags(value)
         .trim()
         .slice(0, maxLength)
 }
@@ -141,13 +140,25 @@ export function validateListOptions(opts: unknown): {
 /** Sanitize a search query string. */
 export function sanitizeSearchQuery(query: unknown): string {
     if (typeof query !== 'string') return ''
-    return query
-        .replace(/<[^>]*>/g, '')
+    return stripHtmlTags(query)
         .trim()
         .slice(0, MAX_STRING_LENGTH)
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Iteratively strip HTML tags until the string is stable, then remove stray angle brackets. */
+function stripHtmlTags(str: string): string {
+    const tagPattern = /<[^>]*>/g
+    let result = str
+    let prev: string
+    do {
+        prev = result
+        result = result.replace(tagPattern, '')
+    } while (result !== prev)
+    // Remove any remaining angle brackets to prevent partial tag formation
+    return result.replace(/[<>]/g, '')
+}
 
 /** Safely stringify data to JSON; returns '{}' on non-object input. */
 function safeJsonStringify(data: unknown): string {

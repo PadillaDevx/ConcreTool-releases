@@ -31,6 +31,10 @@ describe('sanitizeString', () => {
         expect(sanitizeString('Hello <img src=x onerror=alert(1)> World')).toBe('Hello  World')
     })
 
+    it('strips nested/obfuscated HTML tags and stray angle brackets', () => {
+        expect(sanitizeString('<<script>script>alert(1)</<script>script>')).toBe('scriptalert(1)script')
+    })
+
     it('truncates to maxLength', () => {
         const long = 'a'.repeat(1000)
         expect(sanitizeString(long, 100)).toHaveLength(100)
