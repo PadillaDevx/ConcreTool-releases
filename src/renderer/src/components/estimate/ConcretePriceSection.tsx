@@ -2,6 +2,7 @@ import React from 'react'
 import { Form, Row, Col } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { useUnits } from '../../hooks/useUnits'
 import { usePriceInput } from '../../hooks/usePriceInput'
 import { SectionCard } from '../ui/SectionCard'
@@ -14,7 +15,7 @@ interface ConcretePriceSectionProps {
 
 export function ConcretePriceSection({ areaId }: ConcretePriceSectionProps) {
     const { t } = useTranslation()
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const setConcretePrice = useEstimateStore((s) => s.setConcretePrice)
     const { displayVolume, volumeLabel } = useUnits()
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()

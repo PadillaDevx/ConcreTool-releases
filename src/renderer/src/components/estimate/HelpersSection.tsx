@@ -3,6 +3,7 @@ import { Form, Row, Col, Button, Input, Table } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { SectionCard } from '../ui/SectionCard'
 import { CalcInput } from '../ui/CalcInput'
 import { usePriceInput } from '../../hooks/usePriceInput'
@@ -14,7 +15,7 @@ interface HelpersSectionProps {
 
 export function HelpersSection({ areaId }: HelpersSectionProps) {
     const { t } = useTranslation()
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const setHelpers = useEstimateStore((s) => s.setHelpers)
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
 

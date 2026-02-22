@@ -3,6 +3,7 @@ import { Form, Select, Button, Table } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
+import { useArea } from '../../hooks/useArea'
 import { SectionCard } from '../ui/SectionCard'
 import { CalcInput } from '../ui/CalcInput'
 import { usePriceInput } from '../../hooks/usePriceInput'
@@ -17,7 +18,7 @@ const PRESET_ITEMS = [
 
 export function MaterialsSection({ areaId }: MaterialsSectionProps) {
     const { t } = useTranslation()
-    const area = useEstimateStore((s) => s.current.serviceAreas.find((a) => a.id === areaId))
+    const area = useArea(areaId)
     const addItem = useEstimateStore((s) => s.addMaterialItem)
     const updateItem = useEstimateStore((s) => s.updateMaterialItem)
     const removeItem = useEstimateStore((s) => s.removeMaterialItem)
