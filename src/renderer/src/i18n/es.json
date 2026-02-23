@@ -215,6 +215,7 @@
         "saveAs": "Guardar como Plantilla",
         "templateName": "Nombre de Plantilla",
         "noTemplates": "Sin plantillas disponibles",
+        "loadError": "Error al cargar las plantillas",
         "typeDescriptions": {
             "regular": "Losa de concreto estándar con mano de obra y materiales",
             "stamped": "Concreto estampado decorativo con color, estampas y sellador",

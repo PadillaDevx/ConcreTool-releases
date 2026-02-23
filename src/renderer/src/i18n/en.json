@@ -215,6 +215,7 @@
         "saveAs": "Save as Template",
         "templateName": "Template Name",
         "noTemplates": "No templates available",
+        "loadError": "Failed to load templates",
         "typeDescriptions": {
             "regular": "Standard concrete slab with labor and materials",
             "stamped": "Decorative stamped concrete with color, stamps, and sealer",

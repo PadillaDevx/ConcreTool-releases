@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useEstimateStore } from '../store/estimateStore'
 import { defaultEstimate } from '../types/estimate'
+import { notifyError } from '../utils/appModals'
 
 const { Title, Text } = Typography
 
@@ -22,10 +23,21 @@ export function Templates() {
     const setEstimate = useEstimateStore((s) => s.setEstimate)
 
     useEffect(() => {
-        window.electronAPI.templates.list().then((list) => {
-            setTemplates(list as unknown as Template[])
-            setLoading(false)
-        })
+        let mounted = true
+        window.electronAPI.templates.list()
+            .then((list) => {
+                if (mounted) {
+                    setTemplates(list as unknown as Template[])
+                    setLoading(false)
+                }
+            })
+            .catch(() => {
+                if (mounted) {
+                    setLoading(false)
+                    notifyError(t('templates.loadError'))
+                }
+            })
+        return () => { mounted = false }
     }, [])
 
     const useTemplate = (template: Template) => {
