@@ -50,14 +50,14 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
         } else if (mode === 'new') {
             // Read reactive values directly from the store to avoid stale closures
             // without causing unwanted re-runs when these values change.
-            const { isDirty: dirty, current } = useEstimateStore.getState()
-            const { settings: s } = useSettingsStore.getState()
+            const { isDirty: storeDirty, current: currentEstimate } = useEstimateStore.getState()
+            const { settings: storeSettings } = useSettingsStore.getState()
             // Only reset if there is no in-progress estimate (id === undefined means unsaved/fresh)
             // This preserves work when the user navigates away and comes back
-            if (!dirty && !current.id) {
+            if (!storeDirty && !currentEstimate.id) {
                 const fresh = defaultEstimate()
-                fresh.currency = s.currency
-                fresh.unitSystem = s.unitSystem
+                fresh.currency = storeSettings.currency
+                fresh.unitSystem = storeSettings.unitSystem
                 setEstimate(fresh)
             }
         }
