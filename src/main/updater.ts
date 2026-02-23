@@ -59,4 +59,9 @@ export function setupAutoUpdater(): void {
             // Silently fail if offline or no releases exist
         })
     }, 5000)
+
+    // Re-check every 4 hours while the app is running
+    setInterval(() => {
+        autoUpdater.checkForUpdates().catch(() => { })
+    }, 4 * 60 * 60 * 1000)
 }
