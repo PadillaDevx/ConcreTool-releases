@@ -58,9 +58,13 @@ if (!gotTheLock) {
         // Load renderer
         if (process.env['ELECTRON_RENDERER_URL']) {
             mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
-            mainWindow.webContents.openDevTools({ mode: 'detach' })
         } else {
             mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+        }
+
+        // Open DevTools only in development builds (never in packaged/production app)
+        if (!app.isPackaged) {
+            mainWindow.webContents.openDevTools({ mode: 'detach' })
         }
     }
 
