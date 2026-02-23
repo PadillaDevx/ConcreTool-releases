@@ -6,7 +6,8 @@ import {
     HistoryOutlined,
     SettingOutlined,
     ThunderboltOutlined,
-    AppstoreAddOutlined
+    AppstoreAddOutlined,
+    DollarOutlined
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -64,9 +65,9 @@ export function Sidebar() {
             ]
         },
         {
-            type: 'group' as const,
-            label: t('nav.templates').toUpperCase(),
-            key: 'g-templates',
+            key: 'sub-templates',
+            icon: <ThunderboltOutlined />,
+            label: t('nav.templates'),
             children: [
                 ...TEMPLATE_TYPES.map((type) => ({
                     key: `tpl-${type}`,
@@ -93,6 +94,11 @@ export function Sidebar() {
                     key: '/settings',
                     icon: <SettingOutlined />,
                     label: t('nav.settings')
+                },
+                {
+                    key: '/settings?tab=priceList',
+                    icon: <DollarOutlined />,
+                    label: t('settings.priceList')
                 }
             ]
         }
@@ -107,16 +113,27 @@ export function Sidebar() {
                 fresh.serviceAreas[0].demolition.enabled = true
             }
 
-            // Apply labor rate from price list if available
+            // Apply rates from price list if available
             const priceItem = priceList.find((p) => p.projectType === projectType)
-            if (priceItem && priceItem.laborRate > 0) {
+            if (priceItem) {
                 fresh.serviceAreas.forEach((area) => {
-                    area.concrete.pricePerSqFt = priceItem.laborRate
+                    if (priceItem.laborRate > 0) {
+                        area.concrete.pricePerSqFt = priceItem.laborRate
+                    }
+                    if (priceItem.demolitionRate > 0) {
+                        area.demolition.pricePerSqFt = priceItem.demolitionRate
+                    }
+                    if (priceItem.concretePricePerYard > 0) {
+                        area.concretePrice.pricePerYard = priceItem.concretePricePerYard
+                    }
                 })
             }
 
             setEstimate(fresh)
             navigate('/estimate/new')
+        } else if (key.includes('?')) {
+            // Handle routes with query params (e.g. /settings?tab=priceList)
+            navigate(key)
         } else {
             navigate(key)
         }
@@ -127,7 +144,9 @@ export function Sidebar() {
             ? '/'
             : location.pathname.startsWith('/estimate')
                 ? '/estimate/new'
-                : location.pathname
+                : location.pathname.startsWith('/settings')
+                    ? location.pathname + location.search
+                    : location.pathname
 
     return (
         <Sider width={256} className="sidebar-container">

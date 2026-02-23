@@ -16,12 +16,22 @@ export function GravelSection({ areaId }: GravelSectionProps) {
     const area = useArea(areaId)
     const setGravel = useEstimateStore((s) => s.setGravel)
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
+    const [manualOpen, setManualOpen] = React.useState<boolean | null>(null)
 
     if (!area) return null
     const { gravel } = area
 
+    // Section is open if user manually opened it, or if gravel is enabled
+    const isOpen = manualOpen !== null ? manualOpen : gravel.enabled
+
     const onField = (field: string, value: unknown) => {
-        setGravel(areaId, { [field]: value ?? 0 })
+        if (field === 'enabled') {
+            const enabled = value as boolean
+            setGravel(areaId, { enabled })
+            setManualOpen(enabled)
+        } else {
+            setGravel(areaId, { [field]: value ?? 0 })
+        }
     }
 
     return (
@@ -29,6 +39,8 @@ export function GravelSection({ areaId }: GravelSectionProps) {
             step={6}
             title={t('estimate.step6')}
             subtotal={gravel.enabled ? gravel.gravelTotal : 0}
+            isOpen={isOpen}
+            onToggle={(open) => setManualOpen(open)}
             extra={
                 <Switch
                     size="small"

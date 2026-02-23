@@ -10,6 +10,10 @@ interface SectionCardProps {
     title: string
     subtotal?: number
     defaultOpen?: boolean
+    /** When provided, the section becomes controlled (ignores defaultOpen). */
+    isOpen?: boolean
+    /** Called when the user manually toggles the collapse. */
+    onToggle?: (open: boolean) => void
     children: React.ReactNode
     extra?: React.ReactNode
 }
@@ -22,12 +26,29 @@ export function SectionCard({
     title,
     subtotal,
     defaultOpen = true,
+    isOpen,
+    onToggle,
     children,
     extra
 }: SectionCardProps) {
+    // Controlled mode when isOpen is provided
+    const controlled = isOpen !== undefined
+    const activeKey = controlled
+        ? (isOpen ? ['section'] : [])
+        : undefined
+    const defaultActiveKey = controlled
+        ? undefined
+        : (defaultOpen ? ['section'] : [])
+
     return (
         <Collapse
-            defaultActiveKey={defaultOpen ? ['section'] : []}
+            activeKey={activeKey}
+            defaultActiveKey={defaultActiveKey}
+            onChange={(keys) => {
+                if (onToggle) {
+                    onToggle((keys as string[]).includes('section'))
+                }
+            }}
             expandIcon={({ isActive }) => (
                 <CaretRightOutlined rotate={isActive ? 90 : 0} />
             )}

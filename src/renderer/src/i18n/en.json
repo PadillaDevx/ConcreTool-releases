@@ -123,6 +123,9 @@
         "pricePerSqFt": "Labor Price / ft²",
         "totalSqFt": "Total Area",
         "totalYards": "Total Yards",
+        "manualYards": "Manual Yards",
+        "useManualYards": "Override yards manually",
+        "add20": "+20%",
         "laborTotal": "Labor Total"
     },
     "demolition": {
@@ -155,7 +158,12 @@
             "wireMesh": "Wire Mesh",
             "expansionJoint": "Expansion Joint",
             "custom": "Custom Item"
-        }
+        },
+        "customItemTitle": "Custom Item",
+        "customItemName": "Item Name",
+        "customItemNamePlaceholder": "Enter item name",
+        "customItemSave": "Save to dropdown for future use",
+        "customItemNameRequired": "Please enter an item name"
     },
     "rebar": {
         "title": "Rebar",
@@ -187,7 +195,8 @@
         "title": "Concrete Price",
         "pricePerYard": "Price / Yard",
         "totalYards": "Total Yards",
-        "total": "Concrete Total"
+        "total": "Concrete Total",
+        "withExtra": "+20%: {{yards}} {{unit}} = {{total}}"
     },
     "summary": {
         "title": "Summary",
@@ -207,7 +216,11 @@
         "saved": "PDF saved successfully",
         "saving": "Generating PDF...",
         "saveFailed": "Failed to save PDF",
-        "generateFailed": "Failed to generate PDF"
+        "generateFailed": "Failed to generate PDF",
+        "missingClient": "Please enter the client name",
+        "missingDimensions": "At least one area must have concrete dimensions (length & width)",
+        "missingPrice": "At least one area must have a labor price per sq ft",
+        "validationTitle": "Cannot export PDF"
     },
     "templates": {
         "title": "Templates",
@@ -257,7 +270,9 @@
         "saved": "Settings saved",
         "priceList": "Price List",
         "priceListDescription": "Set labor rates by project type. These prices will be automatically applied when creating new estimates.",
-        "laborRatePerSqFt": "Labor Rate per ft² (USD)",
+        "laborRatePerSqFt": "Labor Rate / ft²",
+        "demolitionRatePerSqFt": "Demolition / ft²",
+        "concretePricePerYard": "Concrete / Yard",
         "pricesUpdated": "Prices updated",
         "aboutDescription": "Professional concrete estimation software.",
         "aboutCompany": "Developer"

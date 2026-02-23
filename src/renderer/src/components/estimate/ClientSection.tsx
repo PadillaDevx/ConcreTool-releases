@@ -16,6 +16,8 @@ export function ClientSection() {
     const serviceAreas = useEstimateStore((s) => s.current.serviceAreas)
     const setMeta = useEstimateStore((s) => s.setMeta)
     const setConcrete = useEstimateStore((s) => s.setConcrete)
+    const setDemolition = useEstimateStore((s) => s.setDemolition)
+    const setConcretePrice = useEstimateStore((s) => s.setConcretePrice)
     const priceList = useSettingsStore((s) => s.settings.priceList)
 
     const projectTypeOptions = PROJECT_TYPES.map((v) => ({ value: v, label: t(`projectTypes.${v}`) }))
@@ -23,12 +25,28 @@ export function ClientSection() {
     const handleProjectTypeChange = (newType: ProjectType) => {
         setMeta({ projectType: newType })
 
-        // Find the labor rate for this project type
         const priceItem = priceList.find((p) => p.projectType === newType)
-        if (priceItem && priceItem.laborRate > 0) {
-            // Update all service areas with the new labor rate
+        if (priceItem) {
             serviceAreas.forEach((area) => {
-                setConcrete(area.id, { pricePerSqFt: priceItem.laborRate })
+                // Apply labor rate
+                if (priceItem.laborRate > 0) {
+                    setConcrete(area.id, { pricePerSqFt: priceItem.laborRate })
+                }
+                // Apply demolition rate
+                if (priceItem.demolitionRate > 0) {
+                    setDemolition(area.id, { pricePerSqFt: priceItem.demolitionRate })
+                }
+                // Apply concrete price per yard
+                if (priceItem.concretePricePerYard > 0) {
+                    setConcretePrice(area.id, { pricePerYard: priceItem.concretePricePerYard })
+                }
+            })
+        }
+
+        // Auto-enable demolition for demolition project type
+        if (newType === 'demolition') {
+            serviceAreas.forEach((area) => {
+                setDemolition(area.id, { enabled: true })
             })
         }
     }

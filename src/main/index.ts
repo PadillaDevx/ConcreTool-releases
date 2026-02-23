@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, shell, nativeImage } from 'electron'
 import { join } from 'path'
 import { applySecurityPolicy } from './security'
 import { registerEstimateHandlers } from './ipc/database'
@@ -16,6 +16,22 @@ if (!gotTheLock) {
 
     let mainWindow: BrowserWindow | null = null
 
+    // ─── Resolve app icon per platform ──────────────────────────────────────────
+    const iconPath =
+        process.platform === 'win32'
+            ? join(__dirname, '../../resources/icon.ico')
+            : process.platform === 'darwin'
+                ? join(__dirname, '../../resources/icon.icns')
+                : join(__dirname, '../../resources/icon.png')
+
+    // Set dock icon on macOS (needed in dev mode to replace the generic Electron icon)
+    if (process.platform === 'darwin') {
+        const dockIcon = nativeImage.createFromPath(
+            join(__dirname, '../../resources/icon.png')
+        )
+        if (!dockIcon.isEmpty()) app.dock.setIcon(dockIcon)
+    }
+
     const createWindow = (): void => {
         mainWindow = new BrowserWindow({
             width: 1280,
@@ -23,10 +39,10 @@ if (!gotTheLock) {
             minWidth: 1024,
             minHeight: 680,
             show: false,
-            title: 'Padilla Estimator',
+            title: 'ConcreTool',
             titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
             trafficLightPosition: process.platform === 'darwin' ? { x: 16, y: 16 } : undefined,
-            icon: join(__dirname, '../../resources/icon.png'),
+            icon: iconPath,
             backgroundColor: '#0e1420',
             webPreferences: {
                 preload: join(__dirname, '../preload/index.js'),
@@ -42,6 +58,11 @@ if (!gotTheLock) {
         // Show window when ready (avoid white flash)
         mainWindow.once('ready-to-show', () => {
             mainWindow?.show()
+        })
+
+        // Close detached DevTools so window-all-closed fires correctly
+        mainWindow.on('close', () => {
+            mainWindow?.webContents.closeDevTools()
         })
 
         // Cleanup reference on close
@@ -103,7 +124,7 @@ if (!gotTheLock) {
     })
 
     app.on('window-all-closed', () => {
-        if (process.platform !== 'darwin') app.quit()
+        app.quit()
     })
 
     // Close database on quit

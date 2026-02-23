@@ -12,7 +12,9 @@ export interface CompanyInfo {
 
 export interface PriceListItem {
     projectType: ProjectType
-    laborRate: number  // USD per sq ft
+    laborRate: number           // USD per sq ft (concrete labor)
+    demolitionRate: number      // USD per sq ft (demolition)
+    concretePricePerYard: number // USD per cubic yard
 }
 
 export interface AppSettings {
@@ -23,6 +25,7 @@ export interface AppSettings {
     theme: Theme
     company: CompanyInfo
     priceList: PriceListItem[]
+    customMaterialItems: string[]
 }
 
 export const defaultSettings: AppSettings = {
@@ -38,13 +41,14 @@ export const defaultSettings: AppSettings = {
         logoPath: ''
     },
     priceList: [
-        { projectType: 'regular', laborRate: 0 },
-        { projectType: 'stamped', laborRate: 0 },
-        { projectType: 'demolition', laborRate: 0 },
-        { projectType: 'driveway', laborRate: 0 },
-        { projectType: 'patio', laborRate: 0 },
-        { projectType: 'sidewalk', laborRate: 0 },
-        { projectType: 'steps', laborRate: 0 },
-        { projectType: 'custom', laborRate: 0 }
-    ]
+        { projectType: 'regular', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'stamped', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'demolition', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'driveway', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'patio', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'sidewalk', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'steps', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
+        { projectType: 'custom', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 }
+    ],
+    customMaterialItems: []
 }

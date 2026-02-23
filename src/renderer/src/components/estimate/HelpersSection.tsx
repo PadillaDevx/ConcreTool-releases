@@ -105,7 +105,7 @@ export function HelpersSection({ areaId }: HelpersSectionProps) {
     ]
 
     return (
-        <SectionCard step={7} title={t('estimate.step7')} subtotal={helpers.helpersTotal}>
+        <SectionCard step={7} title={t('estimate.step7')} subtotal={helpers.helpersTotal} defaultOpen={false}>
             <Table
                 rowKey="id"
                 dataSource={helpers.helpers}

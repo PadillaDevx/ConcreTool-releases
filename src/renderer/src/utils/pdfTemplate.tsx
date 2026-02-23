@@ -254,30 +254,41 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
                 </>
             )}
 
-            {/* Concrete Price */}
-            {cp.totalYards > 0 && cp.concreteTotal > 0 && (
-                <>
-                    <Text style={s.sectionTitle}>{isES ? 'Precio del concreto' : 'Concrete Price'}</Text>
-                    <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Yardas' : 'Yards'}</Text>
-                            <Text style={[s.colHeaderText, { width: '35%' }]}>{isES ? `Precio/${volLabel}` : `Price/${volLabel}`}</Text>
-                            <Text style={[s.colHeaderText, { width: '35%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+            {/* Concrete Price — uses +20% extra concrete */}
+            {cp.totalYards > 0 && cp.concreteTotal > 0 && (() => {
+                const yardsPlus20 = Math.ceil(cp.totalYards * 1.2 * 100) / 100
+                const totalPlus20 = yardsPlus20 * cp.pricePerYard
+                return (
+                    <>
+                        <Text style={s.sectionTitle}>{isES ? 'Precio del concreto' : 'Concrete Price'}</Text>
+                        <View style={s.table}>
+                            <View style={s.tableHeader}>
+                                <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Yardas (+20%)' : 'Yards (+20%)'}</Text>
+                                <Text style={[s.colHeaderText, { width: '35%' }]}>{isES ? `Precio/${volLabel}` : `Price/${volLabel}`}</Text>
+                                <Text style={[s.colHeaderText, { width: '35%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                            </View>
+                            <View style={s.tableRow}>
+                                <Text style={[s.colText, s.w30]}>{dispVol(yardsPlus20)}</Text>
+                                <Text style={[s.colText, { width: '35%' }]}>{fmt(cp.pricePerYard)}</Text>
+                                <Text style={[s.colText, { width: '35%' }, s.colRight]}>{fmt(totalPlus20)}</Text>
+                            </View>
                         </View>
-                        <View style={s.tableRow}>
-                            <Text style={[s.colText, s.w30]}>{dispVol(cp.totalYards)}</Text>
-                            <Text style={[s.colText, { width: '35%' }]}>{fmt(cp.pricePerYard)}</Text>
-                            <Text style={[s.colText, { width: '35%' }, s.colRight]}>{fmt(cp.concreteTotal)}</Text>
-                        </View>
-                    </View>
-                </>
-            )}
+                    </>
+                )
+            })()}
 
-            {/* Area Subtotal */}
-            <View style={s.subtotalRow}>
-                <Text style={s.subtotalLabel}>{isES ? 'Subtotal área' : 'Area subtotal'}</Text>
-                <Text style={s.subtotalValue}>{fmt(area.areaSubtotal)}</Text>
-            </View>
+            {/* Area Subtotal — includes +20% concrete price adjustment */}
+            {(() => {
+                const extraConcrete = cp.totalYards > 0 && cp.pricePerYard > 0
+                    ? (Math.ceil(cp.totalYards * 1.2 * 100) / 100) * cp.pricePerYard - cp.concreteTotal
+                    : 0
+                return (
+                    <View style={s.subtotalRow}>
+                        <Text style={s.subtotalLabel}>{isES ? 'Subtotal área' : 'Area subtotal'}</Text>
+                        <Text style={s.subtotalValue}>{fmt(area.areaSubtotal + extraConcrete)}</Text>
+                    </View>
+                )
+            })()}
         </View>
     )
 }
@@ -349,11 +360,23 @@ export function EstimatePDF({ estimate, settings }: EstimatePDFProps) {
                     <AreaSection key={i} area={area} currency={currency} lang={settings.language} unitSystem={unitSystem} exchangeRate={exchangeRate} />
                 ))}
 
-                {/* Grand Total */}
-                <View style={s.totalBox}>
-                    <Text style={s.totalLabel}>{isES ? 'TOTAL DEL ESTIMADO' : 'ESTIMATE TOTAL'}</Text>
-                    <Text style={s.totalValue}>{fmt(estimate.grandTotal)}</Text>
-                </View>
+                {/* Grand Total — includes +20% concrete price across all areas */}
+                {(() => {
+                    const extraConcrete = estimate.serviceAreas.reduce((sum, area) => {
+                        const cp = area.concretePrice
+                        if (cp.totalYards > 0 && cp.pricePerYard > 0) {
+                            const totalPlus20 = (Math.ceil(cp.totalYards * 1.2 * 100) / 100) * cp.pricePerYard
+                            return sum + (totalPlus20 - cp.concreteTotal)
+                        }
+                        return sum
+                    }, 0)
+                    return (
+                        <View style={s.totalBox}>
+                            <Text style={s.totalLabel}>{isES ? 'TOTAL DEL ESTIMADO' : 'ESTIMATE TOTAL'}</Text>
+                            <Text style={s.totalValue}>{fmt(estimate.grandTotal + extraConcrete)}</Text>
+                        </View>
+                    )
+                })()}
 
                 {/* Notes */}
                 {estimate.meta.notes && (

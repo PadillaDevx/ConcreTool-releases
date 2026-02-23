@@ -25,7 +25,7 @@ export function RebarSection({ areaId }: RebarSectionProps) {
     }
 
     return (
-        <SectionCard step={5} title={t('estimate.step5')} subtotal={rebar.rebarTotal}>
+        <SectionCard step={5} title={t('estimate.step5')} subtotal={rebar.rebarTotal} defaultOpen={false}>
             <Form layout="vertical" size="middle">
                 <Row gutter={16}>
                     <Col span={8}>

@@ -20,12 +20,21 @@ export function DemolitionSection({ areaId }: DemolitionSectionProps) {
     const area = useArea(areaId)
     const { displayLength, displayArea, lengthLabel, areaLabel, unitSystem } = useUnits()
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
+    const [manualOpen, setManualOpen] = React.useState<boolean | null>(null)
 
     if (!area) return null
     const { demolition } = area
 
+    // Section is open if user manually opened it, or if demolition is enabled
+    const isOpen = manualOpen !== null ? manualOpen : demolition.enabled
+
     const onField = (field: string, value: number | null | boolean) => {
-        if (field === 'length' || field === 'width') {
+        if (field === 'enabled') {
+            const enabled = value as boolean
+            setDemolition(areaId, { enabled })
+            // Auto-expand when enabling, collapse when disabling
+            setManualOpen(enabled)
+        } else if (field === 'length' || field === 'width') {
             setDemolition(areaId, { [field]: lengthFromInput((value as number) ?? 0, unitSystem) })
         } else {
             setDemolition(areaId, { [field]: value ?? 0 })
@@ -37,6 +46,8 @@ export function DemolitionSection({ areaId }: DemolitionSectionProps) {
             step={3}
             title={t('estimate.step3')}
             subtotal={demolition.enabled ? demolition.demolitionTotal : 0}
+            isOpen={isOpen}
+            onToggle={(open) => setManualOpen(open)}
             extra={
                 <Switch
                     size="small"

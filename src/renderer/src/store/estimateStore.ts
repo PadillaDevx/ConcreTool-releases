@@ -71,7 +71,10 @@ interface EstimateActions {
 function recalcArea(area: ServiceArea): ServiceArea {
     // Concrete
     const sqFt = calcTotalSqFt(area.concrete.length, area.concrete.width)
-    const yards = calcTotalYards(sqFt, area.concrete.thickness)
+    const calcYards = calcTotalYards(sqFt, area.concrete.thickness)
+    const yards = area.concrete.useManualYards && area.concrete.manualYards > 0
+        ? area.concrete.manualYards
+        : calcYards
     const labor = calcLaborConcrete(area.concrete.pricePerSqFt, sqFt)
     area.concrete.totalSqFt = sqFt
     area.concrete.totalYards = yards

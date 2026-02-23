@@ -5,6 +5,7 @@ import {
 } from 'antd'
 import { UploadOutlined, SaveOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { useSettingsStore } from '../store/settingsStore'
 import { notifySuccess, notifyError } from '../utils/appModals'
 import type { PriceListItem } from '../types/settings'
@@ -14,9 +15,22 @@ const { Title, Text } = Typography
 
 export function Settings() {
     const { t } = useTranslation()
+    const location = useLocation()
     const { settings, setLanguage, setTheme, setUnitSystem, setCurrency, setExchangeRate, setCompany, setPriceList } = useSettingsStore()
     const [appVersion, setAppVersion] = useState('')
     const [editablePrices, setEditablePrices] = useState<PriceListItem[]>([])
+
+    // Read tab from query params (e.g. /settings?tab=priceList)
+    const searchParams = new URLSearchParams(location.search)
+    const initialTab = searchParams.get('tab') || 'appearance'
+    const [activeTab, setActiveTab] = useState(initialTab)
+
+    // Sync tab when URL changes (e.g. clicking sidebar priceList link)
+    useEffect(() => {
+        const params = new URLSearchParams(location.search)
+        const tab = params.get('tab')
+        if (tab) setActiveTab(tab)
+    }, [location.search])
 
     useEffect(() => {
         window.electronAPI.system.getAppVersion().then(setAppVersion)
@@ -81,16 +95,18 @@ export function Settings() {
                         />
                     </Form.Item>
                     <Form.Item label={t('settings.exchangeRate')}>
-                        <InputNumber
-                            value={settings.exchangeRate}
-                            min={1}
-                            step={0.5}
-                            precision={2}
-                            onChange={(v) => setExchangeRate(v ?? 17.5)}
-                            style={{ width: '100%' }}
-                            addonBefore="$1 USD ="
-                            addonAfter="MXN"
-                        />
+                        <Space.Compact style={{ width: '100%' }}>
+                            <Button disabled style={{ cursor: 'default' }}>$1 USD =</Button>
+                            <InputNumber
+                                value={settings.exchangeRate}
+                                min={1}
+                                step={0.5}
+                                precision={2}
+                                onChange={(v) => setExchangeRate(v ?? 17.5)}
+                                style={{ flex: 1 }}
+                            />
+                            <Button disabled style={{ cursor: 'default' }}>MXN</Button>
+                        </Space.Compact>
                     </Form.Item>
                 </Form>
             )
@@ -182,36 +198,94 @@ export function Settings() {
                         rowKey="projectType"
                         pagination={false}
                         size="small"
+                        scroll={{ x: 700 }}
                         columns={[
                             {
                                 title: t('client.projectType'),
                                 dataIndex: 'projectType',
                                 key: 'projectType',
+                                width: 160,
                                 render: (v: ProjectType) => t(`projectTypes.${v}`)
                             },
                             {
                                 title: t('settings.laborRatePerSqFt'),
                                 dataIndex: 'laborRate',
                                 key: 'laborRate',
-                                width: 200,
+                                width: 170,
                                 render: (v: number, record: PriceListItem) => (
-                                    <InputNumber
-                                        value={v}
-                                        min={0}
-                                        step={0.5}
-                                        precision={2}
-                                        addonBefore="$"
-                                        style={{ width: '100%' }}
-                                        onChange={(newVal) => {
-                                            setEditablePrices(
-                                                editablePrices.map((item) =>
-                                                    item.projectType === record.projectType
-                                                        ? { ...item, laborRate: newVal ?? 0 }
-                                                        : item
+                                    <Space.Compact style={{ width: '100%' }}>
+                                        <Button disabled style={{ cursor: 'default' }}>$</Button>
+                                        <InputNumber
+                                            value={v}
+                                            min={0}
+                                            step={0.5}
+                                            precision={2}
+                                            style={{ flex: 1 }}
+                                            onChange={(newVal) => {
+                                                setEditablePrices(
+                                                    editablePrices.map((item) =>
+                                                        item.projectType === record.projectType
+                                                            ? { ...item, laborRate: newVal ?? 0 }
+                                                            : item
+                                                    )
                                                 )
-                                            )
-                                        }}
-                                    />
+                                            }}
+                                        />
+                                    </Space.Compact>
+                                )
+                            },
+                            {
+                                title: t('settings.demolitionRatePerSqFt'),
+                                dataIndex: 'demolitionRate',
+                                key: 'demolitionRate',
+                                width: 170,
+                                render: (v: number, record: PriceListItem) => (
+                                    <Space.Compact style={{ width: '100%' }}>
+                                        <Button disabled style={{ cursor: 'default' }}>$</Button>
+                                        <InputNumber
+                                            value={v}
+                                            min={0}
+                                            step={0.5}
+                                            precision={2}
+                                            style={{ flex: 1 }}
+                                            onChange={(newVal) => {
+                                                setEditablePrices(
+                                                    editablePrices.map((item) =>
+                                                        item.projectType === record.projectType
+                                                            ? { ...item, demolitionRate: newVal ?? 0 }
+                                                            : item
+                                                    )
+                                                )
+                                            }}
+                                        />
+                                    </Space.Compact>
+                                )
+                            },
+                            {
+                                title: t('settings.concretePricePerYard'),
+                                dataIndex: 'concretePricePerYard',
+                                key: 'concretePricePerYard',
+                                width: 170,
+                                render: (v: number, record: PriceListItem) => (
+                                    <Space.Compact style={{ width: '100%' }}>
+                                        <Button disabled style={{ cursor: 'default' }}>$</Button>
+                                        <InputNumber
+                                            value={v}
+                                            min={0}
+                                            step={5}
+                                            precision={2}
+                                            style={{ flex: 1 }}
+                                            onChange={(newVal) => {
+                                                setEditablePrices(
+                                                    editablePrices.map((item) =>
+                                                        item.projectType === record.projectType
+                                                            ? { ...item, concretePricePerYard: newVal ?? 0 }
+                                                            : item
+                                                    )
+                                                )
+                                            }}
+                                        />
+                                    </Space.Compact>
                                 )
                             }
                         ]}
@@ -258,6 +332,8 @@ export function Settings() {
             <Tabs
                 tabPosition="left"
                 items={tabItems}
+                activeKey={activeTab}
+                onChange={setActiveTab}
                 style={{ minHeight: 400 }}
             />
         </div>

@@ -21,6 +21,7 @@ interface SettingsActions {
     setExchangeRate: (rate: number) => void
     setCompany: (company: Partial<AppSettings['company']>) => void
     setPriceList: (priceList: PriceListItem[]) => void
+    addCustomMaterialItem: (name: string) => void
     saveSettings: () => Promise<void>
 }
 
@@ -42,6 +43,16 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
                 // Use default if parsing fails
             }
 
+            let customMaterialItems: string[] = []
+            try {
+                const customItemsJson = raw['customMaterialItems']
+                if (customItemsJson) {
+                    customMaterialItems = JSON.parse(customItemsJson as string)
+                }
+            } catch {
+                // Use empty array if parsing fails
+            }
+
             const settings: AppSettings = {
                 language: (raw['language'] as Language) ?? defaultSettings.language,
                 unitSystem: (raw['unitSystem'] as UnitSystem) ?? defaultSettings.unitSystem,
@@ -54,7 +65,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
                     address: raw['companyAddress'] ?? defaultSettings.company.address,
                     logoPath: raw['companyLogo'] ?? defaultSettings.company.logoPath
                 },
-                priceList
+                priceList,
+                customMaterialItems
             }
 
             set({ settings, isLoading: false })
@@ -119,6 +131,15 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
         void get().saveSettings()
     },
 
+    addCustomMaterialItem: (name) => {
+        set((s) => {
+            const existing = s.settings.customMaterialItems
+            if (existing.includes(name)) return s
+            return { settings: { ...s.settings, customMaterialItems: [...existing, name] } }
+        })
+        void get().saveSettings()
+    },
+
     saveSettings: async () => {
         const { settings } = get()
         await window.electronAPI.settings.setMany({
@@ -131,7 +152,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
             companyPhone: settings.company.phone,
             companyAddress: settings.company.address,
             companyLogo: settings.company.logoPath,
-            priceList: JSON.stringify(settings.priceList)
+            priceList: JSON.stringify(settings.priceList),
+            customMaterialItems: JSON.stringify(settings.customMaterialItems)
         })
     }
 }))

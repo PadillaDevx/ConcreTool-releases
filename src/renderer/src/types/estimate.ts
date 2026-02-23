@@ -19,6 +19,8 @@ export interface ConcreteSection {
     width: number         // feet
     thickness: number     // inches
     pricePerSqFt: number  // labor rate
+    useManualYards: boolean
+    manualYards: number
     // Calculated (read-only):
     totalSqFt: number
     totalYards: number
@@ -149,6 +151,8 @@ export const defaultConcreteSection = (): ConcreteSection => ({
     width: 0,
     thickness: 4,
     pricePerSqFt: 0,
+    useManualYards: false,
+    manualYards: 0,
     totalSqFt: 0,
     totalYards: 0,
     laborTotal: 0

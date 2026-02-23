@@ -123,6 +123,9 @@
         "pricePerSqFt": "Precio Labor / pie²",
         "totalSqFt": "Área Total",
         "totalYards": "Total Yardas",
+        "manualYards": "Yardas Manuales",
+        "useManualYards": "Sobreescribir yardas manualmente",
+        "add20": "+20%",
         "laborTotal": "Total Labor"
     },
     "demolition": {
@@ -155,7 +158,12 @@
             "wireMesh": "Malla de Alambre",
             "expansionJoint": "Junta de Expansión",
             "custom": "Artículo Personalizado"
-        }
+        },
+        "customItemTitle": "Artículo Personalizado",
+        "customItemName": "Nombre del artículo",
+        "customItemNamePlaceholder": "Nombre del artículo",
+        "customItemSave": "Guardar en el menú para uso futuro",
+        "customItemNameRequired": "Por favor ingresa un nombre"
     },
     "rebar": {
         "title": "Varilla",
@@ -187,7 +195,8 @@
         "title": "Precio del Concreto",
         "pricePerYard": "Precio / Yarda",
         "totalYards": "Total Yardas",
-        "total": "Total Concreto"
+        "total": "Total Concreto",
+        "withExtra": "+20%: {{yards}} {{unit}} = {{total}}"
     },
     "summary": {
         "title": "Resumen",
@@ -207,7 +216,11 @@
         "saved": "PDF guardado exitosamente",
         "saving": "Generando PDF...",
         "saveFailed": "Error al guardar el PDF",
-        "generateFailed": "Error al generar el PDF"
+        "generateFailed": "Error al generar el PDF",
+        "missingClient": "Por favor ingresa el nombre del cliente",
+        "missingDimensions": "Al menos un área debe tener dimensiones de concreto (largo y ancho)",
+        "missingPrice": "Al menos un área debe tener un precio de labor por pie²",
+        "validationTitle": "No se puede exportar el PDF"
     },
     "templates": {
         "title": "Plantillas",
@@ -257,7 +270,9 @@
         "saved": "Configuración guardada",
         "priceList": "Lista de Precios",
         "priceListDescription": "Configure las tarifas de mano de obra por tipo de proyecto. Estos precios se aplicarán automáticamente al crear nuevos estimados.",
-        "laborRatePerSqFt": "Tarifa por pie² (USD)",
+        "laborRatePerSqFt": "Tarifa Labor / pie²",
+        "demolitionRatePerSqFt": "Demolición / pie²",
+        "concretePricePerYard": "Concreto / Yarda",
         "pricesUpdated": "Precios actualizados",
         "aboutDescription": "Software profesional de estimación de concreto.",
         "aboutCompany": "Desarrollador"
