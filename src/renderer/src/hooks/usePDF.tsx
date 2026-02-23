@@ -57,7 +57,9 @@ export function usePDF() {
         try {
             const doc = EstimatePDF({ estimate, settings })
             const blob = await pdf(doc).toBlob()
-            const buffer = await blob.arrayBuffer()
+            const arrayBuf = await blob.arrayBuffer()
+            // Convert to Uint8Array for reliable IPC serialization on Windows
+            const buffer = new Uint8Array(arrayBuf)
 
             const clientSlug = toSlug(estimate.meta.clientName)
             const companySlug = toSlug(settings.company.name || 'Estimate', 20)

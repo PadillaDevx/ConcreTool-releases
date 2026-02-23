@@ -9,7 +9,7 @@ function getWindow(): BrowserWindow | null {
 export function registerPdfHandlers(): void {
     ipcMain.handle(
         'pdf:save',
-        async (_event, buffer: ArrayBuffer, suggestedName: string) => {
+        async (_event, buffer: ArrayBuffer | Uint8Array, suggestedName: string) => {
             const win = getWindow()
             if (!win) return { success: false, error: 'No active window' }
 
@@ -22,7 +22,7 @@ export function registerPdfHandlers(): void {
             if (canceled || !filePath) return { success: false, canceled: true }
 
             try {
-                const buf = Buffer.from(buffer)
+                const buf = Buffer.from(buffer instanceof ArrayBuffer ? buffer : buffer.buffer ?? buffer)
                 fs.writeFileSync(filePath, buf)
                 return { success: true, filePath, fileName: path.basename(filePath) }
             } catch (err) {
@@ -48,7 +48,7 @@ export function registerPdfHandlers(): void {
 
     ipcMain.handle(
         'xlsx:save',
-        async (_event, buffer: ArrayBuffer, suggestedName: string) => {
+        async (_event, buffer: ArrayBuffer | Uint8Array, suggestedName: string) => {
             const win = getWindow()
             if (!win) return { success: false, error: 'No active window' }
 
@@ -61,7 +61,7 @@ export function registerPdfHandlers(): void {
             if (canceled || !filePath) return { success: false, canceled: true }
 
             try {
-                const buf = Buffer.from(buffer)
+                const buf = Buffer.from(buffer instanceof ArrayBuffer ? buffer : buffer.buffer ?? buffer)
                 fs.writeFileSync(filePath, buf)
                 return { success: true, filePath, fileName: path.basename(filePath) }
             } catch (err) {

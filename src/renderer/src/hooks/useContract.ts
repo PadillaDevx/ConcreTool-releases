@@ -17,7 +17,8 @@ export function useContract() {
             try {
                 const doc = ContractPDF({ estimate, settings, lang: i18n.language })
                 const blob = await pdf(doc).toBlob()
-                const buffer = await blob.arrayBuffer()
+                // Convert to Uint8Array for reliable IPC serialization on Windows
+                const buffer = new Uint8Array(await blob.arrayBuffer())
 
                 const clientSlug = toSlug(estimate.meta.clientName)
 

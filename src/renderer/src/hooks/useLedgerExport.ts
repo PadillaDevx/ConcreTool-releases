@@ -36,7 +36,8 @@ export function useLedgerExport() {
                 if (format === 'pdf') {
                     const doc = LedgerPDF({ rows, settings, dateFrom, dateTo })
                     const blob = await pdf(doc).toBlob()
-                    const buffer = await blob.arrayBuffer()
+                    // Convert to Uint8Array for reliable IPC serialization on Windows
+                    const buffer = new Uint8Array(await blob.arrayBuffer())
                     const fileName = `${companySlug}_Ledger_${fromSlug}_${toSlug_}.pdf`
 
                     const result = await window.electronAPI.pdf.save(buffer, fileName)

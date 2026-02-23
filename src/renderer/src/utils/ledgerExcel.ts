@@ -196,5 +196,6 @@ export async function generateLedgerExcel({
 
     // ── Export ────────────────────────────────────────────────────────────────
     const buffer = await wb.xlsx.writeBuffer()
-    return buffer as ArrayBuffer
+    // Convert to Uint8Array for reliable IPC serialization on Windows
+    return new Uint8Array(buffer as ArrayBuffer)
 }
