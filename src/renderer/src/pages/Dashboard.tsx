@@ -40,7 +40,7 @@ export function Dashboard() {
 
     useEffect(() => {
         load()
-    }, [])
+    }, [load])
 
     // Stats
     const thisMonth = new Date().toISOString().slice(0, 7)

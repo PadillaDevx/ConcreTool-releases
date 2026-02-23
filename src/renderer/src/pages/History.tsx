@@ -57,7 +57,7 @@ export function History() {
 
     useEffect(() => {
         load()
-    }, [])
+    }, [load])
 
     const handleStatusChange = async (record: EstimateRow, newStatus: string) => {
         await updateEstimateStatus(record.id, newStatus)
