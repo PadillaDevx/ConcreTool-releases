@@ -6,7 +6,11 @@
 export function formatDate(isoString: string | undefined | null, lang: string = 'en'): string {
     if (!isoString) return '—'
     try {
-        const date = new Date(isoString)
+        // Parse date-only strings (YYYY-MM-DD) as local time to avoid timezone shift
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(isoString)
+        const date = dateOnly
+            ? new Date(isoString + 'T00:00:00')
+            : new Date(isoString)
         if (isNaN(date.getTime())) return isoString.slice(0, 10)
         const locale = lang === 'es' ? 'es-MX' : 'en-US'
         return date.toLocaleDateString(locale, {
