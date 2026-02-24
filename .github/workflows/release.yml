@@ -155,29 +155,38 @@ jobs:
           ls -lh release-files/
 
       - name: Publish release to ConcreTool-releases repo
-        uses: softprops/action-gh-release@v2
-        with:
-          repository: PadillaDevx/ConcreTool-releases
-          token: ${{ secrets.RELEASES_REPO_TOKEN }}
-          name: 'ConcreTool ${{ github.ref_name }}'
-          tag_name: ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-          make_latest: true
-          body: |
-            ## ConcreTool ${{ github.ref_name }}
-
-            ### Downloads
-
-            | Platform | Type | File |
-            |----------|------|------|
-            | Windows  | Installer | `ConcreTool_V*_Setup_win_x64.exe` |
-            | Windows  | Portable  | `ConcreTool_V*_Portable_win_x64.exe` |
-            | macOS    | DMG       | `ConcreTool_V*_mac_*.dmg` |
-            | Linux    | AppImage  | `ConcreTool_V*_linux_x64.AppImage` |
-            | Linux    | Debian    | `ConcreTool_V*_linux_x64.deb` |
-
-            > The app will notify you automatically when a new version is available.
-          files: release-files/*
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          REPO="PadillaDevx/ConcreTool-releases"
+
+          # Delete existing release + tag on the releases repo (if any)
+          gh release delete "$TAG" --repo "$REPO" --cleanup-tag --yes 2>/dev/null || true
+
+          # Build release notes
+          NOTES=$(cat <<'EOF'
+          ## ConcreTool $TAG_PLACEHOLDER
+
+          ### Downloads
+
+          | Platform | Type | File |
+          |----------|------|------|
+          | Windows  | Installer | `concretool Setup *.exe` |
+          | macOS    | DMG       | `concretool-*-arm64.dmg` |
+          | Linux    | AppImage  | `concretool-*.AppImage` |
+          | Linux    | Debian    | `concretool_*_amd64.deb` |
+
+          > The app will notify you automatically when a new version is available.
+          EOF
+          )
+          NOTES="${NOTES//\$TAG_PLACEHOLDER/$TAG}"
+
+          # Create release and upload all files atomically
+          gh release create "$TAG" release-files/* \
+            --repo "$REPO" \
+            --title "ConcreTool $TAG" \
+            --notes "$NOTES" \
+            --latest
+
+          echo "✅ Release $TAG published to $REPO"
