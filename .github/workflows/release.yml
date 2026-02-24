@@ -158,10 +158,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           repository: PadillaDevx/ConcreTool-releases
+          token: ${{ secrets.RELEASES_REPO_TOKEN }}
           name: 'ConcreTool ${{ github.ref_name }}'
           tag_name: ${{ github.ref_name }}
           draft: false
           prerelease: false
+          make_latest: true
           body: |
             ## ConcreTool ${{ github.ref_name }}
 

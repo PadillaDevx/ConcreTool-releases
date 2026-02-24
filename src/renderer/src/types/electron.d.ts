@@ -24,17 +24,17 @@ interface ElectronAPI {
         delete: (key: string) => Promise<{ success: boolean }>
     }
     pdf: {
-        save: (buffer: ArrayBuffer, suggestedName: string) => Promise<{
+        save: (buffer: ArrayBuffer | Uint8Array, suggestedName: string) => Promise<{
             success: boolean
             filePath?: string
             fileName?: string
             canceled?: boolean
             error?: string
         }>
-        print: (buffer: ArrayBuffer) => Promise<{ success: boolean; error?: string }>
+        print: (buffer: ArrayBuffer | Uint8Array) => Promise<{ success: boolean; error?: string }>
     }
     xlsx: {
-        save: (buffer: ArrayBuffer, suggestedName: string) => Promise<{
+        save: (buffer: ArrayBuffer | Uint8Array, suggestedName: string) => Promise<{
             success: boolean
             filePath?: string
             fileName?: string

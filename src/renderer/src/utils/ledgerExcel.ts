@@ -25,7 +25,7 @@ export async function generateLedgerExcel({
     settings,
     dateFrom,
     dateTo
-}: ExportOptions): Promise<ArrayBuffer> {
+}: ExportOptions): Promise<Uint8Array> {
     const lang = settings.language
     const curr = settings.currency
     const rate = settings.exchangeRate
@@ -197,5 +197,5 @@ export async function generateLedgerExcel({
     // ── Export ────────────────────────────────────────────────────────────────
     const buffer = await wb.xlsx.writeBuffer()
     // Convert to Uint8Array for reliable IPC serialization on Windows
-    return new Uint8Array(buffer as ArrayBuffer)
+    return new Uint8Array(buffer as ArrayBufferLike)
 }

@@ -18,11 +18,11 @@ export function applySecurityPolicy(): void {
             ].join('; ')
             : [
                 "default-src 'self'",
-                "script-src 'self'",
+                "script-src 'self' 'wasm-unsafe-eval'",
                 "style-src 'self' 'unsafe-inline'",
                 "img-src 'self' data: blob:",
                 "font-src 'self' data:",
-                "connect-src 'self'",
+                "connect-src 'self' data:",
                 "object-src 'none'",
                 "base-uri 'self'"
             ].join('; ')
