@@ -28,7 +28,6 @@ export function GravelSection({ areaId }: GravelSectionProps) {
         if (field === 'enabled') {
             const enabled = value as boolean
             setGravel(areaId, { enabled })
-            setManualOpen(enabled)
         } else {
             setGravel(areaId, { [field]: value ?? 0 })
         }
@@ -42,12 +41,14 @@ export function GravelSection({ areaId }: GravelSectionProps) {
             isOpen={isOpen}
             onToggle={(open) => setManualOpen(open)}
             extra={
-                <Switch
-                    size="small"
-                    checked={gravel.enabled}
-                    onChange={(v) => onField('enabled', v)}
-                    className="mr-2"
-                />
+                <span onClick={(e) => e.stopPropagation()}>
+                    <Switch
+                        size="small"
+                        checked={gravel.enabled}
+                        onChange={(v) => onField('enabled', v)}
+                        className="mr-2"
+                    />
+                </span>
             }
         >
             <Form layout="vertical" size="middle">

@@ -63,7 +63,8 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
                     name: raw['companyName'] ?? defaultSettings.company.name,
                     phone: raw['companyPhone'] ?? defaultSettings.company.phone,
                     address: raw['companyAddress'] ?? defaultSettings.company.address,
-                    logoPath: raw['companyLogo'] ?? defaultSettings.company.logoPath
+                    logoPath: raw['companyLogo'] ?? defaultSettings.company.logoPath,
+                    logoScale: parseFloat(raw['companyLogoScale'] ?? String(defaultSettings.company.logoScale))
                 },
                 priceList,
                 customMaterialItems
@@ -152,6 +153,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
             companyPhone: settings.company.phone,
             companyAddress: settings.company.address,
             companyLogo: settings.company.logoPath,
+            companyLogoScale: String(settings.company.logoScale),
             priceList: JSON.stringify(settings.priceList),
             customMaterialItems: JSON.stringify(settings.customMaterialItems)
         })

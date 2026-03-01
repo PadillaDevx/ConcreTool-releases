@@ -1,6 +1,6 @@
 {
     "app": {
-        "name": "Padilla Estimator",
+        "name": "ConcreTool",
         "tagline": "Professional Concrete Estimating"
     },
     "nav": {
@@ -44,6 +44,7 @@
         "unsavedMessage": "Leave without saving? All unsaved data will be lost.",
         "leave": "Leave",
         "stay": "Stay",
+        "discard": "Discard",
         "toggleTheme": "Toggle theme",
         "createFirst": "Create your first estimate to get started"
     },
@@ -98,11 +99,17 @@
     },
     "client": {
         "name": "Client Name",
-        "address": "Address",
+        "address": "Street Address",
+        "city": "City",
+        "cityPlaceholder": "City",
+        "state": "State",
+        "statePlaceholder": "Select state",
+        "zip": "Zip Code",
+        "country": "Country",
         "date": "Date",
         "projectType": "Project Type",
         "namePlaceholder": "Full name",
-        "addressPlaceholder": "Street address, city, state",
+        "addressPlaceholder": "Street address",
         "notesPlaceholder": "Additional notes..."
     },
     "projectTypes": {
@@ -207,6 +214,7 @@
         "gravel": "Gravel",
         "helpers": "Helpers",
         "concrete": "Concrete",
+        "tax": "Tax",
         "grandTotal": "Grand Total"
     },
     "pdf": {
@@ -263,9 +271,10 @@
         "companyLogo": "Logo",
         "uploadLogo": "Upload Logo",
         "removeLogo": "Remove Logo",
+        "logoScale": "Logo Size",
         "logoUpdated": "Logo updated",
         "logoRemoved": "Logo removed",
-        "logoTooLarge": "Image exceeds 500 KB. Please choose a smaller file.",
+        "logoTooLarge": "Image exceeds 2 MB. Please choose a smaller file.",
         "version": "Version",
         "saved": "Settings saved",
         "priceList": "Price List",

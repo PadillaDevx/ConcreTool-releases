@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, Row, Col, Switch, Button, Tooltip } from 'antd'
+import { Form, Row, Col } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useArea } from '../../hooks/useArea'
@@ -9,7 +9,6 @@ import { SectionCard } from '../ui/SectionCard'
 import { CalcInput } from '../ui/CalcInput'
 import { UnitLabel } from '../ui/UnitLabel'
 import { lengthFromInput, thicknessFromInput } from '../../utils/units'
-import { calcTotalSqFt, calcTotalYards } from '../../utils/calculations'
 
 interface ConcreteSectionProps {
     areaId: string
@@ -101,60 +100,12 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                         </Form.Item>
                     </Col>
                     <Col span={8}>
-                        <Form.Item
-                            label={
-                                <span className="flex items-center gap-2">
-                                    {`${t('concrete.totalYards')} (${volumeLabel()})`}
-                                    <Tooltip title={t('concrete.useManualYards')}>
-                                        <Switch
-                                            size="small"
-                                            checked={concrete.useManualYards}
-                                            onChange={(v) => {
-                                                if (v) {
-                                                    // When enabling manual yards, pre-fill with calculated value
-                                                    const sqFt = calcTotalSqFt(concrete.length, concrete.width)
-                                                    const calcYards = calcTotalYards(sqFt, concrete.thickness)
-                                                    setConcrete(areaId, { useManualYards: true, manualYards: calcYards })
-                                                } else {
-                                                    setConcrete(areaId, { useManualYards: false, manualYards: 0 })
-                                                }
-                                            }}
-                                        />
-                                    </Tooltip>
-                                </span>
-                            }
-                        >
-                            {concrete.useManualYards ? (
-                                <div className="flex gap-2">
-                                    <CalcInput
-                                        value={displayVolume(concrete.manualYards)}
-                                        onChange={(v) => setConcrete(areaId, { manualYards: (v as number) ?? 0 })}
-                                        min={0}
-                                        step={0.5}
-                                        precision={2}
-                                        suffix={<UnitLabel type="volume" />}
-                                    />
-                                    <Tooltip title={t('concrete.add20')}>
-                                        <Button
-                                            size="small"
-                                            type="default"
-                                            onClick={() => {
-                                                const newYards = Math.ceil(concrete.manualYards * 1.2 * 100) / 100
-                                                setConcrete(areaId, { manualYards: newYards })
-                                            }}
-                                            style={{ minWidth: 48 }}
-                                        >
-                                            +20%
-                                        </Button>
-                                    </Tooltip>
-                                </div>
-                            ) : (
-                                <CalcInput
-                                    value={displayVolume(concrete.totalYards)}
-                                    readOnly
-                                    suffix={<UnitLabel type="volume" />}
-                                />
-                            )}
+                        <Form.Item label={`${t('concrete.totalYards')} (${volumeLabel()})`}>
+                            <CalcInput
+                                value={displayVolume(concrete.totalYards)}
+                                readOnly
+                                suffix={<UnitLabel type="volume" />}
+                            />
                         </Form.Item>
                     </Col>
                     <Col span={8}>

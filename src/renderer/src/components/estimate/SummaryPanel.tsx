@@ -1,5 +1,5 @@
 import React from 'react'
-import { Card, Divider, Button, Space, Typography, Spin } from 'antd'
+import { Card, Divider, Button, Space, Typography, Spin, InputNumber } from 'antd'
 import { FilePdfOutlined, SaveOutlined, SendOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
@@ -32,8 +32,14 @@ export function SummaryPanel() {
     const { allSubtotals, grandTotal } = useCalculations()
     const isSaving = useEstimateStore((s) => s.isSaving)
     const current = useEstimateStore((s) => s.current)
+    const taxPercent = useEstimateStore((s) => s.current.taxPercent)
+    const setTaxPercent = useEstimateStore((s) => s.setTaxPercent)
     const { saveEstimate, markSent } = useEstimateActions()
     const { generateAndSave } = usePDF()
+
+    const subtotal = allSubtotals.labor + allSubtotals.demolition + allSubtotals.materials +
+        allSubtotals.rebar + allSubtotals.gravel + allSubtotals.helpers + allSubtotals.concrete
+    const taxAmount = Math.round(subtotal * (taxPercent / 100) * 100) / 100
 
     const rows = [
         { key: 'labor', label: t('summary.labor'), amount: allSubtotals.labor },
@@ -66,6 +72,29 @@ export function SummaryPanel() {
                 </div>
 
                 <Divider className="my-3" />
+
+                {/* Tax input */}
+                <div className="flex justify-between items-center py-1">
+                    <Text className="text-sm text-gray-600 dark:text-gray-400">
+                        {t('summary.tax')}
+                    </Text>
+                    <Space size={4}>
+                        <InputNumber
+                            value={taxPercent}
+                            onChange={(v) => setTaxPercent(v ?? 0)}
+                            min={0}
+                            max={100}
+                            step={0.5}
+                            precision={2}
+                            size="small"
+                            style={{ width: 72 }}
+                            suffix="%"
+                        />
+                        {taxAmount > 0 && (
+                            <MoneyDisplay amountUSD={taxAmount} size="sm" muted />
+                        )}
+                    </Space>
+                </div>
 
                 {/* Grand Total */}
                 <div className="flex justify-between items-center py-3 rounded-lg bg-[var(--surface2)] px-4 -mx-1">

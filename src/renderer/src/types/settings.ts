@@ -8,6 +8,7 @@ export interface CompanyInfo {
     phone: string
     address: string
     logoPath: string
+    logoScale: number  // 0.5 to 3, default 1
 }
 
 export interface PriceListItem {
@@ -38,7 +39,8 @@ export const defaultSettings: AppSettings = {
         name: "Padilla's Concrete L.L.C.",
         phone: '',
         address: '',
-        logoPath: ''
+        logoPath: '',
+        logoScale: 1
     },
     priceList: [
         { projectType: 'regular', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },

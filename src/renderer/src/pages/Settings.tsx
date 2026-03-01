@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {
     Tabs, Form, Input, Select, InputNumber, Button, Typography,
-    Divider, Space, Table
+    Divider, Space, Table, Slider
 } from 'antd'
 import { UploadOutlined, SaveOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -147,8 +147,8 @@ export function Settings() {
                                         })
                                         if (!result.canceled && result.filePaths[0]) {
                                             const dataUrl = await window.electronAPI.system.readFileAsDataUrl(result.filePaths[0])
-                                            // Validate size (~500 KB base64 limit)
-                                            if (dataUrl.length > 700_000) {
+                                            // Validate size (~2 MB base64 limit)
+                                            if (dataUrl.length > 2_800_000) {
                                                 notifyError(t('settings.logoTooLarge'))
                                                 return
                                             }
@@ -177,11 +177,31 @@ export function Settings() {
                                 <img
                                     src={settings.company.logoPath}
                                     alt="Logo"
-                                    style={{ maxWidth: 120, maxHeight: 80, objectFit: 'contain', borderRadius: 6, border: '1px solid #d9d9d9' }}
+                                    style={{
+                                        maxWidth: 240,
+                                        maxHeight: 120,
+                                        width: 'auto',
+                                        height: 'auto',
+                                        objectFit: 'contain',
+                                        borderRadius: 6,
+                                        border: '1px solid #d9d9d9'
+                                    }}
                                 />
                             )}
                         </Space>
                     </Form.Item>
+                    {settings.company.logoPath && (
+                        <Form.Item label={t('settings.logoScale')}>
+                            <Slider
+                                min={0.5}
+                                max={3}
+                                step={0.1}
+                                value={settings.company.logoScale ?? 1}
+                                onChange={(v) => setCompany({ logoScale: v })}
+                                marks={{ 0.5: '0.5x', 1: '1x', 2: '2x', 3: '3x' }}
+                            />
+                        </Form.Item>
+                    )}
                 </Form>
             )
         },
@@ -319,7 +339,7 @@ export function Settings() {
                             {appVersion || '0.1.0'}
                         </Text>
                     </p>
-                    <p><Text strong>{t('settings.aboutCompany')}: </Text><Text>{settings.company.name || 'ConcreTool'}</Text></p>
+                    <p><Text strong>{t('settings.aboutCompany')}: </Text><Text>PadillaDevx</Text></p>
                     <p><Text type="secondary">{t('settings.aboutDescription')}</Text></p>
                 </div>
             )

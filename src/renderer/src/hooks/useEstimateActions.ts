@@ -65,7 +65,8 @@ export function useEstimateActions() {
         [setEstimate, resetEstimate, navigate, t]
     )
 
-    const saveEstimate = useCallback(async (statusOverride?: string): Promise<boolean> => {
+    /** Core save — persists to DB, returns saved estimate id or null on failure */
+    const persistEstimate = useCallback(async (statusOverride?: string): Promise<number | null> => {
         const { current } = useEstimateStore.getState()
         setSaving(true)
         try {
@@ -81,23 +82,31 @@ export function useEstimateActions() {
                 data: current
             }
 
+            let row: EstimateRow
             if (current.id) {
-                const updated = await window.electronAPI.estimates.update(current.id, payload)
-                setEstimate(rowToEstimate(updated as unknown as EstimateRow))
+                row = (await window.electronAPI.estimates.update(current.id, payload)) as unknown as EstimateRow
             } else {
-                const created = await window.electronAPI.estimates.create(payload)
-                setEstimate(rowToEstimate(created as unknown as EstimateRow))
+                row = (await window.electronAPI.estimates.create(payload)) as unknown as EstimateRow
             }
-
-            message.success(t('estimate.saved'))
-            return true
-        } catch (err) {
+            setEstimate(rowToEstimate(row))
+            return row.id
+        } catch {
             message.error(t('estimate.saveFailed'))
-            return false
+            return null
         } finally {
             setSaving(false)
         }
     }, [setEstimate, setSaving, t])
+
+    /** Public save — saves, resets form, and navigates to history */
+    const saveEstimate = useCallback(async (statusOverride?: string): Promise<boolean> => {
+        const id = await persistEstimate(statusOverride)
+        if (id == null) return false
+        message.success(t('estimate.saved'))
+        resetEstimate()
+        navigate('/history')
+        return true
+    }, [persistEstimate, resetEstimate, navigate, t])
 
     const duplicateEstimate = useCallback(
         async (id: number) => {
@@ -145,20 +154,21 @@ export function useEstimateActions() {
     }, [t])
 
     const markSent = useCallback(async (): Promise<boolean> => {
-        const saved = await saveEstimate()
-        if (!saved) return false
-        const { current } = useEstimateStore.getState()
-        if (!current.id) return false
+        const savedId = await persistEstimate()
+        if (savedId == null) return false
         try {
-            await window.electronAPI.estimates.updateStatus(current.id, 'pending')
-            const row = await window.electronAPI.estimates.get(current.id) as unknown as EstimateRow
-            if (row) setEstimate(rowToEstimate(row))
+            await window.electronAPI.estimates.updateStatus(savedId, 'pending')
             message.success(t('estimate.markedSent'))
+
+            // Reset form and navigate to history
+            resetEstimate()
+            navigate('/history')
+
             return true
         } catch {
             return false
         }
-    }, [saveEstimate, setEstimate, t])
+    }, [persistEstimate, resetEstimate, navigate, t])
 
     return {
         isLoading,

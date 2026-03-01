@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react'
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { ConfigProvider, Spin, theme as antdTheme } from 'antd'
+import { ConfigProvider, Modal, Spin, theme as antdTheme } from 'antd'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from './store/settingsStore'
+import { useEstimateStore } from './store/estimateStore'
 import { lightTheme, darkTheme } from './theme'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { AppShell } from './components/layout/AppShell'
@@ -11,11 +14,44 @@ import { History } from './pages/History'
 import { Templates } from './pages/Templates'
 import { Settings } from './pages/Settings'
 
+/** Hook: intercept Electron window close when the estimate has unsaved changes */
+function useCloseGuard() {
+    const { t } = useTranslation()
+
+    useEffect(() => {
+        const cleanup = window.electronAPI.system.onCloseRequested(() => {
+            const { isDirty } = useEstimateStore.getState()
+            if (!isDirty) {
+                window.electronAPI.system.confirmClose()
+                return
+            }
+            Modal.confirm({
+                title: t('common.unsavedTitle'),
+                content: t('common.unsavedMessage'),
+                icon: <ExclamationCircleOutlined style={{ color: '#f59e0b', fontSize: 20 }} />,
+                width: 440,
+                centered: true,
+                okText: t('common.discard'),
+                cancelText: t('common.stay'),
+                okButtonProps: { danger: true, size: 'large' },
+                cancelButtonProps: { size: 'large' },
+                onOk: () => {
+                    window.electronAPI.system.confirmClose()
+                }
+            })
+        })
+        return cleanup
+    }, [t])
+}
+
 export default function App() {
     const { settings, isLoading, loadSettings } = useSettingsStore()
 
     // Load settings from electron-store on first load
     useEffect(() => { loadSettings() }, [loadSettings])
+
+    // Intercept window close when estimate has unsaved changes
+    useCloseGuard()
 
     const isDark = settings.theme === 'dark'
     const antThemeConfig = isDark

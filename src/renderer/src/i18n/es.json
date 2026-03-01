@@ -1,6 +1,6 @@
 {
     "app": {
-        "name": "Padilla Estimator",
+        "name": "ConcreTool",
         "tagline": "Estimador de Concreto"
     },
     "nav": {
@@ -44,6 +44,7 @@
         "unsavedMessage": "¿Salir sin guardar? Se perderán todos los datos no guardados.",
         "leave": "Salir",
         "stay": "Quedarme",
+        "discard": "Descartar",
         "toggleTheme": "Cambiar tema",
         "createFirst": "Crea tu primer estimado para empezar"
     },
@@ -99,10 +100,16 @@
     "client": {
         "name": "Nombre del Cliente",
         "address": "Dirección",
+        "city": "Ciudad",
+        "cityPlaceholder": "Ciudad",
+        "state": "Estado",
+        "statePlaceholder": "Seleccionar estado",
+        "zip": "Código Postal",
+        "country": "País",
         "date": "Fecha",
         "projectType": "Tipo de Trabajo",
         "namePlaceholder": "Nombre completo",
-        "addressPlaceholder": "Calle, colonia, ciudad, estado",
+        "addressPlaceholder": "Dirección de calle",
         "notesPlaceholder": "Notas adicionales..."
     },
     "projectTypes": {
@@ -207,6 +214,7 @@
         "gravel": "Grava",
         "helpers": "Ayudantes",
         "concrete": "Concreto",
+        "tax": "Impuesto",
         "grandTotal": "Gran Total"
     },
     "pdf": {
@@ -263,9 +271,10 @@
         "companyLogo": "Logo",
         "uploadLogo": "Subir Logo",
         "removeLogo": "Quitar Logo",
+        "logoScale": "Tamaño del Logo",
         "logoUpdated": "Logo actualizado",
         "logoRemoved": "Logo eliminado",
-        "logoTooLarge": "La imagen supera los 500 KB. Elija un archivo más pequeño.",
+        "logoTooLarge": "La imagen supera los 2 MB. Elija un archivo más pequeño.",
         "version": "Versión",
         "saved": "Configuración guardada",
         "priceList": "Lista de Precios",

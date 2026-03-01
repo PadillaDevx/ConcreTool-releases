@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell, nativeImage } from 'electron'
+import { app, BrowserWindow, shell, nativeImage, ipcMain } from 'electron'
 import { join } from 'path'
 import { applySecurityPolicy } from './security'
 import { registerEstimateHandlers } from './ipc/database'
@@ -60,9 +60,20 @@ if (!gotTheLock) {
             mainWindow?.show()
         })
 
-        // Close detached DevTools so window-all-closed fires correctly
-        mainWindow.on('close', () => {
-            mainWindow?.webContents.closeDevTools()
+        // Intercept close to check for unsaved changes
+        let forceClose = false
+        mainWindow.on('close', (e) => {
+            if (!forceClose) {
+                e.preventDefault()
+                mainWindow?.webContents.send('app:close-requested')
+            } else {
+                mainWindow?.webContents.closeDevTools()
+            }
+        })
+
+        ipcMain.on('app:close-confirmed', () => {
+            forceClose = true
+            mainWindow?.close()
         })
 
         // Cleanup reference on close

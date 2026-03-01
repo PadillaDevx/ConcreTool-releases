@@ -70,6 +70,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
         getUserDataPath: () =>
             ipcRenderer.invoke('system:getUserDataPath'),
         readFileAsDataUrl: (filePath: string) =>
-            ipcRenderer.invoke('system:readFileAsDataUrl', filePath)
+            ipcRenderer.invoke('system:readFileAsDataUrl', filePath),
+        onCloseRequested: (callback: () => void) => {
+            ipcRenderer.on('app:close-requested', callback)
+            return () => { ipcRenderer.removeListener('app:close-requested', callback) }
+        },
+        confirmClose: () => ipcRenderer.send('app:close-confirmed')
     }
 })

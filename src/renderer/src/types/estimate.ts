@@ -109,6 +109,10 @@ export interface ServiceArea {
 export interface EstimateMeta {
     clientName: string
     clientAddress: string
+    clientCity: string
+    clientState: string
+    clientZip: string
+    clientCountry: string
     projectType: ProjectType
     date: string           // ISO date string
     notes: string
@@ -123,6 +127,7 @@ export interface Estimate {
     status: EstimateStatus
     currency: Currency
     unitSystem: UnitSystem
+    taxPercent: number
     grandTotal: number
     createdAt?: string
     updatedAt?: string
@@ -217,6 +222,10 @@ export const defaultEstimate = (): Estimate => ({
     meta: {
         clientName: '',
         clientAddress: '',
+        clientCity: '',
+        clientState: '',
+        clientZip: '',
+        clientCountry: 'US',
         projectType: 'regular',
         date: new Date().toISOString().split('T')[0],
         notes: ''
@@ -225,5 +234,6 @@ export const defaultEstimate = (): Estimate => ({
     status: 'draft',
     currency: 'USD',
     unitSystem: 'imperial',
+    taxPercent: 0,
     grandTotal: 0
 })

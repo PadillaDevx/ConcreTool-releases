@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { SectionCard } from '../ui/SectionCard'
-import { PROJECT_TYPES } from '../../utils/constants'
+import { PROJECT_TYPES, US_STATES, MX_STATES, COUNTRIES } from '../../utils/constants'
 import type { ProjectType } from '../../types/estimate'
 
 const { TextArea } = Input
@@ -82,6 +82,56 @@ export function ClientSection() {
                                 onChange={(e) => setMeta({ clientAddress: e.target.value })}
                                 placeholder={t('client.addressPlaceholder')}
                                 allowClear
+                            />
+                        </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                        <Form.Item label={t('client.city')}>
+                            <Input
+                                value={meta.clientCity}
+                                onChange={(e) => setMeta({ clientCity: e.target.value })}
+                                placeholder={t('client.cityPlaceholder')}
+                                allowClear
+                            />
+                        </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                        <Form.Item label={t('client.state')}>
+                            <Select
+                                value={meta.clientState || undefined}
+                                onChange={(v) => setMeta({ clientState: v })}
+                                placeholder={t('client.statePlaceholder')}
+                                showSearch
+                                allowClear
+                                optionFilterProp="label"
+                                options={
+                                    (meta.clientCountry === 'MX' ? MX_STATES : US_STATES).map((s) => ({
+                                        value: s,
+                                        label: s
+                                    }))
+                                }
+                                style={{ width: '100%' }}
+                            />
+                        </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                        <Form.Item label={t('client.zip')}>
+                            <Input
+                                value={meta.clientZip}
+                                onChange={(e) => setMeta({ clientZip: e.target.value })}
+                                placeholder="00000"
+                                allowClear
+                                maxLength={10}
+                            />
+                        </Form.Item>
+                    </Col>
+                    <Col span={4}>
+                        <Form.Item label={t('client.country')}>
+                            <Select
+                                value={meta.clientCountry || 'US'}
+                                onChange={(v) => setMeta({ clientCountry: v, clientState: '' })}
+                                options={COUNTRIES.map((c) => ({ value: c.value, label: c.label }))}
+                                style={{ width: '100%' }}
                             />
                         </Form.Item>
                     </Col>

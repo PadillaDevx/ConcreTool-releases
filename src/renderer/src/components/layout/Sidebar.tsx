@@ -6,8 +6,7 @@ import {
     HistoryOutlined,
     SettingOutlined,
     ThunderboltOutlined,
-    AppstoreAddOutlined,
-    DollarOutlined
+    AppstoreAddOutlined
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -94,11 +93,6 @@ export function Sidebar() {
                     key: '/settings',
                     icon: <SettingOutlined />,
                     label: t('nav.settings')
-                },
-                {
-                    key: '/settings?tab=priceList',
-                    icon: <DollarOutlined />,
-                    label: t('settings.priceList')
                 }
             ]
         }
@@ -150,22 +144,28 @@ export function Sidebar() {
 
     return (
         <Sider width={256} className="sidebar-container">
-            <div className="sidebar-logo">
-                <div className="sidebar-logo-icon" style={company.logoPath ? { background: 'none', padding: 0, overflow: 'hidden' } : {}}>
-                    {company.logoPath ? (
+            <div className={`sidebar-logo ${company.logoPath ? 'sidebar-logo--has-image' : ''}`}>
+                {company.logoPath ? (
+                    <>
                         <img
                             src={company.logoPath}
                             alt={company.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 10 }}
+                            className="sidebar-logo-img"
                         />
-                    ) : (
-                        (company.name || 'C').charAt(0).toUpperCase()
-                    )}
-                </div>
-                <div>
-                    <div className="sidebar-logo-title">{company.name || "ConcreTool"}</div>
-                    <div className="sidebar-logo-subtitle">{t('app.tagline')}</div>
-                </div>
+                        <div className="sidebar-logo-title">{company.name || 'ConcreTool'}</div>
+                        <div className="sidebar-logo-subtitle">{t('app.tagline')}</div>
+                    </>
+                ) : (
+                    <>
+                        <div className="sidebar-logo-icon">
+                            {(company.name || 'C').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                            <div className="sidebar-logo-title">{company.name || 'ConcreTool'}</div>
+                            <div className="sidebar-logo-subtitle">{t('app.tagline')}</div>
+                        </div>
+                    </>
+                )}
             </div>
 
             <Menu

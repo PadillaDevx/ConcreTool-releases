@@ -48,6 +48,8 @@ interface ElectronAPI {
         showOpenDialog: (opts: unknown) => Promise<{ filePaths: string[]; canceled: boolean }>
         getUserDataPath: () => Promise<string>
         readFileAsDataUrl: (filePath: string) => Promise<string>
+        onCloseRequested: (callback: () => void) => () => void
+        confirmClose: () => void
     }
 }
 

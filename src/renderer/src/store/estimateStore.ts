@@ -44,6 +44,7 @@ interface EstimateActions {
     resetEstimate: () => void
     setMeta: (meta: Partial<Estimate['meta']>) => void
     setStatus: (status: Estimate['status']) => void
+    setTaxPercent: (percent: number) => void
 
     // Service areas
     addServiceArea: (label?: string) => void
@@ -113,9 +114,10 @@ function recalcArea(area: ServiceArea): ServiceArea {
     // Helpers
     area.helpers.helpersTotal = calcHelpersTotal(area.helpers.helpers, area.helpers.gas)
 
-    // Concrete price (uses yards from concrete section)
+    // Concrete price (uses yards +20% from concrete section)
     area.concretePrice.totalYards = yards
-    area.concretePrice.concreteTotal = calcConcretePrice(yards, area.concretePrice.pricePerYard)
+    const yardsPlus20 = Math.ceil(yards * 1.2 * 100) / 100
+    area.concretePrice.concreteTotal = calcConcretePrice(yardsPlus20, area.concretePrice.pricePerYard)
 
     // Area subtotal
     area.areaSubtotal = calcGrandTotal({
@@ -132,13 +134,16 @@ function recalcArea(area: ServiceArea): ServiceArea {
 }
 
 /**
- * Recalculate grandTotal from all service area subtotals.
+ * Recalculate grandTotal from all service area subtotals + tax.
  * Call inside any `set()` callback after `recalcArea()`.
  */
 function updateGrandTotal(s: EstimateState): void {
-    s.current.grandTotal = s.current.serviceAreas.reduce(
+    const subtotal = s.current.serviceAreas.reduce(
         (sum: number, a: { areaSubtotal: number }) => sum + a.areaSubtotal, 0
     )
+    const tax = Number(s.current.taxPercent) || 0
+    const taxAmount = subtotal * (tax / 100)
+    s.current.grandTotal = Math.round((subtotal + taxAmount) * 100) / 100
 }
 
 /**
@@ -186,6 +191,13 @@ export const useEstimateStore = create<EstimateState & EstimateActions>()(
         setStatus: (status) =>
             set((s) => {
                 s.current.status = status
+                s.isDirty = true
+            }),
+
+        setTaxPercent: (percent) =>
+            set((s) => {
+                s.current.taxPercent = percent
+                updateGrandTotal(s)
                 s.isDirty = true
             }),
 

@@ -25,7 +25,7 @@ const s = StyleSheet.create({
 
     // Header
     header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 },
-    logo: { width: 80, height: 60, objectFit: 'contain' },
+    logo: { width: 80, height: 60, objectFit: 'contain' as const },
     companyBlock: { alignItems: 'flex-end' },
     companyName: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
     companyDetail: { fontSize: 8, color: GRAY, marginTop: 2 },
@@ -317,13 +317,13 @@ export function EstimatePDF({ estimate, settings }: EstimatePDFProps) {
         <Document
             title={`${estimate.estimateNumber} — ${estimate.meta.clientName}`}
             author={company.name}
-            creator="Padilla Estimator"
+            creator="ConcreTool"
         >
             <Page size="LETTER" style={s.page} wrap>
                 {/* Header */}
                 <View style={s.header} fixed>
                     {company.logoPath ? (
-                        <Image src={company.logoPath} style={s.logo} />
+                        <Image src={company.logoPath} style={{ ...s.logo, width: 80 * (company.logoScale ?? 1), height: 60 * (company.logoScale ?? 1) }} />
                     ) : (
                         <View style={{ width: 80 }}>
                             <Text style={{ fontSize: 14, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR }}>

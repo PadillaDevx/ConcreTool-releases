@@ -32,8 +32,6 @@ export function DemolitionSection({ areaId }: DemolitionSectionProps) {
         if (field === 'enabled') {
             const enabled = value as boolean
             setDemolition(areaId, { enabled })
-            // Auto-expand when enabling, collapse when disabling
-            setManualOpen(enabled)
         } else if (field === 'length' || field === 'width') {
             setDemolition(areaId, { [field]: lengthFromInput((value as number) ?? 0, unitSystem) })
         } else {
@@ -49,12 +47,14 @@ export function DemolitionSection({ areaId }: DemolitionSectionProps) {
             isOpen={isOpen}
             onToggle={(open) => setManualOpen(open)}
             extra={
-                <Switch
-                    size="small"
-                    checked={demolition.enabled}
-                    onChange={(v) => onField('enabled', v)}
-                    className="mr-2"
-                />
+                <span onClick={(e) => e.stopPropagation()}>
+                    <Switch
+                        size="small"
+                        checked={demolition.enabled}
+                        onChange={(v) => onField('enabled', v)}
+                        className="mr-2"
+                    />
+                </span>
             }
         >
             <Form layout="vertical" size="middle">
