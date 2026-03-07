@@ -79,9 +79,10 @@ jobs:
         run: |
           TAG="${{ github.ref_name }}"
           REPO="PadillaDevx/ConcreTool-releases"
-          files=$(find dist -maxdepth 1 -type f \( -name "*.exe" -o -name "*.yml" -o -name "*.yaml" \))
-          for f in $files; do
-            gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+          for f in dist/*.exe dist/*.yml dist/*.yaml; do
+            if [ -f "$f" ]; then
+              gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+            fi
           done
 
   # ── Build for macOS and upload directly to release ──
@@ -112,7 +113,9 @@ jobs:
           TAG="${{ github.ref_name }}"
           REPO="PadillaDevx/ConcreTool-releases"
           for f in dist/*.dmg dist/*.zip dist/*.yml dist/*.yaml; do
-            [ -f "$f" ] && gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+            if [ -f "$f" ]; then
+              gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+            fi
           done
 
   # ── Build for Linux and upload directly to release ──
@@ -143,7 +146,9 @@ jobs:
           TAG="${{ github.ref_name }}"
           REPO="PadillaDevx/ConcreTool-releases"
           for f in dist/*.AppImage dist/*.deb dist/*.yml dist/*.yaml; do
-            [ -f "$f" ] && gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+            if [ -f "$f" ]; then
+              gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+            fi
           done
 
   # ── Finalize: publish draft release and update notes ──
