@@ -31,9 +31,29 @@ jobs:
       - name: Run tests
         run: npm test
 
-  # ── Build for Windows (Installer + Portable) ──
-  build-windows:
+  # ── Create empty release in releases repo so build jobs can upload to it ──
+  create-release:
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create release in releases repo
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          REPO="PadillaDevx/ConcreTool-releases"
+          gh release delete "$TAG" --repo "$REPO" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$TAG" \
+            --repo "$REPO" \
+            --title "ConcreTool $TAG" \
+            --notes "Release $TAG — assets uploading..." \
+            --draft
+
+  # ── Build for Windows and upload directly to release ──
+  build-windows:
+    needs: create-release
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,19 +72,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-windows
-          path: |
-            dist/*.exe
-            dist/*.yml
-            dist/*.yaml
-          retention-days: 5
+      - name: Upload Windows files to release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        shell: bash
+        run: |
+          TAG="${{ github.ref_name }}"
+          REPO="PadillaDevx/ConcreTool-releases"
+          files=$(find dist -maxdepth 1 -type f \( -name "*.exe" -o -name "*.yml" -o -name "*.yaml" \))
+          for f in $files; do
+            gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+          done
 
-  # ── Build for macOS (DMG — x64 + arm64) ──
+  # ── Build for macOS and upload directly to release ──
   build-macos:
-    needs: test
+    needs: create-release
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -83,20 +105,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload macOS artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-macos
-          path: |
-            dist/*.dmg
-            dist/*.zip
-            dist/*.yml
-            dist/*.yaml
-          retention-days: 5
+      - name: Upload macOS files to release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          REPO="PadillaDevx/ConcreTool-releases"
+          for f in dist/*.dmg dist/*.zip dist/*.yml dist/*.yaml; do
+            [ -f "$f" ] && gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+          done
 
-  # ── Build for Linux (AppImage + .deb) ──
+  # ── Build for Linux and upload directly to release ──
   build-linux:
-    needs: test
+    needs: create-release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -115,78 +136,43 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-linux
-          path: |
-            dist/*.AppImage
-            dist/*.deb
-            dist/*.yml
-            dist/*.yaml
-          retention-days: 5
+      - name: Upload Linux files to release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          REPO="PadillaDevx/ConcreTool-releases"
+          for f in dist/*.AppImage dist/*.deb dist/*.yml dist/*.yaml; do
+            [ -f "$f" ] && gh release upload "$TAG" "$f" --repo "$REPO" --clobber
+          done
 
-  # ── Publish GitHub Release to the PUBLIC releases repo ──
+  # ── Finalize: publish draft release and update notes ──
   publish-release:
     needs: [build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: false
-
-      - name: Collect release files
-        run: |
-          mkdir -p release-files
-          find artifacts -type f \( \
-            -name "*.exe" -o \
-            -name "*.dmg" -o \
-            -name "*.zip" -o \
-            -name "*.AppImage" -o \
-            -name "*.deb" -o \
-            -name "*.yml" -o \
-            -name "*.yaml" \
-          \) -exec cp {} release-files/ \;
-          echo "=== Release files ==="
-          ls -lh release-files/
-
-      - name: Publish release to ConcreTool-releases repo
+      - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
         run: |
           TAG="${{ github.ref_name }}"
           REPO="PadillaDevx/ConcreTool-releases"
-
-          # Delete existing release + tag on the releases repo (if any)
-          gh release delete "$TAG" --repo "$REPO" --cleanup-tag --yes 2>/dev/null || true
-
-          # Build release notes
-          NOTES=$(cat <<'EOF'
-          ## ConcreTool $TAG_PLACEHOLDER
-
-          ### Downloads
-
-          | Platform | Type | File |
-          |----------|------|------|
-          | Windows  | Installer | `concretool Setup *.exe` |
-          | macOS    | DMG       | `concretool-*-arm64.dmg` |
-          | Linux    | AppImage  | `concretool-*.AppImage` |
-          | Linux    | Debian    | `concretool_*_amd64.deb` |
-
-          > The app will notify you automatically when a new version is available.
-          EOF
-          )
-          NOTES="${NOTES//\$TAG_PLACEHOLDER/$TAG}"
-
-          # Create release and upload all files atomically
-          gh release create "$TAG" release-files/* \
-            --repo "$REPO" \
+          gh release edit "$TAG" --repo "$REPO" \
             --title "ConcreTool $TAG" \
-            --notes "$NOTES" \
-            --latest
+            --notes "## ConcreTool $TAG
 
+### Downloads
+
+| Platform | Type | File |
+|----------|------|------|
+| Windows  | Installer | \`concretool Setup *.exe\` |
+| macOS    | DMG       | \`concretool-*-arm64.dmg\` |
+| Linux    | AppImage  | \`concretool-*.AppImage\` |
+| Linux    | Debian    | \`concretool_*_amd64.deb\` |
+
+> The app will notify you automatically when a new version is available." \
+            --draft=false \
+            --latest
           echo "✅ Release $TAG published to $REPO"
