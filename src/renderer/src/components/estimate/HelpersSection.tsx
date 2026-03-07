@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, Row, Col, Button, Input, Table } from 'antd'
+import { Form, Button, Input, Table, Select, Tag, Space } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
@@ -32,7 +32,7 @@ export function HelpersSection({ areaId }: HelpersSectionProps) {
         setHelpers(areaId, {
             helpers: [
                 ...helpers.helpers,
-                { id: crypto.randomUUID(), name: '', pay: 0, days: 1 }
+                { id: crypto.randomUUID(), name: '', pay: 0, days: 1, hours: 8, payMode: 'day' }
             ]
         })
     }
@@ -52,8 +52,26 @@ export function HelpersSection({ areaId }: HelpersSectionProps) {
                 <Input
                     value={val}
                     onChange={(e) => updateHelper(record.id, 'name', e.target.value)}
-                    placeholder={t('helpers.workerName')}
+                    placeholder={t('helpers.workerNamePlaceholder')}
                     size="small"
+                />
+            )
+        },
+        {
+            title: t('helpers.mode'),
+            dataIndex: 'payMode',
+            key: 'payMode',
+            width: 120,
+            render: (val: string, record: Helper) => (
+                <Select
+                    value={val ?? 'day'}
+                    size="small"
+                    style={{ width: '100%' }}
+                    onChange={(v) => updateHelper(record.id, 'payMode', v)}
+                    options={[
+                        { value: 'day', label: <Tag color="blue" style={{ margin: 0 }}>{t('helpers.perDay')}</Tag> },
+                        { value: 'hour', label: <Tag color="purple" style={{ margin: 0 }}>{t('helpers.perHour')}</Tag> }
+                    ]}
                 />
             )
         },
@@ -74,19 +92,32 @@ export function HelpersSection({ areaId }: HelpersSectionProps) {
             )
         },
         {
-            title: t('helpers.days'),
-            dataIndex: 'days',
-            key: 'days',
-            width: 80,
-            render: (val: number, record: Helper) => (
-                <CalcInput
-                    value={val}
-                    min={1}
-                    step={1}
-                    precision={0}
-                    onChange={(v) => updateHelper(record.id, 'days', (v as number) ?? 1)}
-                />
-            )
+            title: t('helpers.qty'),
+            key: 'qty',
+            width: 100,
+            render: (_: unknown, record: Helper) => {
+                const isHour = (record.payMode ?? 'day') === 'hour'
+                return (
+                    <Space.Compact style={{ width: '100%' }}>
+                        <CalcInput
+                            value={isHour ? (record.hours ?? 8) : record.days}
+                            min={isHour ? 0.5 : 1}
+                            step={isHour ? 0.5 : 1}
+                            precision={isHour ? 1 : 0}
+                            onChange={(v) =>
+                                isHour
+                                    ? updateHelper(record.id, 'hours', (v as number) ?? 1)
+                                    : updateHelper(record.id, 'days', (v as number) ?? 1)
+                            }
+                        />
+                        <Input
+                            readOnly
+                            value={isHour ? t('helpers.hrShort') : t('helpers.dayShort')}
+                            style={{ width: 36, textAlign: 'center', cursor: 'default' }}
+                        />
+                    </Space.Compact>
+                )
+            }
         },
         {
             title: '',

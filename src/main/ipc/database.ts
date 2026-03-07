@@ -3,6 +3,7 @@ import { getDatabase, getNextEstimateNumber } from '../database'
 import {
     validateEstimatePayload,
     validateTemplatePayload,
+    validateClientPayload,
     validateId,
     validateStatus,
     validateListOptions,
@@ -131,5 +132,37 @@ export function registerEstimateHandlers(): void {
         )
         const result = stmt.run(validated)
         return database.prepare('SELECT * FROM templates WHERE id = ?').get(result.lastInsertRowid)
+    })
+
+    ipcMain.handle('templates:delete', (_event, id: unknown) => {
+        const validId = validateId(id)
+        db().prepare('DELETE FROM templates WHERE id = ?').run(validId)
+        return { success: true }
+    })
+
+    // ─── Clients ─────────────────────────────────────────────────────────────────
+    ipcMain.handle('clients:list', (_event, query?: unknown) => {
+        const database = db()
+        if (typeof query === 'string' && query.trim()) {
+            const like = `%${sanitizeSearchQuery(query.trim())}%`
+            return database.prepare('SELECT * FROM clients WHERE name LIKE ? ORDER BY name LIMIT 20').all(like)
+        }
+        return database.prepare('SELECT * FROM clients ORDER BY name LIMIT 100').all()
+    })
+
+    ipcMain.handle('clients:save', (_event, payload: unknown) => {
+        const validated = validateClientPayload(payload)
+        const database = db()
+        const stmt = database.prepare(
+            'INSERT INTO clients (name, phone, address, city, state, zip, country) VALUES (@name, @phone, @address, @city, @state, @zip, @country)'
+        )
+        const result = stmt.run(validated)
+        return database.prepare('SELECT * FROM clients WHERE id = ?').get(result.lastInsertRowid)
+    })
+
+    ipcMain.handle('clients:delete', (_event, id: unknown) => {
+        const validId = validateId(id)
+        db().prepare('DELETE FROM clients WHERE id = ?').run(validId)
+        return { success: true }
     })
 }

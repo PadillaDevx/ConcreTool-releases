@@ -1,14 +1,27 @@
-import React from 'react'
-import { Form, Input, DatePicker, Select, Row, Col } from 'antd'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Form, Input, DatePicker, Select, Row, Col, AutoComplete, Button, Tooltip, Space } from 'antd'
+import { UserAddOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { SectionCard } from '../ui/SectionCard'
 import { PROJECT_TYPES, US_STATES, MX_STATES, COUNTRIES } from '../../utils/constants'
+import { notifySuccess, notifyError } from '../../utils/appModals'
 import type { ProjectType } from '../../types/estimate'
 
 const { TextArea } = Input
+
+interface SavedClient {
+    id: number
+    name: string
+    phone: string
+    address: string
+    city: string
+    state: string
+    zip: string
+    country: string
+}
 
 export function ClientSection() {
     const { t } = useTranslation()
@@ -18,7 +31,54 @@ export function ClientSection() {
     const setConcrete = useEstimateStore((s) => s.setConcrete)
     const setDemolition = useEstimateStore((s) => s.setDemolition)
     const setConcretePrice = useEstimateStore((s) => s.setConcretePrice)
+    const setRebar = useEstimateStore((s) => s.setRebar)
+    const setGravel = useEstimateStore((s) => s.setGravel)
     const priceList = useSettingsStore((s) => s.settings.priceList)
+    const globalDefaults = useSettingsStore((s) => s.settings.globalDefaults)
+
+    const [savedClients, setSavedClients] = useState<SavedClient[]>([])
+
+    const loadClients = useCallback(() => {
+        window.electronAPI.clients.list()
+            .then((rows) => setSavedClients(rows as unknown as SavedClient[]))
+            .catch(() => { /* silent */ })
+    }, [])
+
+    useEffect(() => { loadClients() }, [loadClients])
+
+    const clientOptions = savedClients.map((c) => ({ value: c.name, label: c.name, client: c }))
+
+    const handleClientSelect = (name: string, option: unknown) => {
+        const opt = option as { client: SavedClient }
+        if (!opt?.client) return
+        const c = opt.client
+        setMeta({
+            clientName: c.name,
+            clientAddress: c.address,
+            clientCity: c.city,
+            clientState: c.state,
+            clientZip: c.zip,
+            clientCountry: c.country || 'US'
+        })
+    }
+
+    const handleSaveClient = async () => {
+        if (!meta.clientName.trim()) return
+        try {
+            await window.electronAPI.clients.save({
+                name:    meta.clientName,
+                address: meta.clientAddress,
+                city:    meta.clientCity,
+                state:   meta.clientState,
+                zip:     meta.clientZip,
+                country: meta.clientCountry || 'US'
+            })
+            notifySuccess(t('clients.saved'))
+            loadClients()
+        } catch {
+            notifyError(t('clients.saveFailed'))
+        }
+    }
 
     const projectTypeOptions = PROJECT_TYPES.map((v) => ({ value: v, label: t(`projectTypes.${v}`) }))
 
@@ -43,6 +103,12 @@ export function ClientSection() {
             })
         }
 
+        // Apply global default prices
+        serviceAreas.forEach((area) => {
+            if (globalDefaults.rebarCostPerPiece > 0) setRebar(area.id, { costPerPiece: globalDefaults.rebarCostPerPiece })
+            if (globalDefaults.gravelPricePerTrailer > 0) setGravel(area.id, { pricePerTrailer: globalDefaults.gravelPricePerTrailer })
+        })
+
         // Auto-enable demolition for demolition project type
         if (newType === 'demolition') {
             serviceAreas.forEach((area) => {
@@ -51,18 +117,36 @@ export function ClientSection() {
         }
     }
 
+    const sectionStatus = meta.clientName && meta.projectType ? 'complete' : 'idle'
+
     return (
-        <SectionCard step={1} title={t('estimate.step1')}>
+        <SectionCard step={1} title={t('estimate.step1')} status={sectionStatus}>
             <Form layout="vertical" size="middle">
                 <Row gutter={16}>
                     <Col span={12}>
                         <Form.Item label={t('client.name')} required>
-                            <Input
-                                value={meta.clientName}
-                                onChange={(e) => setMeta({ clientName: e.target.value })}
-                                placeholder={t('client.namePlaceholder')}
-                                allowClear
-                            />
+                            <Space.Compact style={{ display: 'flex', width: '100%' }}>
+                                <AutoComplete
+                                    style={{ flex: 1 }}
+                                    value={meta.clientName}
+                                    options={clientOptions}
+                                    onSearch={(v) => setMeta({ clientName: v })}
+                                    onSelect={handleClientSelect}
+                                    onChange={(v) => setMeta({ clientName: v })}
+                                    placeholder={t('client.namePlaceholder')}
+                                    allowClear
+                                    filterOption={(input, opt) =>
+                                        (opt?.label as string ?? '').toLowerCase().includes(input.toLowerCase())
+                                    }
+                                />
+                                <Tooltip title={t('clients.saveClient')}>
+                                    <Button
+                                        icon={<UserAddOutlined />}
+                                        onClick={handleSaveClient}
+                                        disabled={!meta.clientName.trim()}
+                                    />
+                                </Tooltip>
+                            </Space.Compact>
                         </Form.Item>
                     </Col>
                     <Col span={12}>

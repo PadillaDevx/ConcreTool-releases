@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { ConfigProvider, Modal, Spin, theme as antdTheme } from 'antd'
+import { App as AntApp, ConfigProvider, Spin, theme as antdTheme } from 'antd'
+import { AppHolder, getModal } from './utils/appHolder'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from './store/settingsStore'
@@ -25,7 +26,7 @@ function useCloseGuard() {
                 window.electronAPI.system.confirmClose()
                 return
             }
-            Modal.confirm({
+            getModal().confirm({
                 title: t('common.unsavedTitle'),
                 content: t('common.unsavedMessage'),
                 icon: <ExclamationCircleOutlined style={{ color: '#f59e0b', fontSize: 20 }} />,
@@ -69,6 +70,8 @@ export default function App() {
     return (
         <ErrorBoundary>
             <ConfigProvider theme={antThemeConfig}>
+                <AntApp>
+                    <AppHolder />
                 <HashRouter>
                     <AppShell>
                         <Routes>
@@ -82,6 +85,7 @@ export default function App() {
                         </Routes>
                     </AppShell>
                 </HashRouter>
+                </AntApp>
             </ConfigProvider>
         </ErrorBoundary>
     )

@@ -15,6 +15,12 @@ interface ElectronAPI {
     templates: {
         list: () => Promise<AnyRecord[]>
         save: (payload: AnyRecord) => Promise<AnyRecord>
+        delete: (id: number) => Promise<{ success: boolean }>
+    }
+    clients: {
+        list: (query?: string) => Promise<AnyRecord[]>
+        save: (payload: AnyRecord) => Promise<AnyRecord>
+        delete: (id: number) => Promise<{ success: boolean }>
     }
     settings: {
         get: (key: string) => Promise<string | null>

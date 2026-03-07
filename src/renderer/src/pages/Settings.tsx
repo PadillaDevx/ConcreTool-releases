@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {
     Tabs, Form, Input, Select, InputNumber, Button, Typography,
-    Divider, Space, Table, Slider
+    Divider, Space, Table, Slider, Row, Col
 } from 'antd'
 import { UploadOutlined, SaveOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +16,7 @@ const { Title, Text } = Typography
 export function Settings() {
     const { t } = useTranslation()
     const location = useLocation()
-    const { settings, setLanguage, setTheme, setUnitSystem, setCurrency, setExchangeRate, setCompany, setPriceList } = useSettingsStore()
+    const { settings, setLanguage, setTheme, setUnitSystem, setCurrency, setExchangeRate, setCompany, setPriceList, setGlobalDefaults } = useSettingsStore()
     const [appVersion, setAppVersion] = useState('')
     const [editablePrices, setEditablePrices] = useState<PriceListItem[]>([])
 
@@ -210,7 +210,50 @@ export function Settings() {
             label: t('settings.priceList'),
             children: (
                 <div style={{ maxWidth: 720 }}>
-                    <Text type="secondary" className="block mb-4">
+                    {/* Global default prices */}
+                    <Divider orientation="left">{t('settings.globalDefaults')}</Divider>
+                    <Text type="secondary" className="block mb-3" style={{ fontSize: 12 }}>
+                        {t('settings.globalDefaultsDescription')}
+                    </Text>
+                    <Row gutter={16} className="mb-6">
+                        <Col span={8}>
+                            <Form.Item label={t('settings.rebarCostPerPiece')} style={{ marginBottom: 0 }}>
+                                <InputNumber
+                                    prefix="$"
+                                    value={settings.globalDefaults.rebarCostPerPiece}
+                                    min={0} step={0.5} precision={2}
+                                    style={{ width: '100%' }}
+                                    onChange={(v) => setGlobalDefaults({ rebarCostPerPiece: v ?? 0 })}
+                                />
+                            </Form.Item>
+                        </Col>
+                        <Col span={8}>
+                            <Form.Item label={t('settings.gravelPricePerTrailer')} style={{ marginBottom: 0 }}>
+                                <InputNumber
+                                    prefix="$"
+                                    value={settings.globalDefaults.gravelPricePerTrailer}
+                                    min={0} step={10} precision={2}
+                                    style={{ width: '100%' }}
+                                    onChange={(v) => setGlobalDefaults({ gravelPricePerTrailer: v ?? 0 })}
+                                />
+                            </Form.Item>
+                        </Col>
+                        <Col span={8}>
+                            <Form.Item label={t('settings.helperDailyRate')} style={{ marginBottom: 0 }}>
+                                <InputNumber
+                                    prefix="$"
+                                    value={settings.globalDefaults.helperDailyRate}
+                                    min={0} step={10} precision={2}
+                                    style={{ width: '100%' }}
+                                    onChange={(v) => setGlobalDefaults({ helperDailyRate: v ?? 0 })}
+                                />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+
+                    {/* Per-type price list */}
+                    <Divider orientation="left">{t('settings.priceListByType')}</Divider>
+                    <Text type="secondary" className="block mb-4" style={{ fontSize: 12 }}>
                         {t('settings.priceListDescription')}
                     </Text>
                     <Table

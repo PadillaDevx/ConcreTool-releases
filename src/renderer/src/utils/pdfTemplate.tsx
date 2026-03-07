@@ -82,13 +82,17 @@ function fmtNum(val: number, decimals = 2): string {
 }
 
 // ─── Area Section ─────────────────────────────────────────────────────────────
-function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
+export type PdfMode = 'client' | 'contractor'
+
+function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'contractor' }: {
     area: ServiceArea
     currency: string
     lang: string
     unitSystem: string
     exchangeRate: number
+    mode?: PdfMode
 }) {
+    const isClient = mode === 'client'
     const isES = lang === 'es'
     const isMetric = unitSystem === 'metric'
     const fmt = makeFmt(currency, exchangeRate)
@@ -141,6 +145,41 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
                 </>
             )}
 
+            {/* ── Client-mode: summary totals only (no unit prices / breakdowns) ── */}
+            {isClient && (() => {
+                const summaryRows: [string, number][] = []
+                if (d.enabled && d.demolitionTotal > 0) summaryRows.push([isES ? 'Demolición' : 'Demolition', d.demolitionTotal])
+                if (m.materialsTotal > 0) summaryRows.push([isES ? 'Materiales' : 'Materials', m.materialsTotal])
+                if (r.rebarTotal > 0) summaryRows.push([isES ? 'Varilla' : 'Rebar', r.rebarTotal])
+                if (g.enabled && g.gravelTotal > 0) summaryRows.push([isES ? 'Grava' : 'Gravel', g.gravelTotal])
+                if (h.helpersTotal > 0) summaryRows.push([isES ? 'Ayudantes' : 'Helpers', h.helpersTotal])
+                if (cp.concreteTotal > 0) {
+                    const yardsPlus20 = Math.ceil(cp.totalYards * 1.2 * 100) / 100
+                    summaryRows.push([isES ? 'Concreto (material)' : 'Concrete (material)', yardsPlus20 * cp.pricePerYard])
+                }
+                if (summaryRows.length === 0) return null
+                return (
+                    <>
+                        <Text style={s.sectionTitle}>{isES ? 'Costos' : 'Costs'}</Text>
+                        <View style={s.table}>
+                            <View style={s.tableHeader}>
+                                <Text style={[s.colHeaderText, { width: '60%' }]}>{isES ? 'Concepto' : 'Item'}</Text>
+                                <Text style={[s.colHeaderText, { width: '40%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                            </View>
+                            {summaryRows.map(([label, amount], i) => (
+                                <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                    <Text style={[s.colText, { width: '60%' }]}>{label}</Text>
+                                    <Text style={[s.colText, { width: '40%' }, s.colRight]}>{fmt(amount)}</Text>
+                                </View>
+                            ))}
+                        </View>
+                    </>
+                )
+            })()}
+
+            {/* ── Contractor-mode: full breakdowns with unit prices ── */}
+            {!isClient && (
+            <>
             {/* Demolition */}
             {d.enabled && d.demolitionTotal > 0 && (
                 <>
@@ -230,18 +269,25 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
                     <View style={s.table}>
                         <View style={s.tableHeader}>
                             <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Nombre' : 'Name'}</Text>
-                            <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Días' : 'Days'}</Text>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Pago' : 'Pay'}</Text>
+                            <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Cant.' : 'Qty'}</Text>
+                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Tarifa' : 'Rate'}</Text>
                             <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
                         </View>
-                        {h.helpers.map((worker, i) => (
+                        {h.helpers.map((worker, i) => {
+                            const isHour = (worker.payMode ?? 'day') === 'hour'
+                            const qty = isHour ? (worker.hours ?? 8) : worker.days
+                            const qtyLabel = isHour
+                                ? `${qty} ${isES ? 'hr' : 'hr'}`
+                                : `${qty} ${isES ? 'd' : 'd'}`
+                            return (
                             <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
                                 <Text style={[s.colText, s.w30]}>{worker.name}</Text>
-                                <Text style={[s.colText, s.w20]}>{worker.days}</Text>
+                                <Text style={[s.colText, s.w20]}>{qtyLabel}</Text>
                                 <Text style={[s.colText, s.w25]}>{fmt(worker.pay)}</Text>
-                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(worker.days * worker.pay)}</Text>
+                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(qty * worker.pay)}</Text>
                             </View>
-                        ))}
+                            )
+                        })}
                         {h.gas > 0 && (
                             <View style={s.tableRow}>
                                 <Text style={[s.colText, s.w30]}>{isES ? 'Gasolina' : 'Gas'}</Text>
@@ -276,6 +322,8 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
                     </>
                 )
             })()}
+            </>
+            )}
 
             {/* Area Subtotal — includes +20% concrete price adjustment */}
             {(() => {
@@ -297,9 +345,10 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate }: {
 interface EstimatePDFProps {
     estimate: Estimate
     settings: AppSettings
+    mode?: PdfMode
 }
 
-export function EstimatePDF({ estimate, settings }: EstimatePDFProps) {
+export function EstimatePDF({ estimate, settings, mode = 'contractor' }: EstimatePDFProps) {
     const isES = settings.language === 'es'
     // Use the currency/unitSystem stored in the estimate itself (not current settings)
     const currency = estimate.currency ?? settings.currency
@@ -338,6 +387,13 @@ export function EstimatePDF({ estimate, settings }: EstimatePDFProps) {
                     </View>
                 </View>
 
+                {/* Copy badge */}
+                <Text style={{ fontSize: 8, textAlign: 'right', color: GRAY, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 }}>
+                    {mode === 'client'
+                        ? (isES ? 'COPIA PARA EL CLIENTE' : 'CUSTOMER COPY')
+                        : (isES ? 'COPIA DEL CONTRATISTA' : 'CONTRACTOR COPY')}
+                </Text>
+
                 {/* Estimate info */}
                 <View style={s.infoRow}>
                     <View style={s.infoBox}>
@@ -357,7 +413,7 @@ export function EstimatePDF({ estimate, settings }: EstimatePDFProps) {
 
                 {/* Service areas */}
                 {estimate.serviceAreas.map((area, i) => (
-                    <AreaSection key={i} area={area} currency={currency} lang={settings.language} unitSystem={unitSystem} exchangeRate={exchangeRate} />
+                    <AreaSection key={i} area={area} currency={currency} lang={settings.language} unitSystem={unitSystem} exchangeRate={exchangeRate} mode={mode} />
                 ))}
 
                 {/* Grand Total — includes +20% concrete price across all areas */}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Collapse, Badge, Typography } from 'antd'
-import { CaretRightOutlined } from '@ant-design/icons'
+import { CaretRightOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { MoneyDisplay } from './MoneyDisplay'
 
 const { Text } = Typography
@@ -14,6 +14,8 @@ interface SectionCardProps {
     isOpen?: boolean
     /** Called when the user manually toggles the collapse. */
     onToggle?: (open: boolean) => void
+    /** Visual completion indicator shown in the header. */
+    status?: 'complete' | 'error' | 'idle'
     children: React.ReactNode
     extra?: React.ReactNode
 }
@@ -28,6 +30,7 @@ export function SectionCard({
     defaultOpen = true,
     isOpen,
     onToggle,
+    status,
     children,
     extra
 }: SectionCardProps) {
@@ -66,6 +69,12 @@ export function SectionCard({
                             <Text strong className="flex-1">
                                 {title}
                             </Text>
+                            {status === 'complete' && (
+                                <CheckCircleOutlined style={{ color: '#22c55e', fontSize: 15 }} />
+                            )}
+                            {status === 'error' && (
+                                <span style={{ display: 'inline-block', width: 8, height: 8, background: '#ef4444', borderRadius: '50%' }} />
+                            )}
                             {extra}
                             {subtotal !== undefined && (
                                 <MoneyDisplay amountUSD={subtotal} size="sm" muted />

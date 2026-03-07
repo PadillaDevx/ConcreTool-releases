@@ -23,6 +23,8 @@ export function useCalculations(areaId?: string) {
             gravel: serviceAreas.reduce((sum, a) => sum + a.gravel.gravelTotal, 0),
             helpers: serviceAreas.reduce((sum, a) => sum + a.helpers.helpersTotal, 0),
             concrete: serviceAreas.reduce((sum, a) => sum + a.concretePrice.concreteTotal, 0),
+            totalSqFt: serviceAreas.reduce((sum, a) => sum + a.concrete.totalSqFt, 0),
+            totalYards: serviceAreas.reduce((sum, a) => sum + a.concrete.totalYards, 0),
             grandTotal
         }),
         [serviceAreas, grandTotal]

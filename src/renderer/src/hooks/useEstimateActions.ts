@@ -1,9 +1,12 @@
 import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { message } from 'antd'
+import { App } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../store/estimateStore'
 import { useSettingsStore } from '../store/settingsStore'
+import { confirmDuplicate } from '../utils/appModals'
+
+
 import type { Estimate, EstimateRow } from '../types/estimate'
 import { defaultEstimate } from '../types/estimate'
 
@@ -31,6 +34,7 @@ export function rowToEstimate(row: EstimateRow): Estimate {
 
 export function useEstimateActions() {
     const { t } = useTranslation()
+    const { message } = App.useApp()
     const [isLoading, setIsLoading] = useState(false)
     const navigate = useNavigate()
     const setEstimate = useEstimateStore((s) => s.setEstimate)
@@ -42,6 +46,15 @@ export function useEstimateActions() {
         const fresh = defaultEstimate()
         fresh.currency = settings.currency
         fresh.unitSystem = settings.unitSystem
+
+        // Pre-fill global default prices into every service area
+        const { rebarCostPerPiece, gravelPricePerTrailer, helperDailyRate } = settings.globalDefaults
+        fresh.serviceAreas.forEach((area) => {
+            if (rebarCostPerPiece > 0) area.rebar.costPerPiece = rebarCostPerPiece
+            if (gravelPricePerTrailer > 0) area.gravel.pricePerTrailer = gravelPricePerTrailer
+            // helpers.gas is not a rate, daily rate lives in individual helper entries — skip for now
+        })
+
         setEstimate(fresh)
         navigate('/estimate/new')
     }, [setEstimate, navigate, settings])
@@ -110,23 +123,28 @@ export function useEstimateActions() {
 
     const duplicateEstimate = useCallback(
         async (id: number) => {
-            setIsLoading(true)
-            try {
-                const row = (await window.electronAPI.estimates.get(id)) as unknown as EstimateRow | null
-                if (!row) return
-                const original = rowToEstimate(row)
-                const dupe: Estimate = {
-                    ...original,
-                    id: undefined,
-                    estimateNumber: '',
-                    status: 'draft',
-                    meta: { ...original.meta, clientName: `${original.meta.clientName} (copy)` }
+            const row = (await window.electronAPI.estimates.get(id)) as unknown as EstimateRow | null
+            if (!row) return
+            const original = rowToEstimate(row)
+
+            confirmDuplicate({
+                initialName: original.meta.clientName,
+                onOk: (clientName: string) => {
+                    const dupe: Estimate = {
+                        ...original,
+                        id: undefined,
+                        estimateNumber: '',
+                        status: 'draft',
+                        meta: {
+                            ...original.meta,
+                            clientName: clientName || `${original.meta.clientName} (copy)`,
+                            date: new Date().toISOString().split('T')[0]
+                        }
+                    }
+                    setEstimate(dupe)
+                    navigate('/estimate/new')
                 }
-                setEstimate(dupe)
-                navigate('/estimate/new')
-            } finally {
-                setIsLoading(false)
-            }
+            })
         },
         [setEstimate, navigate]
     )
@@ -170,11 +188,18 @@ export function useEstimateActions() {
         }
     }, [persistEstimate, resetEstimate, navigate, t])
 
+    /** Silent auto-save — persists without navigating or showing a success toast */
+    const autoSave = useCallback(async (): Promise<boolean> => {
+        const id = await persistEstimate()
+        return id != null
+    }, [persistEstimate])
+
     return {
         isLoading,
         startNew,
         loadEstimate,
         saveEstimate,
+        autoSave,
         duplicateEstimate,
         deleteEstimate,
         updateStatus,

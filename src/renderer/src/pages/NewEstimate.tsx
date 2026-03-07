@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react'
-import { Row, Col, Typography, Button, Tooltip, Tag } from 'antd'
-import { ArrowLeftOutlined, ClearOutlined } from '@ant-design/icons'
-import { confirmWarning } from '../utils/appModals'
+import React, { useEffect, useRef, useState } from 'react'
+import { Row, Col, Typography, Button, Tooltip, Tag, Segmented } from 'antd'
+import { ArrowLeftOutlined, ClearOutlined, AppstoreAddOutlined } from '@ant-design/icons'
+import { confirmWarning, confirmSaveTemplate, notifySuccess, notifyError } from '../utils/appModals'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ClientSection } from '../components/estimate/ClientSection'
@@ -22,15 +22,35 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
     const { t } = useTranslation()
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
-    const { loadEstimate } = useEstimateActions()
+    const { loadEstimate, autoSave } = useEstimateActions()
     const setEstimate = useEstimateStore((s) => s.setEstimate)
+    const setEstimateUnitSystem = useEstimateStore((s) => s.setEstimateUnitSystem)
     const settings = useSettingsStore((s) => s.settings)
+    const setUnitSystem = useSettingsStore((s) => s.setUnitSystem)
     const estimateNumber = useEstimateStore((s) => s.current.estimateNumber)
     const isDirty = useEstimateStore((s) => s.isDirty)
     const currentId = useEstimateStore((s) => s.current.id)
+    const unitSystem = useEstimateStore((s) => s.current.unitSystem)
+    const currentEstimateData = useEstimateStore((s) => s.current)
+    const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null)
+    const autoSaveTimer = useRef<ReturnType<typeof setInterval> | null>(null)
 
     // Auto-detect edit mode when an id is present in the URL
     const mode = id ? 'edit' : modeProp
+
+    // Autosave every 30s when dirty and client name is filled
+    useEffect(() => {
+        autoSaveTimer.current = setInterval(async () => {
+            const { isDirty: dirty, current } = useEstimateStore.getState()
+            if (dirty && current.meta.clientName) {
+                const ok = await autoSave()
+                if (ok) setLastSavedAt(new Date())
+            }
+        }, 30_000)
+        return () => {
+            if (autoSaveTimer.current) clearInterval(autoSaveTimer.current)
+        }
+    }, [autoSave])
 
     // Warn before closing/refreshing with unsaved changes
     useEffect(() => {
@@ -63,6 +83,36 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
         }
     }, [mode, id, loadEstimate, setEstimate])
 
+    const handleUnitToggle = (value: string | number) => {
+        const sys = value as 'imperial' | 'metric'
+        setEstimateUnitSystem(sys)
+        setUnitSystem(sys)
+    }
+
+    const handleSaveAsTemplate = () => {
+        confirmSaveTemplate({
+            onOk: async (name) => {
+                if (!name.trim()) return
+                try {
+                    await window.electronAPI.templates.save({
+                        name: name.trim(),
+                        type: currentEstimateData.meta.projectType || 'custom',
+                        data: {
+                            projectType: currentEstimateData.meta.projectType,
+                            sections: {
+                                demolition: { enabled: currentEstimateData.serviceAreas[0]?.demolition.enabled },
+                                materials:  { items: currentEstimateData.serviceAreas[0]?.materials.items }
+                            }
+                        }
+                    })
+                    notifySuccess(t('templates.saved'))
+                } catch {
+                    notifyError(t('templates.saveFailed'))
+                }
+            }
+        })
+    }
+
     const handleClear = () => {
         const fresh = defaultEstimate()
         fresh.currency = settings.currency
@@ -90,7 +140,7 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
 
     return (
         <div>
-            <div className="mb-4 flex items-center gap-3">
+            <div className="mb-4 flex items-center gap-3 flex-wrap">
                 <Tooltip title={t('common.back')}>
                     <Button
                         type="text"
@@ -100,9 +150,32 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
                     />
                 </Tooltip>
                 <Title level={4} className="!mb-0 flex-1">{title}</Title>
+
+                {/* Unit system toggle */}
+                <Segmented
+                    size="small"
+                    value={unitSystem}
+                    onChange={handleUnitToggle}
+                    options={[
+                        { label: 'ft / yd', value: 'imperial' },
+                        { label: 'm / m³', value: 'metric' }
+                    ]}
+                />
+
                 {isDirty && (
                     <Tag color="warning" className="text-xs">{t('common.unsavedChanges')}</Tag>
                 )}
+
+                {/* Save as Template */}
+                <Tooltip title={t('templates.saveAs')}>
+                    <Button
+                        type="text"
+                        icon={<AppstoreAddOutlined />}
+                        size="small"
+                        onClick={handleSaveAsTemplate}
+                    />
+                </Tooltip>
+
                 {mode === 'new' && (
                     <Button
                         type="text"
@@ -133,6 +206,25 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
                     <SummaryPanel />
                 </Col>
             </Row>
+
+            {/* Autosave indicator */}
+            {lastSavedAt && (
+                <div
+                    style={{
+                        position: 'fixed',
+                        bottom: 16,
+                        right: 20,
+                        fontSize: 12,
+                        opacity: 0.6,
+                        pointerEvents: 'none',
+                        userSelect: 'none'
+                    }}
+                >
+                    {t('estimate.autoSaved', {
+                        time: lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    })}
+                </div>
+            )}
         </div>
     )
 }

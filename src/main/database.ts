@@ -44,7 +44,8 @@ function runMigrations(database: Database.Database): void {
         .map((r: any) => r.name as string)
 
     const migrations: Record<string, () => void> = {
-        '001_initial': () => migration001(database)
+        '001_initial': () => migration001(database),
+        '002_clients':  () => migration002(database)
     }
 
     for (const [name, fn] of Object.entries(migrations)) {
@@ -177,6 +178,23 @@ function seedTemplates(database: Database.Database): void {
             sections: { materials: { items: [] } }
         })
     )
+}
+
+function migration002(database: Database.Database): void {
+    database.exec(`
+    CREATE TABLE IF NOT EXISTS clients (
+      id         INTEGER  PRIMARY KEY AUTOINCREMENT,
+      name       TEXT     NOT NULL,
+      phone      TEXT     NOT NULL DEFAULT '',
+      address    TEXT     NOT NULL DEFAULT '',
+      city       TEXT     NOT NULL DEFAULT '',
+      state      TEXT     NOT NULL DEFAULT '',
+      zip        TEXT     NOT NULL DEFAULT '',
+      country    TEXT     NOT NULL DEFAULT 'US',
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_clients_name ON clients(name);
+  `)
 }
 
 export function getNextEstimateNumber(database: Database.Database): string {

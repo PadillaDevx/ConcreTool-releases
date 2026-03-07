@@ -54,6 +54,10 @@ export function SummaryPanel() {
     return (
         <Card
             className="sticky top-4 shadow-md"
+            style={{
+                borderTop: `3px solid ${grandTotal > 0 ? '#22c55e' : 'transparent'}`,
+                transition: 'border-top-color 0.4s ease'
+            }}
             title={
                 <div className="flex items-center gap-2">
                     <span className="text-base font-semibold">{t('estimate.summary')}</span>
@@ -64,6 +68,24 @@ export function SummaryPanel() {
             }
         >
             <Spin spinning={isSaving}>
+                {/* Dimension metrics */}
+                {(allSubtotals.totalSqFt > 0 || allSubtotals.totalYards > 0) && (
+                    <div className="flex gap-4 mb-3 pb-3 border-b border-gray-200 dark:border-gray-700">
+                        {allSubtotals.totalSqFt > 0 && (
+                            <div className="flex-1 text-center">
+                                <div className="text-lg font-bold leading-none">{allSubtotals.totalSqFt.toLocaleString(undefined, { maximumFractionDigits: 1 })}</div>
+                                <div className="text-xs text-gray-500 mt-0.5">{t('summary.totalSqFt')}</div>
+                            </div>
+                        )}
+                        {allSubtotals.totalYards > 0 && (
+                            <div className="flex-1 text-center">
+                                <div className="text-lg font-bold leading-none">{allSubtotals.totalYards.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+                                <div className="text-xs text-gray-500 mt-0.5">{t('summary.totalYards')}</div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {/* Section subtotals */}
                 <div className="space-y-0.5">
                     {rows.map((row) => (

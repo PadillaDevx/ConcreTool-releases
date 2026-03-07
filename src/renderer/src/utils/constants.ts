@@ -6,21 +6,30 @@ export const PROJECT_TYPES: ProjectType[] = [
 ]
 
 /** All statuses available for filtering */
-export const STATUS_OPTIONS: EstimateStatus[] = ['draft', 'sent', 'pending', 'approved', 'rejected']
+export const STATUS_OPTIONS: EstimateStatus[] = ['draft', 'sent', 'pending', 'approved', 'rejected', 'expired']
 
-/** Statuses a user can manually change to */
-export const STATUS_CHANGE_OPTIONS: EstimateStatus[] = ['draft', 'pending', 'approved', 'rejected']
+/** Statuses a user can manually change to (expired is automatic, not user-set) */
+export const STATUS_CHANGE_OPTIONS: EstimateStatus[] = ['draft', 'pending', 'sent', 'approved', 'rejected']
 
-/** Color map for project type tags */
+/** Derive effective status — auto-expire draft/pending estimates older than 30 days */
+export function getEffectiveStatus(row: { status: string; created_at: string }): EstimateStatus {
+    if (row.status === 'draft' || row.status === 'pending') {
+        const days = (Date.now() - new Date(row.created_at).getTime()) / 86_400_000
+        if (days > 30) return 'expired'
+    }
+    return row.status as EstimateStatus
+}
+
+/** Color map for project type tags — hex colors for consistency across all views */
 export const TYPE_COLOR_MAP: Record<string, string> = {
-    stamped: 'purple',
-    regular: 'green',
-    driveway: 'blue',
-    demolition: 'volcano',
-    patio: 'gold',
-    sidewalk: 'cyan',
-    steps: 'geekblue',
-    custom: 'default'
+    stamped:    '#7c3aed',
+    regular:    '#16a34a',
+    driveway:   '#2563eb',
+    demolition: '#dc2626',
+    patio:      '#ca8a04',
+    sidewalk:   '#0891b2',
+    steps:      '#d97706',
+    custom:     '#6b7280'
 }
 
 /** Slugify a string for safe filenames */

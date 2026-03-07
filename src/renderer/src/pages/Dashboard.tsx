@@ -4,6 +4,7 @@ import {
     DollarOutlined,
     FileTextOutlined,
     CheckCircleOutlined,
+    ClockCircleOutlined,
     PlusOutlined
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,8 @@ import { useEstimateActions } from '../hooks/useEstimateActions'
 import { useEstimateColumns } from '../hooks/useEstimateColumns'
 import { useCurrency } from '../hooks/useCurrency'
 import { StatusBadge } from '../components/ui/StatusBadge'
-import type { EstimateStatus } from '../types/estimate'
+import { getEffectiveStatus } from '../utils/constants'
+import type { EstimateRow, EstimateStatus } from '../types/estimate'
 
 const { Search } = Input
 
@@ -33,7 +35,7 @@ export function Dashboard() {
                 dataIndex: 'status',
                 key: 'status',
                 width: 120,
-                render: (v: EstimateStatus) => <StatusBadge status={v} />
+                render: (v: EstimateStatus, record: EstimateRow) => <StatusBadge status={getEffectiveStatus(record)} />
             }
         ]
     })
@@ -48,12 +50,27 @@ export function Dashboard() {
     const totalMonth = monthRows.reduce((s, r) => s + r.total_amount, 0)
     const active = rows.filter((r) => r.status === 'pending' || r.status === 'sent').length
     const approved = rows.filter((r) => r.status === 'approved').length
+    const expired = rows.filter((r) => getEffectiveStatus(r) === 'expired').length
+
+    // Monthly revenue chart data (last 6 months, approved only)
+    const monthlyData = Array.from({ length: 6 }, (_, i) => {
+        const d = new Date()
+        d.setDate(1)
+        d.setMonth(d.getMonth() - (5 - i))
+        const key = d.toISOString().slice(0, 7)
+        const label = d.toLocaleDateString('en-US', { month: 'short' })
+        const amount = rows
+            .filter((r) => r.created_at?.startsWith(key) && r.status === 'approved')
+            .reduce((s, r) => s + r.total_amount, 0)
+        return { key, label, amount }
+    })
+    const maxMonthly = Math.max(...monthlyData.map((m) => m.amount), 1)
 
     return (
         <div>
             {/* Stats */}
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-                <Col xs={24} sm={8}>
+                <Col xs={24} sm={6}>
                     <Card className="stat-card">
                         <Statistic
                             title={t('dashboard.totalMonth')}
@@ -64,7 +81,7 @@ export function Dashboard() {
                         />
                     </Card>
                 </Col>
-                <Col xs={24} sm={8}>
+                <Col xs={24} sm={6}>
                     <Card className="stat-card">
                         <Statistic
                             title={t('dashboard.activeEstimates')}
@@ -74,7 +91,7 @@ export function Dashboard() {
                         />
                     </Card>
                 </Col>
-                <Col xs={24} sm={8}>
+                <Col xs={24} sm={6}>
                     <Card className="stat-card">
                         <Statistic
                             title={t('dashboard.approved')}
@@ -84,7 +101,46 @@ export function Dashboard() {
                         />
                     </Card>
                 </Col>
+                <Col xs={24} sm={6}>
+                    <Card className="stat-card">
+                        <Statistic
+                            title={t('dashboard.expired')}
+                            value={expired}
+                            prefix={<ClockCircleOutlined />}
+                            valueStyle={{ color: '#ea580c', fontWeight: 700 }}
+                        />
+                    </Card>
+                </Col>
             </Row>
+
+            {/* Monthly revenue chart */}
+            <Card
+                size="small"
+                title={t('dashboard.monthlyRevenue')}
+                style={{ marginBottom: 24 }}
+            >
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 80, padding: '0 4px' }}>
+                    {monthlyData.map((m) => (
+                        <div
+                            key={m.key}
+                            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
+                        >
+                            <div
+                                title={format(m.amount)}
+                                style={{
+                                    width: '100%',
+                                    height: Math.max(4, (m.amount / maxMonthly) * 56),
+                                    background: m.key === thisMonth ? '#22c55e' : '#3b82f6',
+                                    borderRadius: '3px 3px 0 0',
+                                    opacity: m.amount === 0 ? 0.2 : 1,
+                                    transition: 'height 0.3s ease'
+                                }}
+                            />
+                            <span style={{ fontSize: 11, opacity: 0.6, whiteSpace: 'nowrap' }}>{m.label}</span>
+                        </div>
+                    ))}
+                </div>
+            </Card>
 
             {/* Recent estimates */}
             <Card

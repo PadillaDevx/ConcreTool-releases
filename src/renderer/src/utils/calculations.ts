@@ -53,10 +53,13 @@ export const calcGravelTotal = (quantity: number, pricePerTrailer: number, trail
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 export const calcHelpersTotal = (
-    helpers: Array<{ pay: number; days: number }>,
+    helpers: Array<{ pay: number; days: number; hours?: number; payMode?: 'day' | 'hour' }>,
     gas: number
 ): number => {
-    const payTotal = helpers.reduce((sum, h) => sum + h.pay * h.days, 0)
+    const payTotal = helpers.reduce((sum, h) => {
+        const qty = h.payMode === 'hour' ? (h.hours ?? 1) : h.days
+        return sum + h.pay * qty
+    }, 0)
     return round2(payTotal + gas)
 }
 

@@ -227,7 +227,7 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
                 <View style={s.section}>
                     <Text style={s.sectionTitle}>{ct('termsTitle')}</Text>
 
-                    {[1, 2, 3, 4, 5, 6].map((n) => {
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
                         const clauseText = ct(`clause${n}Text`, {
                             estimateNumber: estimate.estimateNumber,
                             amount: formatAmount(estimate.grandTotal)
@@ -243,7 +243,7 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
 
                     {estimate.meta.notes && (
                         <View style={s.clause}>
-                            <Text style={s.clauseTitle}>{ct('clause7Title')}</Text>
+                            <Text style={s.clauseTitle}>{ct('clause10Title')}</Text>
                             <Text style={s.clauseText}>{estimate.meta.notes}</Text>
                         </View>
                     )}

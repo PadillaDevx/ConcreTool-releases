@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { AppSettings, Language, Theme, PriceListItem } from '../types/settings'
+import type { AppSettings, Language, Theme, PriceListItem, GlobalDefaults } from '../types/settings'
 import { defaultSettings } from '../types/settings'
 import type { Currency, UnitSystem } from '../types/estimate'
 import i18n from '../i18n'
@@ -21,6 +21,7 @@ interface SettingsActions {
     setExchangeRate: (rate: number) => void
     setCompany: (company: Partial<AppSettings['company']>) => void
     setPriceList: (priceList: PriceListItem[]) => void
+    setGlobalDefaults: (defaults: Partial<GlobalDefaults>) => void
     addCustomMaterialItem: (name: string) => void
     saveSettings: () => Promise<void>
 }
@@ -67,6 +68,11 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
                     logoScale: parseFloat(raw['companyLogoScale'] ?? String(defaultSettings.company.logoScale))
                 },
                 priceList,
+                globalDefaults: {
+                    rebarCostPerPiece: parseFloat(raw['defaultRebarCost'] ?? '0'),
+                    gravelPricePerTrailer: parseFloat(raw['defaultGravelPrice'] ?? '0'),
+                    helperDailyRate: parseFloat(raw['defaultHelperRate'] ?? '0')
+                },
                 customMaterialItems
             }
 
@@ -132,6 +138,16 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
         void get().saveSettings()
     },
 
+    setGlobalDefaults: (defaults) => {
+        set((s) => ({
+            settings: {
+                ...s.settings,
+                globalDefaults: { ...s.settings.globalDefaults, ...defaults }
+            }
+        }))
+        void get().saveSettings()
+    },
+
     addCustomMaterialItem: (name) => {
         set((s) => {
             const existing = s.settings.customMaterialItems
@@ -154,6 +170,9 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
             companyAddress: settings.company.address,
             companyLogo: settings.company.logoPath,
             companyLogoScale: String(settings.company.logoScale),
+            defaultRebarCost: String(settings.globalDefaults.rebarCostPerPiece),
+            defaultGravelPrice: String(settings.globalDefaults.gravelPricePerTrailer),
+            defaultHelperRate: String(settings.globalDefaults.helperDailyRate),
             priceList: JSON.stringify(settings.priceList),
             customMaterialItems: JSON.stringify(settings.customMaterialItems)
         })

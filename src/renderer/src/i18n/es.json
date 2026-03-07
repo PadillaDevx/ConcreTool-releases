@@ -53,20 +53,23 @@
         "pending": "Pendiente",
         "sent": "Enviado",
         "approved": "Aprobado",
-        "rejected": "Rechazado"
+        "rejected": "Rechazado",
+        "expired": "Vencido"
     },
     "dashboard": {
         "title": "Inicio",
         "totalMonth": "Ingresos del Mes",
         "activeEstimates": "Estimados Activos",
         "approved": "Aprobados",
+        "expired": "Vencidos",
         "average": "Valor Promedio",
         "recentEstimates": "Estimados Recientes",
         "viewAll": "Ver Todos",
         "estimateNumber": "No. Estimado",
         "client": "Cliente",
         "type": "Tipo",
-        "amount": "Monto"
+        "amount": "Monto",
+        "monthlyRevenue": "Ingresos Mensuales (Aprobados)"
     },
     "estimate": {
         "new": "Nuevo Estimado",
@@ -95,7 +98,8 @@
         "step8": "Precio del Concreto",
         "summary": "Resumen y Total",
         "clear": "Limpiar",
-        "clearConfirm": "¿Limpiar el estimado? Se borrarán todos los datos no guardados."
+        "clearConfirm": "¿Limpiar el estimado? Se perderán todos los datos no guardados.",
+        "autoSaved": "Autoguardado a las {{time}}"
     },
     "client": {
         "name": "Nombre del Cliente",
@@ -111,6 +115,11 @@
         "namePlaceholder": "Nombre completo",
         "addressPlaceholder": "Dirección de calle",
         "notesPlaceholder": "Notas adicionales..."
+    },
+    "clients": {
+        "saveClient": "Guardar cliente",
+        "saved": "Cliente guardado",
+        "saveFailed": "Error al guardar el cliente"
     },
     "projectTypes": {
         "regular": "Losa Regular",
@@ -191,8 +200,15 @@
         "title": "Ayudantes",
         "workerName": "Trabajador",
         "workerNamePlaceholder": "Nombre del trabajador",
-        "pay": "Pago / Día",
+        "mode": "Modo",
+        "perDay": "Por Día",
+        "perHour": "Por Hora",
+        "pay": "Tarifa",
         "days": "Días",
+        "hours": "Horas",
+        "qty": "Cant.",
+        "hrShort": "hr",
+        "dayShort": "d",
         "gas": "Gasolina",
         "addHelper": "Agregar Ayudante",
         "total": "Total Ayudantes",
@@ -215,7 +231,9 @@
         "helpers": "Ayudantes",
         "concrete": "Concreto",
         "tax": "Impuesto",
-        "grandTotal": "Gran Total"
+        "grandTotal": "Gran Total",
+        "totalSqFt": "Total pie²",
+        "totalYards": "Total yarda³"
     },
     "pdf": {
         "validFor": "Este estimado es válido por 30 días",
@@ -228,7 +246,11 @@
         "missingClient": "Por favor ingresa el nombre del cliente",
         "missingDimensions": "Al menos un área debe tener dimensiones de concreto (largo y ancho)",
         "missingPrice": "Al menos un área debe tener un precio de labor por pie²",
-        "validationTitle": "No se puede exportar el PDF"
+        "validationTitle": "No se puede exportar el PDF",
+        "chooseCopy": "Seleccionar Versión del PDF",
+        "clientCopy": "Copia para el Cliente (solo totales)",
+        "contractorCopy": "Copia del Contratista (desglose completo)",
+        "bothCopies": "Ambas Copias"
     },
     "templates": {
         "title": "Plantillas",
@@ -236,8 +258,10 @@
         "saveAs": "Guardar como Plantilla",
         "templateName": "Nombre de Plantilla",
         "noTemplates": "Sin plantillas disponibles",
-        "loadError": "Error al cargar las plantillas",
-        "typeDescriptions": {
+        "loadError": "Error al cargar las plantillas",        "saved": "Plantilla guardada",
+        "saveFailed": "Error al guardar la plantilla",
+        "deleteConfirm": "¿Eliminar esta plantilla? Esta acción no se puede deshacer.",
+        "deleted": "Plantilla eliminada",        "typeDescriptions": {
             "regular": "Losa de concreto estándar con mano de obra y materiales",
             "stamped": "Concreto estampado decorativo con color, estampas y sellador",
             "demolition": "Solo demolición — remover concreto existente",
@@ -278,6 +302,12 @@
         "version": "Versión",
         "saved": "Configuración guardada",
         "priceList": "Lista de Precios",
+        "globalDefaults": "Precios Predeterminados Globales",
+        "globalDefaultsDescription": "Se aplican automáticamente a cada nuevo estimado sin importar el tipo de proyecto.",
+        "priceListByType": "Tarifas por Tipo de Proyecto",
+        "rebarCostPerPiece": "Varilla (por pieza)",
+        "gravelPricePerTrailer": "Grava (por trailer)",
+        "helperDailyRate": "Ayudante (por día)",
         "priceListDescription": "Configure las tarifas de mano de obra por tipo de proyecto. Estos precios se aplicarán automáticamente al crear nuevos estimados.",
         "laborRatePerSqFt": "Tarifa Labor / pie²",
         "demolitionRatePerSqFt": "Demolición / pie²",
@@ -304,16 +334,22 @@
         "clause1Title": "1. ALCANCE DEL TRABAJO",
         "clause1Text": "El Contratista se compromete a proporcionar toda la mano de obra, materiales, equipo y servicios necesarios para el trabajo de concreto descrito en el Estimado #{{estimateNumber}}, que forma parte de este contrato. El trabajo incluye, pero no se limita a, preparación del sitio, cimbra, vaciado de concreto, acabado y limpieza.",
         "clause2Title": "2. TÉRMINOS DE PAGO",
-        "clause2Text": "El Cliente acepta pagar el monto total del contrato de {{amount}} de la siguiente manera: 50% de anticipo antes de iniciar los trabajos, y 50% al finalizar la obra. El pago se realizará en efectivo, cheque o transferencia bancaria.",
+        "clause2Text": "El Cliente acepta pagar el monto total del contrato de {{amount}} de la siguiente manera: 50% de anticipo antes de iniciar los trabajos, y 50% al finalizar la obra. El pago se realizará en efectivo, cheque o transferencia bancaria. Si el pago final no se recibe dentro de los 7 días hábiles posteriores a la finalización del proyecto, el Contratista se reserva el derecho de retener cualquier material en el sitio y cobrar un recargo por mora del 1.5% mensual sobre el saldo pendiente hasta que se reciba el pago completo.",
         "clause3Title": "3. PLAZO DEL PROYECTO",
         "clause3Text": "Los trabajos comenzarán al recibir el anticipo inicial y la aprobación de este contrato. El Contratista hará esfuerzos razonables para completar el trabajo de manera oportuna, sujeto a condiciones climáticas y disponibilidad de materiales.",
         "clause4Title": "4. PERMISOS Y REGULACIONES",
-        "clause4Text": "El Contratista obtendrá todos los permisos necesarios para el trabajo. El Cliente es responsable de asegurar que la ubicación del trabajo sea accesible y esté debidamente preparada.",
+        "clause4Text": "El Cliente es responsable de tramitar y pagar todos los permisos de construcción, aprobaciones de zonificación y autorizaciones regulatorias necesarias antes de iniciar los trabajos. El Contratista no será responsable de retrasos causados por permisos faltantes o pendientes. El Cliente debe asegurar que el sitio de trabajo sea accesible y esté debidamente preparado para que el Contratista pueda comenzar los trabajos.",
         "clause5Title": "5. GARANTÍA",
-        "clause5Text": "El Contratista garantiza que todo el trabajo se completará de manera profesional según los estándares de la industria. Cualquier defecto en la mano de obra será corregido sin costo adicional si se reporta dentro de los 30 días posteriores a la finalización del proyecto.",
+        "clause5Text": "El Contratista garantiza la calidad de la mano de obra por un período de 30 días a partir de la fecha de finalización del proyecto. Esta garantía NO cubre grietas, fracturas o daños al concreto derivados de condiciones del suelo, asentamientos del terreno, cargas no previstas, ciclos de congelación/deshielo, uso inadecuado, o cualquier factor externo fuera del control del Contratista. El agrietamiento capilar normal inherente al curado del concreto no se considera un defecto.",
         "clause6Title": "6. CAMBIOS Y MODIFICACIONES",
         "clause6Text": "Cualquier cambio en el alcance del trabajo debe ser acordado por escrito por ambas partes y puede resultar en ajustes al precio y plazo del contrato.",
-        "clause7Title": "7. NOTAS ADICIONALES",
+        "clause7Title": "7. CONDICIONES CLIMÁTICAS",
+        "clause7Text": "El trabajo podrá pausarse sin penalización durante condiciones climáticas adversas, incluyendo lluvia intensa, temperaturas extremas u otras condiciones que puedan comprometer la calidad del trabajo de concreto. El plazo del proyecto se extenderá por el número de días de retraso climático sin costo adicional para ninguna de las partes.",
+        "clause8Title": "8. PROPIEDAD Y ESTRUCTURAS ADYACENTES",
+        "clause8Text": "El Contratista no es responsable por daños preexistentes, servicios subterráneos no informados por el Cliente, ni por daños a propiedad adyacente, jardinería o estructuras que puedan ocurrir como consecuencia normal de la actividad de construcción. El Cliente deberá informar la ubicación de todos los servicios subterráneos, líneas de riego y otros elementos bajo la superficie antes de iniciar los trabajos.",
+        "clause9Title": "9. LEY APLICABLE",
+        "clause9Text": "Este contrato se regirá e interpretará de acuerdo con las leyes del estado en el que se realice el trabajo. Cualquier disputa que surja bajo este contrato se resolverá primero mediante negociación de buena fe entre las partes.",
+        "clause10Title": "10. NOTAS ADICIONALES",
         "agreementTitle": "ACUERDO Y ACEPTACIÓN",
         "agreementText": "Al firmar a continuación, ambas partes aceptan los términos y condiciones descritos en este contrato.",
         "contractorSignature": "Firma del Contratista",

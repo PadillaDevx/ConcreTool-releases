@@ -9,7 +9,7 @@ export type ProjectType =
     | 'steps'
     | 'custom'
 
-export type EstimateStatus = 'draft' | 'pending' | 'sent' | 'approved' | 'rejected'
+export type EstimateStatus = 'draft' | 'pending' | 'sent' | 'approved' | 'rejected' | 'expired'
 export type Currency = 'USD' | 'MXN'
 export type UnitSystem = 'imperial' | 'metric'
 
@@ -74,6 +74,8 @@ export interface Helper {
     name: string
     pay: number
     days: number
+    hours: number
+    payMode: 'day' | 'hour'
 }
 
 export interface HelpersSection {

@@ -13,9 +13,16 @@ export interface CompanyInfo {
 
 export interface PriceListItem {
     projectType: ProjectType
-    laborRate: number           // USD per sq ft (concrete labor)
-    demolitionRate: number      // USD per sq ft (demolition)
+    laborRate: number            // USD per sq ft (concrete labor)
+    demolitionRate: number       // USD per sq ft (demolition)
     concretePricePerYard: number // USD per cubic yard
+}
+
+/** Global default prices applied to every new estimate regardless of project type */
+export interface GlobalDefaults {
+    rebarCostPerPiece: number    // USD per piece
+    gravelPricePerTrailer: number // USD per trailer
+    helperDailyRate: number      // USD per helper per day
 }
 
 export interface AppSettings {
@@ -26,6 +33,7 @@ export interface AppSettings {
     theme: Theme
     company: CompanyInfo
     priceList: PriceListItem[]
+    globalDefaults: GlobalDefaults
     customMaterialItems: string[]
 }
 
@@ -52,5 +60,10 @@ export const defaultSettings: AppSettings = {
         { projectType: 'steps', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 },
         { projectType: 'custom', laborRate: 0, demolitionRate: 0, concretePricePerYard: 0 }
     ],
+    globalDefaults: {
+        rebarCostPerPiece: 0,
+        gravelPricePerTrailer: 0,
+        helperDailyRate: 0
+    },
     customMaterialItems: []
 }

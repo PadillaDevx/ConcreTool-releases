@@ -28,7 +28,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
         list: () =>
             ipcRenderer.invoke('templates:list'),
         save: (payload: AnyRecord) =>
-            ipcRenderer.invoke('templates:save', payload)
+            ipcRenderer.invoke('templates:save', payload),
+        delete: (id: number) =>
+            ipcRenderer.invoke('templates:delete', id)
+    },
+
+    // ── Clients ────────────────────────────────────────────────────────────────
+    clients: {
+        list: (query?: string) =>
+            ipcRenderer.invoke('clients:list', query),
+        save: (payload: AnyRecord) =>
+            ipcRenderer.invoke('clients:save', payload),
+        delete: (id: number) =>
+            ipcRenderer.invoke('clients:delete', id)
     },
 
     // ── Settings ───────────────────────────────────────────────────────────────

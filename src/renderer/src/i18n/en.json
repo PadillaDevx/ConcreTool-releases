@@ -53,20 +53,23 @@
         "pending": "Pending",
         "sent": "Sent",
         "approved": "Approved",
-        "rejected": "Rejected"
+        "rejected": "Rejected",
+        "expired": "Expired"
     },
     "dashboard": {
         "title": "Dashboard",
         "totalMonth": "Month Revenue",
         "activeEstimates": "Active Estimates",
         "approved": "Approved",
+        "expired": "Expired",
         "average": "Average Value",
         "recentEstimates": "Recent Estimates",
         "viewAll": "View All",
         "estimateNumber": "Estimate #",
         "client": "Client",
         "type": "Type",
-        "amount": "Amount"
+        "amount": "Amount",
+        "monthlyRevenue": "Monthly Revenue (Approved)"
     },
     "estimate": {
         "new": "New Estimate",
@@ -95,7 +98,8 @@
         "step8": "Concrete Price",
         "summary": "Summary & Total",
         "clear": "Clear",
-        "clearConfirm": "Clear the estimate? All unsaved data will be lost."
+        "clearConfirm": "Clear the estimate? All unsaved data will be lost.",
+        "autoSaved": "Auto-saved at {{time}}"
     },
     "client": {
         "name": "Client Name",
@@ -111,6 +115,11 @@
         "namePlaceholder": "Full name",
         "addressPlaceholder": "Street address",
         "notesPlaceholder": "Additional notes..."
+    },
+    "clients": {
+        "saveClient": "Save client",
+        "saved": "Client saved",
+        "saveFailed": "Failed to save client"
     },
     "projectTypes": {
         "regular": "Regular Slab",
@@ -191,8 +200,15 @@
         "title": "Helpers",
         "workerName": "Worker",
         "workerNamePlaceholder": "Worker name",
-        "pay": "Pay / Day",
+        "mode": "Mode",
+        "perDay": "Per Day",
+        "perHour": "Per Hour",
+        "pay": "Rate",
         "days": "Days",
+        "hours": "Hours",
+        "qty": "Qty",
+        "hrShort": "hr",
+        "dayShort": "d",
         "gas": "Gas",
         "addHelper": "Add Helper",
         "total": "Helpers Total",
@@ -215,7 +231,9 @@
         "helpers": "Helpers",
         "concrete": "Concrete",
         "tax": "Tax",
-        "grandTotal": "Grand Total"
+        "grandTotal": "Grand Total",
+        "totalSqFt": "Total sq ft",
+        "totalYards": "Total cu yd"
     },
     "pdf": {
         "validFor": "This estimate is valid for 30 days",
@@ -228,7 +246,11 @@
         "missingClient": "Please enter the client name",
         "missingDimensions": "At least one area must have concrete dimensions (length & width)",
         "missingPrice": "At least one area must have a labor price per sq ft",
-        "validationTitle": "Cannot export PDF"
+        "validationTitle": "Cannot export PDF",
+        "chooseCopy": "Select PDF Version",
+        "clientCopy": "Customer Copy (totals only)",
+        "contractorCopy": "Contractor Copy (full breakdown)",
+        "bothCopies": "Both Copies"
     },
     "templates": {
         "title": "Templates",
@@ -237,6 +259,10 @@
         "templateName": "Template Name",
         "noTemplates": "No templates available",
         "loadError": "Failed to load templates",
+        "saved": "Template saved",
+        "saveFailed": "Failed to save template",
+        "deleteConfirm": "Delete this template? This cannot be undone.",
+        "deleted": "Template deleted",
         "typeDescriptions": {
             "regular": "Standard concrete slab with labor and materials",
             "stamped": "Decorative stamped concrete with color, stamps, and sealer",
@@ -278,6 +304,12 @@
         "version": "Version",
         "saved": "Settings saved",
         "priceList": "Price List",
+        "globalDefaults": "Global Default Prices",
+        "globalDefaultsDescription": "Applied automatically to every new estimate regardless of project type.",
+        "priceListByType": "Rates by Project Type",
+        "rebarCostPerPiece": "Rebar (per piece)",
+        "gravelPricePerTrailer": "Gravel (per trailer)",
+        "helperDailyRate": "Helper (per day)",
         "priceListDescription": "Set labor rates by project type. These prices will be automatically applied when creating new estimates.",
         "laborRatePerSqFt": "Labor Rate / ft²",
         "demolitionRatePerSqFt": "Demolition / ft²",
@@ -304,16 +336,22 @@
         "clause1Title": "1. SCOPE OF WORK",
         "clause1Text": "The Contractor agrees to provide all labor, materials, equipment, and services necessary for the concrete work as described in Estimate #{{estimateNumber}}, which is part of this contract. The work includes but is not limited to site preparation, formwork, concrete pouring, finishing, and cleanup.",
         "clause2Title": "2. PAYMENT TERMS",
-        "clause2Text": "The Client agrees to pay the total contract amount of {{amount}} as follows: 50% deposit before work begins, and 50% upon completion of the work. Payment shall be made by cash, check, or bank transfer.",
+        "clause2Text": "The Client agrees to pay the total contract amount of {{amount}} as follows: 50% deposit before work begins, and 50% upon completion of the work. Payment shall be made by cash, check, or bank transfer. If the final payment is not received within 7 business days of project completion, the Contractor reserves the right to retain any materials on-site and charge a late fee of 1.5% per month on the outstanding balance until full payment is received.",
         "clause3Title": "3. PROJECT TIMELINE",
         "clause3Text": "Work shall commence upon receipt of the initial deposit and approval of this contract. The Contractor will make reasonable efforts to complete the work in a timely manner, subject to weather conditions and material availability.",
         "clause4Title": "4. PERMITS AND REGULATIONS",
-        "clause4Text": "The Contractor will obtain all necessary permits for the work. The Client is responsible for ensuring that the work location is accessible and properly prepared.",
+        "clause4Text": "The Client is responsible for obtaining and paying for all construction permits, zoning approvals, and regulatory clearances required before work begins. The Contractor shall not be held liable for delays caused by missing or pending permits. The Client must ensure the job site is accessible and properly prepared for the Contractor to begin work.",
         "clause5Title": "5. WARRANTY",
-        "clause5Text": "The Contractor warrants that all work will be completed in a professional manner according to industry standards. Any defects in workmanship will be corrected at no additional cost if reported within 30 days of project completion.",
+        "clause5Text": "The Contractor guarantees the quality of workmanship for a period of 30 days from the date of project completion. This warranty does NOT cover cracks, fractures, or damage to the concrete resulting from soil conditions, ground settlement, unforeseen loads, freeze/thaw cycles, improper use, or any external factors beyond the Contractor's control. Normal hairline cracking inherent to concrete curing is not considered a defect.",
         "clause6Title": "6. CHANGES AND MODIFICATIONS",
         "clause6Text": "Any changes to the scope of work must be agreed upon in writing by both parties and may result in adjustments to the contract price and timeline.",
-        "clause7Title": "7. ADDITIONAL NOTES",
+        "clause7Title": "7. WEATHER CONDITIONS",
+        "clause7Text": "Work may be paused without penalty during adverse weather conditions including heavy rain, extreme temperatures, or other conditions that could compromise the quality of the concrete work. The project timeline shall be extended by the number of weather-delay days at no additional cost to either party.",
+        "clause8Title": "8. PROPERTY AND ADJACENT STRUCTURES",
+        "clause8Text": "The Contractor is not responsible for pre-existing damage, underground utilities not disclosed by the Client, or damage to adjacent property, landscaping, or structures that may occur as a normal consequence of construction activity. The Client shall disclose the location of all underground utilities, irrigation lines, and other subsurface elements before work begins.",
+        "clause9Title": "9. GOVERNING LAW",
+        "clause9Text": "This contract shall be governed by and construed in accordance with the laws of the state in which the work is performed. Any disputes arising under this contract shall first be resolved through good-faith negotiation between the parties.",
+        "clause10Title": "10. ADDITIONAL NOTES",
         "agreementTitle": "AGREEMENT AND ACCEPTANCE",
         "agreementText": "By signing below, both parties agree to the terms and conditions outlined in this contract.",
         "contractorSignature": "Contractor Signature",

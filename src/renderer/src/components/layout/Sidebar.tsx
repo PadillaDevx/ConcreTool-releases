@@ -6,7 +6,8 @@ import {
     HistoryOutlined,
     SettingOutlined,
     ThunderboltOutlined,
-    AppstoreAddOutlined
+    AppstoreAddOutlined,
+    DollarOutlined
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -93,6 +94,11 @@ export function Sidebar() {
                     key: '/settings',
                     icon: <SettingOutlined />,
                     label: t('nav.settings')
+                },
+                {
+                    key: '/settings?tab=priceList',
+                    icon: <DollarOutlined />,
+                    label: t('settings.priceList')
                 }
             ]
         }
@@ -144,7 +150,11 @@ export function Sidebar() {
 
     return (
         <Sider width={256} className="sidebar-container">
-            <div className={`sidebar-logo ${company.logoPath ? 'sidebar-logo--has-image' : ''}`}>
+            <div
+                className={`sidebar-logo cursor-pointer ${company.logoPath ? 'sidebar-logo--has-image' : ''}`}
+                onClick={() => navigate('/')}
+                title="Go to Dashboard"
+            >
                 {company.logoPath ? (
                     <>
                         <img

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useCurrency } from './useCurrency'
 import { formatDate } from '../utils/dates'
-import { TYPE_COLOR_MAP } from '../utils/constants'
+import { TYPE_COLOR_MAP, getEffectiveStatus } from '../utils/constants'
 import { confirmDanger } from '../utils/appModals'
 import type { EstimateRow } from '../types/estimate'
 import type { ColumnsType } from 'antd/es/table'
@@ -58,7 +58,7 @@ export function useEstimateColumns({
             width: showTypeTag ? 160 : 140,
             render: (v: string) =>
                 showTypeTag ? (
-                    <Tag color={TYPE_COLOR_MAP[v] || '#6b7280'} style={{ borderRadius: 12 }}>
+                    <Tag color={TYPE_COLOR_MAP[v] || '#6b7280'} style={{ borderRadius: 12, color: '#fff', border: 'none' }}>
                         {t(`projectTypes.${v}`)}
                     </Tag>
                 ) : (

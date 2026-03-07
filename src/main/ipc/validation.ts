@@ -49,6 +49,30 @@ export function validateId(value: unknown): number {
 
 // ─── Payload validators ───────────────────────────────────────────────────────
 
+export interface ValidatedClientRow {
+    name: string
+    phone: string
+    address: string
+    city: string
+    state: string
+    zip: string
+    country: string
+}
+
+export function validateClientPayload(payload: unknown): ValidatedClientRow {
+    if (!payload || typeof payload !== 'object') throw new Error('Invalid client payload')
+    const p = payload as Record<string, unknown>
+    return {
+        name:    sanitizeString(p.name),
+        phone:   sanitizeString(p.phone ?? ''),
+        address: sanitizeString(p.address ?? ''),
+        city:    sanitizeString(p.city ?? ''),
+        state:   sanitizeString(p.state ?? ''),
+        zip:     sanitizeString(p.zip ?? '', 20),
+        country: sanitizeString(p.country ?? 'US', 10)
+    }
+}
+
 export interface ValidatedEstimateRow {
     client_name: string
     client_address: string

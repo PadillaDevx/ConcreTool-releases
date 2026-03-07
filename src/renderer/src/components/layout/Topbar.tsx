@@ -1,9 +1,10 @@
 import React from 'react'
-import { Layout, Button, Tooltip, Typography } from 'antd'
+import { Layout, Button, Tooltip, Breadcrumb, Switch } from 'antd'
 import {
     PlusOutlined,
     SunOutlined,
-    MoonOutlined
+    MoonOutlined,
+    ArrowLeftOutlined
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,6 @@ import { useEstimateActions } from '../../hooks/useEstimateActions'
 import { useSettingsStore } from '../../store/settingsStore'
 
 const { Header } = Layout
-const { Text } = Typography
 
 export function Topbar() {
     const { t } = useTranslation()
@@ -20,8 +20,10 @@ export function Topbar() {
     const { startNew } = useEstimateActions()
     const { settings, setTheme } = useSettingsStore()
 
-    // Determine current page title for breadcrumb
-    const getPageTitle = (): string => {
+    const isRoot = location.pathname === '/'
+
+    // Map path → label for breadcrumb
+    const getLabel = (): string => {
         if (location.pathname === '/') return t('nav.dashboard')
         if (location.pathname === '/estimate/new') return t('nav.newEstimate')
         if (location.pathname.startsWith('/estimate/')) return t('estimate.edit')
@@ -31,10 +33,29 @@ export function Topbar() {
         return t('nav.dashboard')
     }
 
+    const breadcrumbItems = isRoot
+        ? [{ title: t('nav.dashboard') }]
+        : [
+            { title: <span className="cursor-pointer opacity-60 hover:opacity-100" onClick={() => navigate('/')}>{t('nav.dashboard')}</span> },
+            { title: getLabel() }
+          ]
+
     return (
         <Header className="topbar">
             <div className="topbar-left">
-                <Text strong style={{ fontSize: 15 }}>{getPageTitle()}</Text>
+                {!isRoot && (
+                    <Tooltip title={t('common.back')}>
+                        <Button
+                            type="text"
+                            icon={<ArrowLeftOutlined />}
+                            size="small"
+                            onClick={() => navigate(-1)}
+                            style={{ marginRight: 8 }}
+                            aria-label={t('common.back')}
+                        />
+                    </Tooltip>
+                )}
+                <Breadcrumb items={breadcrumbItems} />
             </div>
 
             <div className="topbar-right">
@@ -42,11 +63,13 @@ export function Topbar() {
                     {t('nav.newEstimate')}
                 </Button>
                 <Tooltip title={settings.theme === 'dark' ? t('settings.light') : t('settings.dark')}>
-                    <Button
-                        type="text"
-                        icon={settings.theme === 'dark' ? <SunOutlined /> : <MoonOutlined />}
-                        onClick={() => setTheme(settings.theme === 'dark' ? 'light' : 'dark')}
+                    <Switch
+                        checked={settings.theme === 'dark'}
+                        onChange={(checked) => setTheme(checked ? 'dark' : 'light')}
+                        checkedChildren={<MoonOutlined />}
+                        unCheckedChildren={<SunOutlined />}
                         aria-label={t('common.toggleTheme')}
+                        style={{ backgroundColor: settings.theme === 'dark' ? '#3b3b5c' : '#ef4444' }}
                     />
                 </Tooltip>
             </div>

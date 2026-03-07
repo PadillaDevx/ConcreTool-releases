@@ -12,7 +12,7 @@ import { useContract } from '../hooks/useContract'
 import { useLedgerExport } from '../hooks/useLedgerExport'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { confirmAction, notifySuccess } from '../utils/appModals'
-import { PROJECT_TYPES, STATUS_OPTIONS, STATUS_CHANGE_OPTIONS } from '../utils/constants'
+import { PROJECT_TYPES, STATUS_OPTIONS, STATUS_CHANGE_OPTIONS, getEffectiveStatus } from '../utils/constants'
 import type { EstimateRow, EstimateStatus } from '../types/estimate'
 import type { Dayjs } from 'dayjs'
 
@@ -84,7 +84,7 @@ export function History() {
     }
 
     const columns = useEstimateColumns({
-        showTypeTag: false,
+        showTypeTag: true,
         onDuplicate: (id) => duplicateEstimate(id),
         onDelete: async (id) => { await storeDelete(id) },
         extraColumns: [
@@ -93,14 +93,17 @@ export function History() {
                 dataIndex: 'status',
                 key: 'status',
                 width: 170,
-                render: (v: EstimateStatus, record: EstimateRow) => (
+                render: (v: EstimateStatus, record: EstimateRow) => {
+                    const effective = getEffectiveStatus(record)
+                    return (
                     <Dropdown
                         trigger={['click']}
+                        disabled={effective === 'expired'}
                         menu={{
                             items: STATUS_CHANGE_OPTIONS.map((s) => ({
                                 key: s,
                                 label: t(`status.${s}`),
-                                disabled: s === v
+                                disabled: s === effective
                             })),
                             onClick: ({ key }) => handleStatusChange(record, key)
                         }}
@@ -113,11 +116,12 @@ export function History() {
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.currentTarget.click() }}
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <StatusBadge status={v} />
-                            <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />
+                            <StatusBadge status={effective} />
+                            {effective !== 'expired' && <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />}
                         </span>
                     </Dropdown>
-                )
+                    )
+                }
             }
         ]
     })

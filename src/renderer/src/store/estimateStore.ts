@@ -45,6 +45,7 @@ interface EstimateActions {
     setMeta: (meta: Partial<Estimate['meta']>) => void
     setStatus: (status: Estimate['status']) => void
     setTaxPercent: (percent: number) => void
+    setEstimateUnitSystem: (system: Estimate['unitSystem']) => void
 
     // Service areas
     addServiceArea: (label?: string) => void
@@ -198,6 +199,12 @@ export const useEstimateStore = create<EstimateState & EstimateActions>()(
             set((s) => {
                 s.current.taxPercent = percent
                 updateGrandTotal(s)
+                s.isDirty = true
+            }),
+
+        setEstimateUnitSystem: (system) =>
+            set((s) => {
+                s.current.unitSystem = system
                 s.isDirty = true
             }),
 
