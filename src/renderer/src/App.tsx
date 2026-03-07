@@ -72,19 +72,19 @@ export default function App() {
             <ConfigProvider theme={antThemeConfig}>
                 <AntApp>
                     <AppHolder />
-                <HashRouter>
-                    <AppShell>
-                        <Routes>
-                            <Route path="/" element={<Dashboard />} />
-                            <Route path="/estimate/new" element={<NewEstimate />} />
-                            <Route path="/estimate/:id" element={<NewEstimate />} />
-                            <Route path="/history" element={<History />} />
-                            <Route path="/templates" element={<Templates />} />
-                            <Route path="/settings" element={<Settings />} />
-                            <Route path="*" element={<Navigate to="/" replace />} />
-                        </Routes>
-                    </AppShell>
-                </HashRouter>
+                    <HashRouter>
+                        <AppShell>
+                            <Routes>
+                                <Route path="/" element={<Dashboard />} />
+                                <Route path="/estimate/new" element={<NewEstimate />} />
+                                <Route path="/estimate/:id" element={<NewEstimate />} />
+                                <Route path="/history" element={<History />} />
+                                <Route path="/templates" element={<Templates />} />
+                                <Route path="/settings" element={<Settings />} />
+                                <Route path="*" element={<Navigate to="/" replace />} />
+                            </Routes>
+                        </AppShell>
+                    </HashRouter>
                 </AntApp>
             </ConfigProvider>
         </ErrorBoundary>

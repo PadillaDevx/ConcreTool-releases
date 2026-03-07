@@ -258,10 +258,12 @@
         "saveAs": "Guardar como Plantilla",
         "templateName": "Nombre de Plantilla",
         "noTemplates": "Sin plantillas disponibles",
-        "loadError": "Error al cargar las plantillas",        "saved": "Plantilla guardada",
+        "loadError": "Error al cargar las plantillas",
+        "saved": "Plantilla guardada",
         "saveFailed": "Error al guardar la plantilla",
         "deleteConfirm": "¿Eliminar esta plantilla? Esta acción no se puede deshacer.",
-        "deleted": "Plantilla eliminada",        "typeDescriptions": {
+        "deleted": "Plantilla eliminada",
+        "typeDescriptions": {
             "regular": "Losa de concreto estándar con mano de obra y materiales",
             "stamped": "Concreto estampado decorativo con color, estampas y sellador",
             "demolition": "Solo demolición — remover concreto existente",

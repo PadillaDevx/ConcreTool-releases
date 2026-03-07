@@ -179,150 +179,150 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
 
             {/* ── Contractor-mode: full breakdowns with unit prices ── */}
             {!isClient && (
-            <>
-            {/* Demolition */}
-            {d.enabled && d.demolitionTotal > 0 && (
                 <>
-                    <Text style={s.sectionTitle}>{isES ? 'Demolición' : 'Demolition'}</Text>
-                    <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Área' : 'Area'}</Text>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? `Precio/${areaLabel}` : `Price/${areaLabel}`}</Text>
-                            <Text style={[s.colHeaderText, { width: '45%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
-                        </View>
-                        <View style={s.tableRow}>
-                            <Text style={[s.colText, s.w30]}>{dispArea(d.totalSqFt)} {areaLabel}</Text>
-                            <Text style={[s.colText, s.w25]}>{fmt(d.pricePerSqFt)}</Text>
-                            <Text style={[s.colText, { width: '45%' }, s.colRight]}>{fmt(d.demolitionTotal)}</Text>
-                        </View>
-                    </View>
-                </>
-            )}
-
-            {/* Materials */}
-            {m.items.length > 0 && m.materialsTotal > 0 && (
-                <>
-                    <Text style={s.sectionTitle}>{isES ? 'Materiales' : 'Materials'}</Text>
-                    <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Descripción' : 'Description'}</Text>
-                            <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Cant.' : 'Qty'}</Text>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Precio unit.' : 'Unit price'}</Text>
-                            <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
-                        </View>
-                        {m.items.map((item, i) => (
-                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
-                                <Text style={[s.colText, s.w30]}>{item.name}</Text>
-                                <Text style={[s.colText, s.w20]}>{fmtNum(item.qty, 0)}</Text>
-                                <Text style={[s.colText, s.w25]}>{fmt(item.unitPrice)}</Text>
-                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(item.lineTotal)}</Text>
+                    {/* Demolition */}
+                    {d.enabled && d.demolitionTotal > 0 && (
+                        <>
+                            <Text style={s.sectionTitle}>{isES ? 'Demolición' : 'Demolition'}</Text>
+                            <View style={s.table}>
+                                <View style={s.tableHeader}>
+                                    <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Área' : 'Area'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? `Precio/${areaLabel}` : `Price/${areaLabel}`}</Text>
+                                    <Text style={[s.colHeaderText, { width: '45%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                </View>
+                                <View style={s.tableRow}>
+                                    <Text style={[s.colText, s.w30]}>{dispArea(d.totalSqFt)} {areaLabel}</Text>
+                                    <Text style={[s.colText, s.w25]}>{fmt(d.pricePerSqFt)}</Text>
+                                    <Text style={[s.colText, { width: '45%' }, s.colRight]}>{fmt(d.demolitionTotal)}</Text>
+                                </View>
                             </View>
-                        ))}
-                    </View>
-                </>
-            )}
+                        </>
+                    )}
 
-            {/* Rebar */}
-            {r.pieces > 0 && r.rebarTotal > 0 && (
-                <>
-                    <Text style={s.sectionTitle}>{isES ? 'Varilla' : 'Rebar'}</Text>
-                    <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Tamaño' : 'Size'}</Text>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Pzas.' : 'Pieces'}</Text>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Precio/pza.' : 'Price/pc'}</Text>
-                            <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
-                        </View>
-                        <View style={s.tableRow}>
-                            <Text style={[s.colText, s.w25]}>{r.size}</Text>
-                            <Text style={[s.colText, s.w25]}>{r.pieces}</Text>
-                            <Text style={[s.colText, s.w25]}>{fmt(r.costPerPiece)}</Text>
-                            <Text style={[s.colText, s.w25, s.colRight]}>{fmt(r.rebarTotal)}</Text>
-                        </View>
-                    </View>
-                </>
-            )}
+                    {/* Materials */}
+                    {m.items.length > 0 && m.materialsTotal > 0 && (
+                        <>
+                            <Text style={s.sectionTitle}>{isES ? 'Materiales' : 'Materials'}</Text>
+                            <View style={s.table}>
+                                <View style={s.tableHeader}>
+                                    <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Descripción' : 'Description'}</Text>
+                                    <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Cant.' : 'Qty'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Precio unit.' : 'Unit price'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                </View>
+                                {m.items.map((item, i) => (
+                                    <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                        <Text style={[s.colText, s.w30]}>{item.name}</Text>
+                                        <Text style={[s.colText, s.w20]}>{fmtNum(item.qty, 0)}</Text>
+                                        <Text style={[s.colText, s.w25]}>{fmt(item.unitPrice)}</Text>
+                                        <Text style={[s.colText, s.w25, s.colRight]}>{fmt(item.lineTotal)}</Text>
+                                    </View>
+                                ))}
+                            </View>
+                        </>
+                    )}
 
-            {/* Gravel */}
-            {g.enabled && g.gravelTotal > 0 && (
-                <>
-                    <Text style={s.sectionTitle}>{isES ? 'Grava' : 'Gravel'}</Text>
-                    <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Trailers' : 'Trailers'}</Text>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Precio/trailer' : 'Price/trailer'}</Text>
-                            <Text style={[s.colHeaderText, { width: '40%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
-                        </View>
-                        <View style={s.tableRow}>
-                            <Text style={[s.colText, s.w30]}>{g.trailers}</Text>
-                            <Text style={[s.colText, s.w30]}>{fmt(g.pricePerTrailer)}</Text>
-                            <Text style={[s.colText, { width: '40%' }, s.colRight]}>{fmt(g.gravelTotal)}</Text>
-                        </View>
-                    </View>
-                </>
-            )}
+                    {/* Rebar */}
+                    {r.pieces > 0 && r.rebarTotal > 0 && (
+                        <>
+                            <Text style={s.sectionTitle}>{isES ? 'Varilla' : 'Rebar'}</Text>
+                            <View style={s.table}>
+                                <View style={s.tableHeader}>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Tamaño' : 'Size'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Pzas.' : 'Pieces'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Precio/pza.' : 'Price/pc'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                </View>
+                                <View style={s.tableRow}>
+                                    <Text style={[s.colText, s.w25]}>{r.size}</Text>
+                                    <Text style={[s.colText, s.w25]}>{r.pieces}</Text>
+                                    <Text style={[s.colText, s.w25]}>{fmt(r.costPerPiece)}</Text>
+                                    <Text style={[s.colText, s.w25, s.colRight]}>{fmt(r.rebarTotal)}</Text>
+                                </View>
+                            </View>
+                        </>
+                    )}
 
-            {/* Helpers */}
-            {h.helpers.length > 0 && h.helpersTotal > 0 && (
-                <>
-                    <Text style={s.sectionTitle}>{isES ? 'Ayudantes' : 'Helpers'}</Text>
-                    <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Nombre' : 'Name'}</Text>
-                            <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Cant.' : 'Qty'}</Text>
-                            <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Tarifa' : 'Rate'}</Text>
-                            <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
-                        </View>
-                        {h.helpers.map((worker, i) => {
-                            const isHour = (worker.payMode ?? 'day') === 'hour'
-                            const qty = isHour ? (worker.hours ?? 8) : worker.days
-                            const qtyLabel = isHour
-                                ? `${qty} ${isES ? 'hr' : 'hr'}`
-                                : `${qty} ${isES ? 'd' : 'd'}`
-                            return (
-                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
-                                <Text style={[s.colText, s.w30]}>{worker.name}</Text>
-                                <Text style={[s.colText, s.w20]}>{qtyLabel}</Text>
-                                <Text style={[s.colText, s.w25]}>{fmt(worker.pay)}</Text>
-                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(qty * worker.pay)}</Text>
+                    {/* Gravel */}
+                    {g.enabled && g.gravelTotal > 0 && (
+                        <>
+                            <Text style={s.sectionTitle}>{isES ? 'Grava' : 'Gravel'}</Text>
+                            <View style={s.table}>
+                                <View style={s.tableHeader}>
+                                    <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Trailers' : 'Trailers'}</Text>
+                                    <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Precio/trailer' : 'Price/trailer'}</Text>
+                                    <Text style={[s.colHeaderText, { width: '40%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                </View>
+                                <View style={s.tableRow}>
+                                    <Text style={[s.colText, s.w30]}>{g.trailers}</Text>
+                                    <Text style={[s.colText, s.w30]}>{fmt(g.pricePerTrailer)}</Text>
+                                    <Text style={[s.colText, { width: '40%' }, s.colRight]}>{fmt(g.gravelTotal)}</Text>
+                                </View>
                             </View>
-                            )
-                        })}
-                        {h.gas > 0 && (
-                            <View style={s.tableRow}>
-                                <Text style={[s.colText, s.w30]}>{isES ? 'Gasolina' : 'Gas'}</Text>
-                                <Text style={[s.colText, s.w20]}>—</Text>
-                                <Text style={[s.colText, s.w25]}>—</Text>
-                                <Text style={[s.colText, s.w25, s.colRight]}>{fmt(h.gas)}</Text>
-                            </View>
-                        )}
-                    </View>
-                </>
-            )}
+                        </>
+                    )}
 
-            {/* Concrete Price — uses +20% extra concrete */}
-            {cp.totalYards > 0 && cp.concreteTotal > 0 && (() => {
-                const yardsPlus20 = Math.ceil(cp.totalYards * 1.2 * 100) / 100
-                const totalPlus20 = yardsPlus20 * cp.pricePerYard
-                return (
-                    <>
-                        <Text style={s.sectionTitle}>{isES ? 'Precio del concreto' : 'Concrete Price'}</Text>
-                        <View style={s.table}>
-                            <View style={s.tableHeader}>
-                                <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Yardas (+20%)' : 'Yards (+20%)'}</Text>
-                                <Text style={[s.colHeaderText, { width: '35%' }]}>{isES ? `Precio/${volLabel}` : `Price/${volLabel}`}</Text>
-                                <Text style={[s.colHeaderText, { width: '35%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                    {/* Helpers */}
+                    {h.helpers.length > 0 && h.helpersTotal > 0 && (
+                        <>
+                            <Text style={s.sectionTitle}>{isES ? 'Ayudantes' : 'Helpers'}</Text>
+                            <View style={s.table}>
+                                <View style={s.tableHeader}>
+                                    <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Nombre' : 'Name'}</Text>
+                                    <Text style={[s.colHeaderText, s.w20]}>{isES ? 'Cant.' : 'Qty'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Tarifa' : 'Rate'}</Text>
+                                    <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                </View>
+                                {h.helpers.map((worker, i) => {
+                                    const isHour = (worker.payMode ?? 'day') === 'hour'
+                                    const qty = isHour ? (worker.hours ?? 8) : worker.days
+                                    const qtyLabel = isHour
+                                        ? `${qty} ${isES ? 'hr' : 'hr'}`
+                                        : `${qty} ${isES ? 'd' : 'd'}`
+                                    return (
+                                        <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                            <Text style={[s.colText, s.w30]}>{worker.name}</Text>
+                                            <Text style={[s.colText, s.w20]}>{qtyLabel}</Text>
+                                            <Text style={[s.colText, s.w25]}>{fmt(worker.pay)}</Text>
+                                            <Text style={[s.colText, s.w25, s.colRight]}>{fmt(qty * worker.pay)}</Text>
+                                        </View>
+                                    )
+                                })}
+                                {h.gas > 0 && (
+                                    <View style={s.tableRow}>
+                                        <Text style={[s.colText, s.w30]}>{isES ? 'Gasolina' : 'Gas'}</Text>
+                                        <Text style={[s.colText, s.w20]}>—</Text>
+                                        <Text style={[s.colText, s.w25]}>—</Text>
+                                        <Text style={[s.colText, s.w25, s.colRight]}>{fmt(h.gas)}</Text>
+                                    </View>
+                                )}
                             </View>
-                            <View style={s.tableRow}>
-                                <Text style={[s.colText, s.w30]}>{dispVol(yardsPlus20)}</Text>
-                                <Text style={[s.colText, { width: '35%' }]}>{fmt(cp.pricePerYard)}</Text>
-                                <Text style={[s.colText, { width: '35%' }, s.colRight]}>{fmt(totalPlus20)}</Text>
-                            </View>
-                        </View>
-                    </>
-                )
-            })()}
-            </>
+                        </>
+                    )}
+
+                    {/* Concrete Price — uses +20% extra concrete */}
+                    {cp.totalYards > 0 && cp.concreteTotal > 0 && (() => {
+                        const yardsPlus20 = Math.ceil(cp.totalYards * 1.2 * 100) / 100
+                        const totalPlus20 = yardsPlus20 * cp.pricePerYard
+                        return (
+                            <>
+                                <Text style={s.sectionTitle}>{isES ? 'Precio del concreto' : 'Concrete Price'}</Text>
+                                <View style={s.table}>
+                                    <View style={s.tableHeader}>
+                                        <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Yardas (+20%)' : 'Yards (+20%)'}</Text>
+                                        <Text style={[s.colHeaderText, { width: '35%' }]}>{isES ? `Precio/${volLabel}` : `Price/${volLabel}`}</Text>
+                                        <Text style={[s.colHeaderText, { width: '35%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                    </View>
+                                    <View style={s.tableRow}>
+                                        <Text style={[s.colText, s.w30]}>{dispVol(yardsPlus20)}</Text>
+                                        <Text style={[s.colText, { width: '35%' }]}>{fmt(cp.pricePerYard)}</Text>
+                                        <Text style={[s.colText, { width: '35%' }, s.colRight]}>{fmt(totalPlus20)}</Text>
+                                    </View>
+                                </View>
+                            </>
+                        )
+                    })()}
+                </>
             )}
 
             {/* Area Subtotal — includes +20% concrete price adjustment */}

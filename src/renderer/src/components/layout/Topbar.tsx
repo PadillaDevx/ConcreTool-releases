@@ -38,7 +38,7 @@ export function Topbar() {
         : [
             { title: <span className="cursor-pointer opacity-60 hover:opacity-100" onClick={() => navigate('/')}>{t('nav.dashboard')}</span> },
             { title: getLabel() }
-          ]
+        ]
 
     return (
         <Header className="topbar">

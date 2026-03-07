@@ -63,12 +63,12 @@ export function validateClientPayload(payload: unknown): ValidatedClientRow {
     if (!payload || typeof payload !== 'object') throw new Error('Invalid client payload')
     const p = payload as Record<string, unknown>
     return {
-        name:    sanitizeString(p.name),
-        phone:   sanitizeString(p.phone ?? ''),
+        name: sanitizeString(p.name),
+        phone: sanitizeString(p.phone ?? ''),
         address: sanitizeString(p.address ?? ''),
-        city:    sanitizeString(p.city ?? ''),
-        state:   sanitizeString(p.state ?? ''),
-        zip:     sanitizeString(p.zip ?? '', 20),
+        city: sanitizeString(p.city ?? ''),
+        state: sanitizeString(p.state ?? ''),
+        zip: sanitizeString(p.zip ?? '', 20),
         country: sanitizeString(p.country ?? 'US', 10)
     }
 }

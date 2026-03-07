@@ -165,22 +165,24 @@ jobs:
           TAG="${{ github.ref_name }}"
           REPO="PadillaDevx/ConcreTool-releases"
 
-          cat > /tmp/release-notes.md << 'NOTES'
-          ## ConcreTool TAG_PLACEHOLDER
+          python3 -c "
+          import sys
+          tag = sys.argv[1]
+          notes = f'''## ConcreTool {tag}
 
-          ### Downloads
+### Downloads
 
-          | Platform | Type | File |
-          |----------|------|------|
-          | Windows  | Installer | `concretool Setup *.exe` |
-          | macOS    | DMG       | `concretool-*-arm64.dmg` |
-          | Linux    | AppImage  | `concretool-*.AppImage` |
-          | Linux    | Debian    | `concretool_*_amd64.deb` |
+| Platform | Type | File |
+|----------|------|------|
+| Windows  | Installer | concretool-Setup.exe |
+| macOS    | DMG       | concretool-arm64.dmg |
+| Linux    | AppImage  | concretool.AppImage  |
+| Linux    | Debian    | concretool.deb       |
 
-          > The app will notify you automatically when a new version is available.
-          NOTES
-
-          sed -i "s/TAG_PLACEHOLDER/$TAG/g" /tmp/release-notes.md
+> The app will notify you automatically when a new version is available.
+'''
+          open('/tmp/release-notes.md', 'w').write(notes)
+          " "$TAG"
 
           gh release edit "$TAG" --repo "$REPO" \
             --title "ConcreTool $TAG" \
@@ -188,4 +190,4 @@ jobs:
             --draft=false \
             --latest
 
-          echo "✅ Release $TAG published to $REPO"
+          echo "Release $TAG published to $REPO"

@@ -101,7 +101,7 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
                             projectType: currentEstimateData.meta.projectType,
                             sections: {
                                 demolition: { enabled: currentEstimateData.serviceAreas[0]?.demolition.enabled },
-                                materials:  { items: currentEstimateData.serviceAreas[0]?.materials.items }
+                                materials: { items: currentEstimateData.serviceAreas[0]?.materials.items }
                             }
                         }
                     })

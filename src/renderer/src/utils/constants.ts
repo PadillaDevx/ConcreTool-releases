@@ -22,14 +22,14 @@ export function getEffectiveStatus(row: { status: string; created_at: string }):
 
 /** Color map for project type tags — hex colors for consistency across all views */
 export const TYPE_COLOR_MAP: Record<string, string> = {
-    stamped:    '#7c3aed',
-    regular:    '#16a34a',
-    driveway:   '#2563eb',
+    stamped: '#7c3aed',
+    regular: '#16a34a',
+    driveway: '#2563eb',
     demolition: '#dc2626',
-    patio:      '#ca8a04',
-    sidewalk:   '#0891b2',
-    steps:      '#d97706',
-    custom:     '#6b7280'
+    patio: '#ca8a04',
+    sidewalk: '#0891b2',
+    steps: '#d97706',
+    custom: '#6b7280'
 }
 
 /** Slugify a string for safe filenames */

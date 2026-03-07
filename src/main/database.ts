@@ -45,7 +45,7 @@ function runMigrations(database: Database.Database): void {
 
     const migrations: Record<string, () => void> = {
         '001_initial': () => migration001(database),
-        '002_clients':  () => migration002(database)
+        '002_clients': () => migration002(database)
     }
 
     for (const [name, fn] of Object.entries(migrations)) {

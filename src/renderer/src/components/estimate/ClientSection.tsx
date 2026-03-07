@@ -66,11 +66,11 @@ export function ClientSection() {
         if (!meta.clientName.trim()) return
         try {
             await window.electronAPI.clients.save({
-                name:    meta.clientName,
+                name: meta.clientName,
                 address: meta.clientAddress,
-                city:    meta.clientCity,
-                state:   meta.clientState,
-                zip:     meta.clientZip,
+                city: meta.clientCity,
+                state: meta.clientState,
+                zip: meta.clientZip,
                 country: meta.clientCountry || 'US'
             })
             notifySuccess(t('clients.saved'))

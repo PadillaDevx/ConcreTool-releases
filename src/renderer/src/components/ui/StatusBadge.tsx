@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import type { EstimateStatus } from '../../types/estimate'
 
 const colorMap: Record<EstimateStatus, string> = {
-    draft:            'default',
-    pending:          '#c2793a',
-    sent:             '#a5b4fc',
+    draft: 'default',
+    pending: '#c2793a',
+    sent: '#a5b4fc',
     pending_response: '#c2793a',
-    approved:         '#3a8a5a',
-    rejected:         '#c45252',
-    expired:          '#ea580c'
+    approved: '#3a8a5a',
+    rejected: '#c45252',
+    expired: '#ea580c'
 }
 
 interface StatusBadgeProps {

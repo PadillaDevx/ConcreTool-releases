@@ -96,30 +96,30 @@ export function History() {
                 render: (v: EstimateStatus, record: EstimateRow) => {
                     const effective = getEffectiveStatus(record)
                     return (
-                    <Dropdown
-                        trigger={['click']}
-                        disabled={effective === 'expired'}
-                        menu={{
-                            items: STATUS_CHANGE_OPTIONS.map((s) => ({
-                                key: s,
-                                label: t(`status.${s}`),
-                                disabled: s === effective
-                            })),
-                            onClick: ({ key }) => handleStatusChange(record, key)
-                        }}
-                    >
-                        <span
-                            className="cursor-pointer inline-flex items-center gap-1"
-                            role="button"
-                            tabIndex={0}
-                            aria-label={t('common.status')}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.currentTarget.click() }}
-                            onClick={(e) => e.stopPropagation()}
+                        <Dropdown
+                            trigger={['click']}
+                            disabled={effective === 'expired'}
+                            menu={{
+                                items: STATUS_CHANGE_OPTIONS.map((s) => ({
+                                    key: s,
+                                    label: t(`status.${s}`),
+                                    disabled: s === effective
+                                })),
+                                onClick: ({ key }) => handleStatusChange(record, key)
+                            }}
                         >
-                            <StatusBadge status={effective} />
-                            {effective !== 'expired' && <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />}
-                        </span>
-                    </Dropdown>
+                            <span
+                                className="cursor-pointer inline-flex items-center gap-1"
+                                role="button"
+                                tabIndex={0}
+                                aria-label={t('common.status')}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.currentTarget.click() }}
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <StatusBadge status={effective} />
+                                {effective !== 'expired' && <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />}
+                            </span>
+                        </Dropdown>
                     )
                 }
             }
