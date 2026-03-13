@@ -7,7 +7,9 @@ import {
     SettingOutlined,
     ThunderboltOutlined,
     AppstoreAddOutlined,
-    DollarOutlined
+    DollarOutlined,
+    TeamOutlined,
+    ToolOutlined
 } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +18,7 @@ import { useEstimateStore } from '../../store/estimateStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { defaultEstimate } from '../../types/estimate'
 import type { ProjectType } from '../../types/estimate'
+import { C } from '../../utils/colors'
 
 const { Sider } = Layout
 
@@ -56,11 +59,21 @@ export function Sidebar() {
                                 <Badge
                                     count={rows.length}
                                     size="small"
-                                    style={{ backgroundColor: '#ef4444', fontSize: 10 }}
+                                    style={{ backgroundColor: C.brand, fontSize: 10 }}
                                 />
                             )}
                         </span>
                     )
+                },
+                {
+                    key: '/clients',
+                    icon: <TeamOutlined />,
+                    label: t('nav.clients')
+                },
+                {
+                    key: '/workers',
+                    icon: <ToolOutlined />,
+                    label: t('nav.workers')
                 }
             ]
         },

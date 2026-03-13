@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { toSlug } from '../../src/renderer/src/utils/constants'
+import { toSlug, getEffectiveStatus } from '../../src/renderer/src/utils/constants'
 
 describe('toSlug', () => {
     it('replaces spaces with underscores', () => {
@@ -36,5 +36,40 @@ describe('toSlug', () => {
     it('collapses multiple consecutive spaces into a single underscore', () => {
         // \s+ matches one-or-more spaces, replacing them with a single '_'
         expect(toSlug('a  b')).toBe('a_b')
+    })
+})
+
+// ─── getEffectiveStatus ───────────────────────────────────────────────────────
+
+describe('getEffectiveStatus', () => {
+    const freshDate = new Date(Date.now() - 5 * 86_400_000).toISOString() // 5 days ago
+    const oldDate = new Date(Date.now() - 35 * 86_400_000).toISOString() // 35 days ago
+
+    it('returns approved unchanged regardless of age', () => {
+        expect(getEffectiveStatus({ status: 'approved', created_at: oldDate })).toBe('approved')
+    })
+
+    it('returns rejected unchanged regardless of age', () => {
+        expect(getEffectiveStatus({ status: 'rejected', created_at: oldDate })).toBe('rejected')
+    })
+
+    it('returns sent unchanged regardless of age', () => {
+        expect(getEffectiveStatus({ status: 'sent', created_at: oldDate })).toBe('sent')
+    })
+
+    it('returns draft when less than 30 days old', () => {
+        expect(getEffectiveStatus({ status: 'draft', created_at: freshDate })).toBe('draft')
+    })
+
+    it('returns pending when less than 30 days old', () => {
+        expect(getEffectiveStatus({ status: 'pending', created_at: freshDate })).toBe('pending')
+    })
+
+    it('auto-expires draft older than 30 days', () => {
+        expect(getEffectiveStatus({ status: 'draft', created_at: oldDate })).toBe('expired')
+    })
+
+    it('auto-expires pending older than 30 days', () => {
+        expect(getEffectiveStatus({ status: 'pending', created_at: oldDate })).toBe('expired')
     })
 })

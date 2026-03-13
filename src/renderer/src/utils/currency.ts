@@ -33,3 +33,13 @@ export const convertCurrency = (
     if (from === 'MXN' && to === 'USD') return Math.round((amountUSD / rate) * 100) / 100
     return amountUSD
 }
+
+/**
+ * Locale-aware money formatter — no currency conversion.
+ * Use when the amount is already in the target currency.
+ */
+export const formatMoney = (amount: number, currency: Currency): string => {
+    return currency === 'MXN'
+        ? `$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`
+        : `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+}

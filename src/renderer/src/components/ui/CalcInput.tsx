@@ -24,6 +24,9 @@ export function CalcInput({ readOnly = false, suffix, style, className, precisio
                 width: '100%',
                 ...style
             }}
+            onFocus={(e) => {
+                requestAnimationFrame(() => (e.target as HTMLInputElement).select())
+            }}
             formatter={(val) =>
                 val !== undefined && val !== null && val !== ''
                     ? `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')

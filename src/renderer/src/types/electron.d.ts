@@ -20,6 +20,19 @@ interface ElectronAPI {
     clients: {
         list: (query?: string) => Promise<AnyRecord[]>
         save: (payload: AnyRecord) => Promise<AnyRecord>
+        update: (id: number, payload: AnyRecord) => Promise<AnyRecord>
+        delete: (id: number) => Promise<{ success: boolean }>
+    }
+    workers: {
+        list: (query?: string) => Promise<AnyRecord[]>
+        save: (payload: AnyRecord) => Promise<AnyRecord>
+        update: (id: number, payload: AnyRecord) => Promise<AnyRecord>
+        delete: (id: number) => Promise<{ success: boolean }>
+    }
+    workEntries: {
+        list: (opts?: AnyRecord) => Promise<AnyRecord[]>
+        save: (payload: AnyRecord) => Promise<AnyRecord>
+        update: (id: number, payload: AnyRecord) => Promise<AnyRecord>
         delete: (id: number) => Promise<{ success: boolean }>
     }
     settings: {

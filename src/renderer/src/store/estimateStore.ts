@@ -16,6 +16,7 @@ import {
     defaultEstimate,
     defaultServiceArea
 } from '../types/estimate'
+import { useSettingsStore } from './settingsStore'
 import {
     calcTotalSqFt,
     calcTotalYards,
@@ -211,7 +212,26 @@ export const useEstimateStore = create<EstimateState & EstimateActions>()(
         addServiceArea: (label) =>
             set((s) => {
                 const n = s.current.serviceAreas.length + 1
-                s.current.serviceAreas.push(defaultServiceArea(label ?? `Area ${n}`))
+                const area = defaultServiceArea(label ?? `Area ${n}`)
+
+                // Auto-apply prices from settings for current project type
+                const { settings } = useSettingsStore.getState()
+                const priceItem = settings.priceList.find(
+                    (p) => p.projectType === s.current.meta.projectType
+                )
+                if (priceItem) {
+                    if (priceItem.laborRate > 0) area.concrete.pricePerSqFt = priceItem.laborRate
+                    if (priceItem.demolitionRate > 0) area.demolition.pricePerSqFt = priceItem.demolitionRate
+                    if (priceItem.concretePricePerYard > 0) area.concretePrice.pricePerYard = priceItem.concretePricePerYard
+                }
+                if (settings.globalDefaults.rebarCostPerPiece > 0) {
+                    area.rebar.costPerPiece = settings.globalDefaults.rebarCostPerPiece
+                }
+                if (settings.globalDefaults.gravelPricePerTrailer > 0) {
+                    area.gravel.pricePerTrailer = settings.globalDefaults.gravelPricePerTrailer
+                }
+
+                s.current.serviceAreas.push(area)
                 s.isDirty = true
             }),
 

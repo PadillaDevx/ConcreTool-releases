@@ -1,5 +1,4 @@
 import React, { useCallback } from 'react'
-import { pdf } from '@react-pdf/renderer'
 import { App } from 'antd'
 import { FileTextOutlined, TeamOutlined, CopyOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +7,9 @@ import { useSettingsStore } from '../store/settingsStore'
 import { EstimatePDF } from '../utils/pdfTemplate'
 import type { PdfMode } from '../utils/pdfTemplate'
 import { toSlug } from '../utils/constants'
+import { C } from '../utils/colors'
 import { getModal } from '../utils/appHolder'
+import { savePdfFile } from '../utils/exportFile'
 
 export function usePDF() {
     const { t } = useTranslation()
@@ -45,16 +46,12 @@ export function usePDF() {
         const hide = message.loading(t('pdf.saving'), 0)
         try {
             const doc = EstimatePDF({ estimate, settings, mode })
-            const blob = await pdf(doc).toBlob()
-            const buffer = new Uint8Array(await blob.arrayBuffer())
-
             const clientSlug = toSlug(estimate.meta.clientName)
             const companySlug = toSlug(settings.company.name || 'Estimate', 20)
             const suffix = mode === 'client' ? '_client' : '_contractor'
-
             const fileName = `${companySlug}_${estimate.estimateNumber || 'DRAFT'}_${clientSlug}${suffix}.pdf`
 
-            const result = await window.electronAPI.pdf.save(buffer, fileName)
+            const result = await savePdfFile(doc, fileName)
             hide()
 
             if (result.canceled) return false
@@ -103,20 +100,20 @@ export function usePDF() {
 
             const instance = getModal().confirm({
                 title: t('pdf.chooseCopy'),
-                icon: <FileTextOutlined style={{ color: '#3b82f6', fontSize: 20 }} />,
+                icon: <FileTextOutlined style={{ color: C.info, fontSize: 20 }} />,
                 width: 460,
                 centered: true,
                 content: (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12 }}>
-                        <button onClick={() => handleChoice('client')} style={btnStyle('#3b82f6')}>
+                        <button onClick={() => handleChoice('client')} style={btnStyle(C.info)}>
                             <TeamOutlined style={{ marginRight: 8 }} />
                             {t('pdf.clientCopy')}
                         </button>
-                        <button onClick={() => handleChoice('contractor')} style={btnStyle('#ef4444')}>
+                        <button onClick={() => handleChoice('contractor')} style={btnStyle(C.brand)}>
                             <FileTextOutlined style={{ marginRight: 8 }} />
                             {t('pdf.contractorCopy')}
                         </button>
-                        <button onClick={() => handleChoice('both')} style={btnStyle('#7c3aed')}>
+                        <button onClick={() => handleChoice('both')} style={btnStyle(C.purple)}>
                             <CopyOutlined style={{ marginRight: 8 }} />
                             {t('pdf.bothCopies')}
                         </button>

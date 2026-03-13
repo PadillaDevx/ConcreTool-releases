@@ -7,11 +7,14 @@ import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from './store/settingsStore'
 import { useEstimateStore } from './store/estimateStore'
 import { lightTheme, darkTheme } from './theme'
+import { C } from './utils/colors'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { AppShell } from './components/layout/AppShell'
 import { Dashboard } from './pages/Dashboard'
 import { NewEstimate } from './pages/NewEstimate'
 import { History } from './pages/History'
+import { Clients } from './pages/Clients'
+import { Workers } from './pages/Workers'
 import { Templates } from './pages/Templates'
 import { Settings } from './pages/Settings'
 
@@ -29,7 +32,7 @@ function useCloseGuard() {
             getModal().confirm({
                 title: t('common.unsavedTitle'),
                 content: t('common.unsavedMessage'),
-                icon: <ExclamationCircleOutlined style={{ color: '#f59e0b', fontSize: 20 }} />,
+                icon: <ExclamationCircleOutlined style={{ color: C.warning, fontSize: 20 }} />,
                 width: 440,
                 centered: true,
                 okText: t('common.discard'),
@@ -61,7 +64,7 @@ export default function App() {
 
     if (isLoading) {
         return (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: isDark ? '#0e1420' : '#f0f4fa' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: isDark ? C.darkBg : C.lightBg }}>
                 <Spin size="large" />
             </div>
         )
@@ -79,6 +82,8 @@ export default function App() {
                                 <Route path="/estimate/new" element={<NewEstimate />} />
                                 <Route path="/estimate/:id" element={<NewEstimate />} />
                                 <Route path="/history" element={<History />} />
+                                <Route path="/clients" element={<Clients />} />
+                                <Route path="/workers" element={<Workers />} />
                                 <Route path="/templates" element={<Templates />} />
                                 <Route path="/settings" element={<Settings />} />
                                 <Route path="*" element={<Navigate to="/" replace />} />

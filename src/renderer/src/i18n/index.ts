@@ -16,3 +16,8 @@ i18n.use(initReactI18next).init({
 })
 
 export default i18n
+
+/** Non-hook translation shorthand for use outside React components. */
+export function t(key: string): string {
+    return i18n.t(key) as string
+}

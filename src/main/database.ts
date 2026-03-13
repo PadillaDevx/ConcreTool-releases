@@ -45,7 +45,8 @@ function runMigrations(database: Database.Database): void {
 
     const migrations: Record<string, () => void> = {
         '001_initial': () => migration001(database),
-        '002_clients': () => migration002(database)
+        '002_clients': () => migration002(database),
+        '003_workers': () => migration003(database)
     }
 
     for (const [name, fn] of Object.entries(migrations)) {
@@ -194,6 +195,38 @@ function migration002(database: Database.Database): void {
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE INDEX IF NOT EXISTS idx_clients_name ON clients(name);
+  `)
+}
+
+function migration003(database: Database.Database): void {
+    database.exec(`
+    CREATE TABLE IF NOT EXISTS workers (
+      id               INTEGER  PRIMARY KEY AUTOINCREMENT,
+      name             TEXT     NOT NULL,
+      phone            TEXT     NOT NULL DEFAULT '',
+      role             TEXT     NOT NULL DEFAULT '',
+      default_pay_rate REAL     NOT NULL DEFAULT 0,
+      default_pay_mode TEXT     NOT NULL DEFAULT 'day'
+                                CHECK(default_pay_mode IN ('day','hour')),
+      notes            TEXT     NOT NULL DEFAULT '',
+      created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_workers_name ON workers(name);
+
+    CREATE TABLE IF NOT EXISTS work_entries (
+      id            INTEGER  PRIMARY KEY AUTOINCREMENT,
+      worker_id     INTEGER  NOT NULL REFERENCES workers(id) ON DELETE CASCADE,
+      entry_date    TEXT     NOT NULL,
+      description   TEXT     NOT NULL DEFAULT '',
+      pay_rate      REAL     NOT NULL DEFAULT 0,
+      pay_mode      TEXT     NOT NULL DEFAULT 'day'
+                             CHECK(pay_mode IN ('day','hour')),
+      quantity      REAL     NOT NULL DEFAULT 1,
+      estimate_ref  TEXT     NOT NULL DEFAULT '',
+      created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_work_entries_worker ON work_entries(worker_id);
+    CREATE INDEX IF NOT EXISTS idx_work_entries_date   ON work_entries(entry_date);
   `)
 }
 

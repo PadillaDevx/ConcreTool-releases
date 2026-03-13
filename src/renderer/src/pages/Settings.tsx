@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import {
     Tabs, Form, Input, Select, InputNumber, Button, Typography,
     Divider, Space, Table, Slider, Row, Col
 } from 'antd'
-import { UploadOutlined, SaveOutlined } from '@ant-design/icons'
+import { UploadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useSettingsStore } from '../store/settingsStore'
 import { notifySuccess, notifyError } from '../utils/appModals'
+import { C } from '../utils/colors'
+import { getUnitLabel } from '../utils/units'
 import type { PriceListItem } from '../types/settings'
 import type { ProjectType } from '../types/estimate'
 
@@ -19,6 +21,19 @@ export function Settings() {
     const { settings, setLanguage, setTheme, setUnitSystem, setCurrency, setExchangeRate, setCompany, setPriceList, setGlobalDefaults } = useSettingsStore()
     const [appVersion, setAppVersion] = useState('')
     const [editablePrices, setEditablePrices] = useState<PriceListItem[]>([])
+    const pricesSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+    // Dynamic unit labels for price list column headers
+    const areaLabel = getUnitLabel('area', settings.unitSystem)
+    const volLabel = getUnitLabel('volume', settings.unitSystem)
+
+    // Auto-save prices with debounce
+    const debouncedSavePrices = useCallback((prices: PriceListItem[]) => {
+        if (pricesSaveTimer.current) clearTimeout(pricesSaveTimer.current)
+        pricesSaveTimer.current = setTimeout(() => {
+            setPriceList(prices)
+        }, 800)
+    }, [setPriceList])
 
     // Read tab from query params (e.g. /settings?tab=priceList)
     const searchParams = new URLSearchParams(location.search)
@@ -184,7 +199,7 @@ export function Settings() {
                                         height: 'auto',
                                         objectFit: 'contain',
                                         borderRadius: 6,
-                                        border: '1px solid #d9d9d9'
+                                        border: `1px solid ${C.antBorder}`
                                     }}
                                 />
                             )}
@@ -271,7 +286,7 @@ export function Settings() {
                                 render: (v: ProjectType) => t(`projectTypes.${v}`)
                             },
                             {
-                                title: t('settings.laborRatePerSqFt'),
+                                title: t('settings.laborRateLabel', { unit: areaLabel }),
                                 dataIndex: 'laborRate',
                                 key: 'laborRate',
                                 width: 170,
@@ -285,20 +300,22 @@ export function Settings() {
                                             precision={2}
                                             style={{ flex: 1 }}
                                             onChange={(newVal) => {
-                                                setEditablePrices(
-                                                    editablePrices.map((item) =>
+                                                setEditablePrices((prev) => {
+                                                    const updated = prev.map((item) =>
                                                         item.projectType === record.projectType
                                                             ? { ...item, laborRate: newVal ?? 0 }
                                                             : item
                                                     )
-                                                )
+                                                    debouncedSavePrices(updated)
+                                                    return updated
+                                                })
                                             }}
                                         />
                                     </Space.Compact>
                                 )
                             },
                             {
-                                title: t('settings.demolitionRatePerSqFt'),
+                                title: t('settings.demolitionRateLabel', { unit: areaLabel }),
                                 dataIndex: 'demolitionRate',
                                 key: 'demolitionRate',
                                 width: 170,
@@ -312,20 +329,22 @@ export function Settings() {
                                             precision={2}
                                             style={{ flex: 1 }}
                                             onChange={(newVal) => {
-                                                setEditablePrices(
-                                                    editablePrices.map((item) =>
+                                                setEditablePrices((prev) => {
+                                                    const updated = prev.map((item) =>
                                                         item.projectType === record.projectType
                                                             ? { ...item, demolitionRate: newVal ?? 0 }
                                                             : item
                                                     )
-                                                )
+                                                    debouncedSavePrices(updated)
+                                                    return updated
+                                                })
                                             }}
                                         />
                                     </Space.Compact>
                                 )
                             },
                             {
-                                title: t('settings.concretePricePerYard'),
+                                title: t('settings.concretePriceLabel', { unit: volLabel }),
                                 dataIndex: 'concretePricePerYard',
                                 key: 'concretePricePerYard',
                                 width: 170,
@@ -339,13 +358,15 @@ export function Settings() {
                                             precision={2}
                                             style={{ flex: 1 }}
                                             onChange={(newVal) => {
-                                                setEditablePrices(
-                                                    editablePrices.map((item) =>
+                                                setEditablePrices((prev) => {
+                                                    const updated = prev.map((item) =>
                                                         item.projectType === record.projectType
                                                             ? { ...item, concretePricePerYard: newVal ?? 0 }
                                                             : item
                                                     )
-                                                )
+                                                    debouncedSavePrices(updated)
+                                                    return updated
+                                                })
                                             }}
                                         />
                                     </Space.Compact>
@@ -353,17 +374,6 @@ export function Settings() {
                             }
                         ]}
                     />
-                    <Button
-                        type="primary"
-                        icon={<SaveOutlined />}
-                        className="mt-4"
-                        onClick={() => {
-                            setPriceList(editablePrices)
-                            notifySuccess(t('settings.pricesUpdated'))
-                        }}
-                    >
-                        {t('common.save')}
-                    </Button>
                 </div>
             )
         },

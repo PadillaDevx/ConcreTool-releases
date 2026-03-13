@@ -39,8 +39,34 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.invoke('clients:list', query),
         save: (payload: AnyRecord) =>
             ipcRenderer.invoke('clients:save', payload),
+        update: (id: number, payload: AnyRecord) =>
+            ipcRenderer.invoke('clients:update', id, payload),
         delete: (id: number) =>
             ipcRenderer.invoke('clients:delete', id)
+    },
+
+    // ── Workers ────────────────────────────────────────────────────────────────
+    workers: {
+        list: (query?: string) =>
+            ipcRenderer.invoke('workers:list', query),
+        save: (payload: AnyRecord) =>
+            ipcRenderer.invoke('workers:save', payload),
+        update: (id: number, payload: AnyRecord) =>
+            ipcRenderer.invoke('workers:update', id, payload),
+        delete: (id: number) =>
+            ipcRenderer.invoke('workers:delete', id)
+    },
+
+    // ── Work Entries ───────────────────────────────────────────────────────────
+    workEntries: {
+        list: (opts?: AnyRecord) =>
+            ipcRenderer.invoke('workEntries:list', opts),
+        save: (payload: AnyRecord) =>
+            ipcRenderer.invoke('workEntries:save', payload),
+        update: (id: number, payload: AnyRecord) =>
+            ipcRenderer.invoke('workEntries:update', id, payload),
+        delete: (id: number) =>
+            ipcRenderer.invoke('workEntries:delete', id)
     },
 
     // ── Settings ───────────────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useEstimateActions } from '../../hooks/useEstimateActions'
 import { useSettingsStore } from '../../store/settingsStore'
+import { C } from '../../utils/colors'
 
 const { Header } = Layout
 
@@ -69,7 +70,7 @@ export function Topbar() {
                         checkedChildren={<MoonOutlined />}
                         unCheckedChildren={<SunOutlined />}
                         aria-label={t('common.toggleTheme')}
-                        style={{ backgroundColor: settings.theme === 'dark' ? '#3b3b5c' : '#ef4444' }}
+                        style={{ backgroundColor: settings.theme === 'dark' ? C.brandDark : C.brand }}
                     />
                 </Tooltip>
             </div>

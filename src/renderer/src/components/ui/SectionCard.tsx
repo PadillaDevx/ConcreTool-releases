@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Collapse, Badge, Typography } from 'antd'
 import { CaretRightOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { MoneyDisplay } from './MoneyDisplay'
+import { C } from '../../utils/colors'
 
 const { Text } = Typography
 
@@ -63,17 +64,17 @@ export function SectionCard({
                         <div className="flex items-center gap-3 w-full">
                             <Badge
                                 count={step}
-                                color="#ef4444"
+                                color={C.brand}
                                 style={{ fontSize: 11, minWidth: 22, height: 22, lineHeight: '22px' }}
                             />
                             <Text strong className="flex-1">
                                 {title}
                             </Text>
                             {status === 'complete' && (
-                                <CheckCircleOutlined style={{ color: '#22c55e', fontSize: 15 }} />
+                                <CheckCircleOutlined style={{ color: C.success, fontSize: 15 }} />
                             )}
                             {status === 'error' && (
-                                <span style={{ display: 'inline-block', width: 8, height: 8, background: '#ef4444', borderRadius: '50%' }} />
+                                <span style={{ display: 'inline-block', width: 8, height: 8, background: C.brand, borderRadius: '50%' }} />
                             )}
                             {extra}
                             {subtotal !== undefined && (

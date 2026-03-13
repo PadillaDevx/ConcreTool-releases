@@ -16,141 +16,160 @@ import i18n from '../i18n'
 const s = StyleSheet.create({
     page: {
         fontFamily: 'Helvetica',
-        fontSize: 11,
+        fontSize: 9,
         color: DARK,
-        padding: 50,
+        padding: 28,
         backgroundColor: WHITE,
-        lineHeight: 1.6
+        lineHeight: 1.4
     },
 
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
-        marginBottom: 30,
+        marginBottom: 10,
         borderBottomWidth: 2,
         borderBottomColor: BRAND_COLOR,
-        paddingBottom: 20
+        paddingBottom: 8
     },
-    logo: { width: 80, height: 60, objectFit: 'contain' },
+    logo: { width: 60, height: 45, objectFit: 'contain' },
     companyBlock: { alignItems: 'flex-end' },
     companyName: {
-        fontSize: 16,
+        fontSize: 12,
         fontFamily: 'Helvetica-Bold',
         color: BRAND_COLOR
     },
-    companyDetail: { fontSize: 9, color: GRAY, marginTop: 3 },
+    companyDetail: { fontSize: 7.5, color: GRAY, marginTop: 2 },
 
     title: {
-        fontSize: 20,
+        fontSize: 14,
         fontFamily: 'Helvetica-Bold',
         textAlign: 'center',
-        marginBottom: 20,
+        marginBottom: 8,
         color: BRAND_COLOR
     },
 
-    section: { marginBottom: 20 },
+    section: { marginBottom: 8 },
     sectionTitle: {
-        fontSize: 13,
+        fontSize: 9,
         fontFamily: 'Helvetica-Bold',
-        color: DARK,
-        marginBottom: 8,
+        color: WHITE,
+        backgroundColor: DARK,
+        padding: '3 6',
+        borderRadius: 2,
+        marginBottom: 4,
         textTransform: 'uppercase'
     },
 
     infoRow: {
         flexDirection: 'row',
-        marginBottom: 6
+        marginBottom: 3
     },
     infoLabel: {
-        fontSize: 10,
+        fontSize: 8,
         fontFamily: 'Helvetica-Bold',
-        width: 150,
+        width: 130,
         color: GRAY
     },
     infoValue: {
-        fontSize: 10,
+        fontSize: 8,
         flex: 1
     },
 
-    paragraph: {
-        marginBottom: 12,
-        textAlign: 'justify',
-        lineHeight: 1.5
+    totalBox: {
+        marginTop: 6,
+        marginBottom: 6,
+        padding: '6 10',
+        backgroundColor: LIGHT,
+        borderRadius: 3,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+    },
+    totalLabel: {
+        fontSize: 10,
+        fontFamily: 'Helvetica-Bold'
+    },
+    totalValue: {
+        fontSize: 12,
+        fontFamily: 'Helvetica-Bold',
+        color: BRAND_COLOR
     },
 
-    clause: {
-        marginBottom: 15
-    },
-    clauseTitle: {
-        fontSize: 11,
-        fontFamily: 'Helvetica-Bold',
+    clauseRow: {
         marginBottom: 5
     },
     clauseText: {
-        fontSize: 10,
-        textAlign: 'justify',
-        lineHeight: 1.5,
-        color: '#333333'
+        fontSize: 7.5,
+        lineHeight: 1.35,
+        color: '#333333',
+        textAlign: 'justify'
+    },
+    clauseBold: {
+        fontFamily: 'Helvetica-Bold',
+        color: DARK
+    },
+
+    extensionBox: {
+        marginTop: 6,
+        marginBottom: 6,
+        borderWidth: 1,
+        borderColor: BRAND_COLOR,
+        borderRadius: 3,
+        padding: '6 8'
+    },
+    extensionTitle: {
+        fontSize: 8,
+        fontFamily: 'Helvetica-Bold',
+        color: BRAND_COLOR,
+        marginBottom: 4,
+        textTransform: 'uppercase'
+    },
+    writingLine: {
+        borderBottomWidth: 0.5,
+        borderBottomColor: '#c0c0c0',
+        marginBottom: 7,
+        height: 10
     },
 
     signatureSection: {
-        marginTop: 40,
-        paddingTop: 20,
-        borderTopWidth: 1,
+        marginTop: 8,
+        paddingTop: 8,
+        borderTopWidth: 0.5,
         borderTopColor: '#e5e7eb'
     },
     signatureRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginTop: 50
+        marginTop: 20
     },
     signatureBox: {
         width: '45%'
     },
     signatureLine: {
-        borderTopWidth: 1,
+        borderTopWidth: 0.5,
         borderTopColor: DARK,
-        marginBottom: 5
+        marginBottom: 3
     },
     signatureLabel: {
-        fontSize: 9,
+        fontSize: 7.5,
         color: GRAY,
         textAlign: 'center'
     },
 
-    totalBox: {
-        marginTop: 20,
-        marginBottom: 20,
-        padding: 12,
-        backgroundColor: LIGHT,
-        borderRadius: 4,
-        flexDirection: 'row',
-        justifyContent: 'space-between'
-    },
-    totalLabel: {
-        fontSize: 12,
-        fontFamily: 'Helvetica-Bold'
-    },
-    totalValue: {
-        fontSize: 14,
-        fontFamily: 'Helvetica-Bold',
-        color: BRAND_COLOR
-    },
-
     footer: {
         position: 'absolute',
-        bottom: 30,
-        left: 50,
-        right: 50,
+        bottom: 18,
+        left: 28,
+        right: 28,
         borderTopWidth: 0.5,
         borderTopColor: '#e5e7eb',
-        paddingTop: 8,
+        paddingTop: 5,
         flexDirection: 'row',
         justifyContent: 'space-between'
     },
     footerText: {
-        fontSize: 8,
+        fontSize: 6.5,
         color: GRAY
     }
 })
@@ -167,7 +186,6 @@ function ct(key: string, params?: Record<string, string>): string {
 }
 
 export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProps) {
-    // Ensure i18n is set to the requested language for this render
     if (i18n.language !== lang) i18n.changeLanguage(lang)
 
     const formatAmount = (amount: number) => formatCurrency(amount, estimate.currency, settings.exchangeRate)
@@ -234,27 +252,57 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
                         })
                         if (!clauseText) return null
                         return (
-                            <View key={n} style={s.clause}>
-                                <Text style={s.clauseTitle}>{ct(`clause${n}Title`)}</Text>
-                                <Text style={s.clauseText}>{clauseText}</Text>
+                            <View key={n} style={s.clauseRow}>
+                                <Text style={s.clauseText}>
+                                    <Text style={s.clauseBold}>{ct(`clause${n}Title`)}: </Text>
+                                    {clauseText}
+                                </Text>
                             </View>
                         )
                     })}
 
                     {estimate.meta.notes && (
-                        <View style={s.clause}>
-                            <Text style={s.clauseTitle}>{ct('clause10Title')}</Text>
-                            <Text style={s.clauseText}>{estimate.meta.notes}</Text>
+                        <View style={s.clauseRow}>
+                            <Text style={s.clauseText}>
+                                <Text style={s.clauseBold}>{ct('clause10Title')}: </Text>
+                                {estimate.meta.notes}
+                            </Text>
                         </View>
                     )}
                 </View>
 
+                {/* Contract Extension Box */}
+                {(() => {
+                    // Normalize: old estimates stored contractExtension as {enabled, amount, description}
+                    const raw = estimate.meta.contractExtension as unknown
+                    const extText: string | undefined =
+                        typeof raw === 'string' && raw.trim()
+                            ? raw
+                            : typeof raw === 'object' && raw !== null && (raw as { enabled?: boolean }).enabled
+                                ? (raw as { description?: string }).description?.trim() || undefined
+                                : undefined
+                    return (
+                        <View style={s.extensionBox}>
+                            <Text style={s.extensionTitle}>{ct('extensionLabel')}</Text>
+                            {extText ? (
+                                <Text style={s.clauseText}>{extText}</Text>
+                            ) : (
+                                <>
+                                    <View style={s.writingLine} />
+                                    <View style={s.writingLine} />
+                                    <View style={s.writingLine} />
+                                </>
+                            )}
+                        </View>
+                    )
+                })()}
+
                 {/* Signatures */}
                 <View style={s.signatureSection}>
-                    <Text style={{ fontSize: 11, fontFamily: 'Helvetica-Bold', marginBottom: 10 }}>
+                    <Text style={{ fontSize: 8, fontFamily: 'Helvetica-Bold', marginBottom: 4 }}>
                         {ct('agreementTitle')}
                     </Text>
-                    <Text style={{ fontSize: 10, marginBottom: 30 }}>
+                    <Text style={{ fontSize: 7.5, color: GRAY }}>
                         {ct('agreementText')}
                     </Text>
 
@@ -286,3 +334,5 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
         </Document>
     )
 }
+
+

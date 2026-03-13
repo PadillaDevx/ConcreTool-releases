@@ -3,11 +3,8 @@ import type { EstimateRow } from '../types/estimate'
 import type { AppSettings } from '../types/settings'
 import { formatCurrency } from './currency'
 import { formatDate } from './dates'
-import i18n from '../i18n'
-
-function t(key: string): string {
-    return i18n.t(key) as string
-}
+import { EXCEL } from './colors'
+import { t } from '../i18n'
 
 interface ExportOptions {
     rows: EstimateRow[]
@@ -48,10 +45,7 @@ export async function generateLedgerExcel({
     })
 
     // ── Brand colors ─────────────────────────────────────────────────────────
-    const BRAND = 'FFEF4444'
-    const DARK_BG = 'FF1A1A1A'
-    const LIGHT_BG = 'FFF3F4F6'
-    const WHITE_FG = 'FFFFFFFF'
+    const { BRAND, DARK_BG, LIGHT_BG, WHITE_FG } = EXCEL
 
     // ── Title rows ───────────────────────────────────────────────────────────
     ws.mergeCells('A1:G1')

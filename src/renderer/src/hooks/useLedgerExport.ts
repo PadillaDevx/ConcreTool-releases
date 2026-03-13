@@ -1,11 +1,11 @@
 import { useCallback } from 'react'
-import { pdf } from '@react-pdf/renderer'
 import { message } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from '../store/settingsStore'
 import { LedgerPDF } from '../utils/ledgerTemplate'
 import { generateLedgerExcel } from '../utils/ledgerExcel'
 import { toSlug } from '../utils/constants'
+import { savePdfFile, saveExcelFile } from '../utils/exportFile'
 import type { EstimateRow } from '../types/estimate'
 
 export type LedgerFormat = 'pdf' | 'excel'
@@ -35,12 +35,9 @@ export function useLedgerExport() {
 
                 if (format === 'pdf') {
                     const doc = LedgerPDF({ rows, settings, dateFrom, dateTo })
-                    const blob = await pdf(doc).toBlob()
-                    // Convert to Uint8Array for reliable IPC serialization on Windows
-                    const buffer = new Uint8Array(await blob.arrayBuffer())
                     const fileName = `${companySlug}_Ledger_${fromSlug}_${toSlug_}.pdf`
 
-                    const result = await window.electronAPI.pdf.save(buffer, fileName)
+                    const result = await savePdfFile(doc, fileName)
                     hide()
 
                     if (result.canceled) return false
@@ -52,11 +49,10 @@ export function useLedgerExport() {
                     message.success(`${t('ledger.saved')}: ${result.fileName}`)
                     return true
                 } else {
-                    // Excel
                     const buffer = await generateLedgerExcel({ rows, settings, dateFrom, dateTo })
                     const fileName = `${companySlug}_Ledger_${fromSlug}_${toSlug_}.xlsx`
 
-                    const result = await window.electronAPI.xlsx.save(buffer, fileName)
+                    const result = await saveExcelFile(buffer, fileName)
                     hide()
 
                     if (result.canceled) return false

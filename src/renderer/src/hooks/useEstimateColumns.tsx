@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { useCurrency } from './useCurrency'
 import { formatDate } from '../utils/dates'
 import { TYPE_COLOR_MAP, getEffectiveStatus } from '../utils/constants'
+import { C } from '../utils/colors'
 import { confirmDanger } from '../utils/appModals'
 import type { EstimateRow } from '../types/estimate'
 import type { ColumnsType } from 'antd/es/table'
@@ -58,7 +59,7 @@ export function useEstimateColumns({
             width: showTypeTag ? 160 : 140,
             render: (v: string) =>
                 showTypeTag ? (
-                    <Tag color={TYPE_COLOR_MAP[v] || '#6b7280'} style={{ borderRadius: 12, color: '#fff', border: 'none' }}>
+                    <Tag color={TYPE_COLOR_MAP[v] || C.grayFallback} style={{ borderRadius: 12, color: C.white, border: 'none' }}>
                         {t(`projectTypes.${v}`)}
                     </Tag>
                 ) : (

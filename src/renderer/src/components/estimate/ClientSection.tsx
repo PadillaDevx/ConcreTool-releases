@@ -239,6 +239,18 @@ export function ClientSection() {
                             />
                         </Form.Item>
                     </Col>
+
+                    {/* Contract Extension */}
+                    <Col span={24}>
+                        <Form.Item label={t('contract.extensionLabel')}>
+                            <TextArea
+                                rows={2}
+                                value={meta.contractExtension ?? ''}
+                                onChange={(e) => setMeta({ contractExtension: e.target.value || undefined })}
+                                placeholder={t('contract.extensionPlaceholder')}
+                            />
+                        </Form.Item>
+                    </Col>
                 </Row>
             </Form>
         </SectionCard>

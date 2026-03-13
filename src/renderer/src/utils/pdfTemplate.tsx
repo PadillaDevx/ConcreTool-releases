@@ -21,33 +21,33 @@ import { BRAND_COLOR, DARK, GRAY, LIGHT, WHITE } from './pdfColors'
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-    page: { fontFamily: 'Helvetica', fontSize: 9, color: DARK, padding: 40, backgroundColor: WHITE },
+    page: { fontFamily: 'Helvetica', fontSize: 8, color: DARK, padding: 28, backgroundColor: WHITE },
 
     // Header
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 },
-    logo: { width: 80, height: 60, objectFit: 'contain' as const },
+    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+    logo: { width: 65, height: 48, objectFit: 'contain' as const },
     companyBlock: { alignItems: 'flex-end' },
-    companyName: { fontSize: 13, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
-    companyDetail: { fontSize: 8, color: GRAY, marginTop: 2 },
+    companyName: { fontSize: 11, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
+    companyDetail: { fontSize: 7, color: GRAY, marginTop: 1 },
 
     // Estimate Info
-    infoRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
-    infoBox: { backgroundColor: LIGHT, borderRadius: 4, padding: 10, width: '48%' },
-    infoLabel: { fontSize: 7, color: GRAY, textTransform: 'uppercase', letterSpacing: 0.5 },
-    infoValue: { fontSize: 10, fontFamily: 'Helvetica-Bold', marginTop: 2 },
-    infoValueSmall: { fontSize: 9, marginTop: 2 },
+    infoRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+    infoBox: { backgroundColor: LIGHT, borderRadius: 4, padding: 8, width: '48%' },
+    infoLabel: { fontSize: 6.5, color: GRAY, textTransform: 'uppercase', letterSpacing: 0.5 },
+    infoValue: { fontSize: 9, fontFamily: 'Helvetica-Bold', marginTop: 1 },
+    infoValueSmall: { fontSize: 8, marginTop: 1 },
 
     // Section
-    sectionTitle: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: WHITE, backgroundColor: BRAND_COLOR, padding: '5 8', borderRadius: 3, marginBottom: 4, marginTop: 10 },
-    areaHeader: { fontSize: 11, fontFamily: 'Helvetica-Bold', color: DARK, borderBottomWidth: 2, borderBottomColor: BRAND_COLOR, paddingBottom: 4, marginTop: 16, marginBottom: 8 },
+    sectionTitle: { fontSize: 8.5, fontFamily: 'Helvetica-Bold', color: WHITE, backgroundColor: BRAND_COLOR, padding: '3 6', borderRadius: 2, marginBottom: 3, marginTop: 6 },
+    areaHeader: { fontSize: 10, fontFamily: 'Helvetica-Bold', color: DARK, borderBottomWidth: 2, borderBottomColor: BRAND_COLOR, paddingBottom: 2, marginTop: 10, marginBottom: 5 },
 
     // Table
-    table: { marginBottom: 8 },
-    tableHeader: { flexDirection: 'row', backgroundColor: DARK, color: WHITE, padding: '4 6', borderRadius: 2 },
-    tableRow: { flexDirection: 'row', padding: '3 6', borderBottomWidth: 0.5, borderBottomColor: '#e5e7eb' },
-    tableRowAlt: { flexDirection: 'row', padding: '3 6', backgroundColor: LIGHT, borderBottomWidth: 0.5, borderBottomColor: '#e5e7eb' },
-    colHeaderText: { fontSize: 7, fontFamily: 'Helvetica-Bold', color: WHITE },
-    colText: { fontSize: 8 },
+    table: { marginBottom: 5 },
+    tableHeader: { flexDirection: 'row', backgroundColor: DARK, color: WHITE, padding: '3 5', borderRadius: 2 },
+    tableRow: { flexDirection: 'row', padding: '2 5', borderBottomWidth: 0.5, borderBottomColor: '#e5e7eb' },
+    tableRowAlt: { flexDirection: 'row', padding: '2 5', backgroundColor: LIGHT, borderBottomWidth: 0.5, borderBottomColor: '#e5e7eb' },
+    colHeaderText: { fontSize: 6.5, fontFamily: 'Helvetica-Bold', color: WHITE },
+    colText: { fontSize: 7.5 },
     colRight: { textAlign: 'right' },
 
     // Widths
@@ -57,19 +57,19 @@ const s = StyleSheet.create({
     w25: { width: '25%' },
 
     // Subtotal
-    subtotalRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: '4 6', borderTopWidth: 1, borderTopColor: BRAND_COLOR },
-    subtotalLabel: { fontSize: 8, color: GRAY, marginRight: 20 },
-    subtotalValue: { fontSize: 9, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
+    subtotalRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: '2 5', borderTopWidth: 0.5, borderTopColor: BRAND_COLOR },
+    subtotalLabel: { fontSize: 7, color: GRAY, marginRight: 16 },
+    subtotalValue: { fontSize: 8, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR },
 
     // Grand Total
-    totalBox: { marginTop: 20, padding: 14, backgroundColor: BRAND_COLOR, borderRadius: 6, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    totalLabel: { fontSize: 14, fontFamily: 'Helvetica-Bold', color: WHITE },
-    totalValue: { fontSize: 20, fontFamily: 'Helvetica-Bold', color: WHITE },
+    totalBox: { marginTop: 10, padding: 10, backgroundColor: BRAND_COLOR, borderRadius: 5, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    totalLabel: { fontSize: 11, fontFamily: 'Helvetica-Bold', color: WHITE },
+    totalValue: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: WHITE },
 
     // Footer
-    footer: { position: 'absolute', bottom: 24, left: 40, right: 40, borderTopWidth: 0.5, borderTopColor: '#e5e7eb', paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between' },
-    footerText: { fontSize: 7, color: GRAY },
-    pageNum: { fontSize: 7, color: GRAY }
+    footer: { position: 'absolute', bottom: 18, left: 28, right: 28, borderTopWidth: 0.5, borderTopColor: '#e5e7eb', paddingTop: 5, flexDirection: 'row', justifyContent: 'space-between' },
+    footerText: { fontSize: 6.5, color: GRAY },
+    pageNum: { fontSize: 6.5, color: GRAY }
 })
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -134,7 +134,7 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
                             [isES ? 'Área total' : 'Total area', `${dispArea(c.totalSqFt)} ${areaLabel}`],
                             [isES ? 'Espesor' : 'Thickness', `${dispThk(c.thickness)} ${thkLabel}`],
                             [isES ? 'Total yardas' : 'Total yards', `${dispVol(c.totalYards)} ${isMetric ? 'm³' : 'yd³'}`],
-                            [isES ? 'Mano de obra' : 'Labor', fmt(c.laborTotal)]
+                            [isES ? 'Mano de obra' : 'Labor', fmt(isClient ? c.laborTotal + h.helpersTotal : c.laborTotal)]
                         ].map(([label, value], i) => (
                             <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
                                 <Text style={[s.colText, s.w30]}>{label}</Text>
@@ -152,7 +152,6 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
                 if (m.materialsTotal > 0) summaryRows.push([isES ? 'Materiales' : 'Materials', m.materialsTotal])
                 if (r.rebarTotal > 0) summaryRows.push([isES ? 'Varilla' : 'Rebar', r.rebarTotal])
                 if (g.enabled && g.gravelTotal > 0) summaryRows.push([isES ? 'Grava' : 'Gravel', g.gravelTotal])
-                if (h.helpersTotal > 0) summaryRows.push([isES ? 'Ayudantes' : 'Helpers', h.helpersTotal])
                 if (cp.concreteTotal > 0) {
                     const yardsPlus20 = Math.ceil(cp.totalYards * 1.2 * 100) / 100
                     summaryRows.push([isES ? 'Concreto (material)' : 'Concrete (material)', yardsPlus20 * cp.pricePerYard])

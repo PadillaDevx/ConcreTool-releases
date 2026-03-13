@@ -2,15 +2,16 @@ import React from 'react'
 import { Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { EstimateStatus } from '../../types/estimate'
+import { C } from '../../utils/colors'
 
 const colorMap: Record<EstimateStatus, string> = {
     draft: 'default',
-    pending: '#c2793a',
-    sent: '#a5b4fc',
-    pending_response: '#c2793a',
-    approved: '#3a8a5a',
-    rejected: '#c45252',
-    expired: '#ea580c'
+    pending: C.statusPending,
+    sent: C.statusSent,
+    pending_response: C.statusPending,
+    approved: C.statusApproved,
+    rejected: C.statusRejected,
+    expired: C.expired
 }
 
 interface StatusBadgeProps {

@@ -7,6 +7,7 @@ import { useCalculations } from '../../hooks/useCalculations'
 import { useEstimateActions } from '../../hooks/useEstimateActions'
 import { usePDF } from '../../hooks/usePDF'
 import { MoneyDisplay } from '../ui/MoneyDisplay'
+import { C } from '../../utils/colors'
 
 const { Text, Title } = Typography
 
@@ -55,7 +56,7 @@ export function SummaryPanel() {
         <Card
             className="sticky top-4 shadow-md"
             style={{
-                borderTop: `3px solid ${grandTotal > 0 ? '#22c55e' : 'transparent'}`,
+                borderTop: `3px solid ${grandTotal > 0 ? C.success : 'transparent'}`,
                 transition: 'border-top-color 0.4s ease'
             }}
             title={

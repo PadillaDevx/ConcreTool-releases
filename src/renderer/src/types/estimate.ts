@@ -118,6 +118,7 @@ export interface EstimateMeta {
     projectType: ProjectType
     date: string           // ISO date string
     notes: string
+    contractExtension?: string
 }
 
 // ─── Full estimate ────────────────────────────────────────────────────────────

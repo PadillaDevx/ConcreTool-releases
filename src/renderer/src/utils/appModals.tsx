@@ -2,6 +2,8 @@ import React from 'react'
 import { Input } from 'antd'
 import { DeleteOutlined, ExclamationCircleOutlined, FileTextOutlined, CopyOutlined, AppstoreAddOutlined } from '@ant-design/icons'
 import { getModal, getNotification } from './appHolder'
+import { C } from './colors'
+import { t } from '../i18n'
 
 interface ConfirmOptions {
     title: string
@@ -11,50 +13,45 @@ interface ConfirmOptions {
     onOk: () => void | Promise<void>
 }
 
+const BASE_MODAL = { width: 440, centered: true, okButtonProps: { size: 'large' as const }, cancelButtonProps: { size: 'large' as const } }
+
 /** Large centered danger confirm — for destructive actions (delete, remove) */
-export function confirmDanger({ title, content, okText = 'Delete', cancelText = 'Cancel', onOk }: ConfirmOptions) {
+export function confirmDanger({ title, content, okText = t('common.delete'), cancelText = t('common.cancel'), onOk }: ConfirmOptions) {
     getModal().confirm({
+        ...BASE_MODAL,
         title,
         content,
-        width: 440,
-        centered: true,
-        icon: <DeleteOutlined style={{ color: '#ef4444', fontSize: 20 }} />,
+        icon: <DeleteOutlined style={{ color: C.brand, fontSize: 20 }} />,
         okText,
         cancelText,
-        okButtonProps: { danger: true, size: 'large' },
-        cancelButtonProps: { size: 'large' },
+        okButtonProps: { ...BASE_MODAL.okButtonProps, danger: true },
         onOk
     })
 }
 
 /** Large centered warning confirm — for risky/irreversible actions (clear, discard changes) */
-export function confirmWarning({ title, content, okText = 'Continue', cancelText = 'Cancel', onOk }: ConfirmOptions) {
+export function confirmWarning({ title, content, okText = t('common.continue'), cancelText = t('common.cancel'), onOk }: ConfirmOptions) {
     getModal().confirm({
+        ...BASE_MODAL,
         title,
         content,
-        width: 440,
-        centered: true,
-        icon: <ExclamationCircleOutlined style={{ color: '#f59e0b', fontSize: 20 }} />,
+        icon: <ExclamationCircleOutlined style={{ color: C.warning, fontSize: 20 }} />,
         okText,
         cancelText,
-        okButtonProps: { danger: true, size: 'large' },
-        cancelButtonProps: { size: 'large' },
+        okButtonProps: { ...BASE_MODAL.okButtonProps, danger: true },
         onOk
     })
 }
 
 /** Large centered info confirm — for neutral actions (generate contract, send, etc.) */
-export function confirmAction({ title, content, okText = 'Yes', cancelText = 'No', onOk }: ConfirmOptions) {
+export function confirmAction({ title, content, okText = t('common.yes'), cancelText = t('common.no'), onOk }: ConfirmOptions) {
     getModal().confirm({
+        ...BASE_MODAL,
         title,
         content,
-        width: 440,
-        centered: true,
-        icon: <FileTextOutlined style={{ color: '#3b82f6', fontSize: 20 }} />,
+        icon: <FileTextOutlined style={{ color: C.info, fontSize: 20 }} />,
         okText,
         cancelText,
-        okButtonProps: { size: 'large' },
-        cancelButtonProps: { size: 'large' },
         onOk
     })
 }
@@ -83,24 +80,21 @@ export function notifyError(message: string, description?: string) {
 export function confirmSaveTemplate({ onOk }: { onOk: (name: string) => void }) {
     let name = ''
     getModal().confirm({
-        title: 'Save as Template',
-        width: 440,
-        centered: true,
-        icon: <AppstoreAddOutlined style={{ color: '#7c3aed', fontSize: 20 }} />,
+        ...BASE_MODAL,
+        title: t('common.saveAsTemplate'),
+        icon: <AppstoreAddOutlined style={{ color: C.purple, fontSize: 20 }} />,
         content: (
             <div style={{ paddingTop: 8 }}>
-                <p style={{ marginBottom: 8, opacity: 0.7, fontSize: 13 }}>Enter a name for this template:</p>
+                <p style={{ marginBottom: 8, opacity: 0.7, fontSize: 13 }}>{t('common.enterTemplateName')}</p>
                 <Input
                     allowClear
-                    placeholder="e.g. Stamped Patio w/ Rebar"
+                    placeholder={t('common.templatePlaceholder')}
                     onChange={(e) => { name = e.target.value }}
                 />
             </div>
         ),
-        okText: 'Save Template',
-        cancelText: 'Cancel',
-        okButtonProps: { size: 'large' },
-        cancelButtonProps: { size: 'large' },
+        okText: t('common.saveTemplate'),
+        cancelText: t('common.cancel'),
         onOk: () => onOk(name)
     })
 }
@@ -116,25 +110,22 @@ export function confirmDuplicate({
     let clientName = initialName
 
     getModal().confirm({
-        title: 'Duplicate Estimate',
-        width: 440,
-        centered: true,
-        icon: <CopyOutlined style={{ color: '#3b82f6', fontSize: 20 }} />,
+        ...BASE_MODAL,
+        title: t('common.duplicateEstimate'),
+        icon: <CopyOutlined style={{ color: C.info, fontSize: 20 }} />,
         content: (
             <div style={{ paddingTop: 8 }}>
-                <p style={{ marginBottom: 8, opacity: 0.7, fontSize: 13 }}>Edit client name for the copy:</p>
+                <p style={{ marginBottom: 8, opacity: 0.7, fontSize: 13 }}>{t('common.editClientName')}</p>
                 <Input
                     defaultValue={initialName}
                     allowClear
                     onChange={(e) => { clientName = e.target.value }}
-                    placeholder="Client name"
+                    placeholder={t('common.clientNamePlaceholder')}
                 />
             </div>
         ),
-        okText: 'Duplicate',
-        cancelText: 'Cancel',
-        okButtonProps: { size: 'large' },
-        cancelButtonProps: { size: 'large' },
+        okText: t('common.duplicate'),
+        cancelText: t('common.cancel'),
         onOk: () => onOk(clientName)
     })
 }

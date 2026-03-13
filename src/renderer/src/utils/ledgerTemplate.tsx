@@ -12,7 +12,7 @@ import type { AppSettings } from '../types/settings'
 import { formatCurrency } from './currency'
 import { formatDate } from './dates'
 import { BRAND_COLOR, DARK, GRAY, LIGHT, WHITE } from './pdfColors'
-import i18n from '../i18n'
+import { t } from '../i18n'
 
 // ── Styles ───────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
@@ -135,10 +135,6 @@ const s = StyleSheet.create({
     pageNum: { fontSize: 7, color: GRAY }
 })
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-function t(key: string): string {
-    return i18n.t(key) as string
-}
 
 // ── Component ────────────────────────────────────────────────────────────────
 interface LedgerPDFProps {

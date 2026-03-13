@@ -1,9 +1,53 @@
 import { autoUpdater } from 'electron-updater'
 import { BrowserWindow, dialog, shell, app, net } from 'electron'
+import { getDatabase } from './database'
 
 const GITHUB_OWNER = 'PadillaDevx'
 const GITHUB_REPO = 'ConcreTool-releases'
 const RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`
+
+// ─── i18n helper for main process ──────────────────────────────────────────
+const translations: Record<string, Record<string, string>> = {
+    en: {
+        updateReady: 'Update Ready',
+        updateReadyMsg: 'The update has been downloaded. The app will restart to install it.',
+        restartNow: 'Restart Now',
+        later: 'Later',
+        updateAvailable: 'Update Available',
+        updateAvailableMsg: 'A new version (v{{version}}) is available.\nYou are currently on v{{current}}.\n\nWould you like to download it?',
+        download: 'Download'
+    },
+    es: {
+        updateReady: 'Actualización Lista',
+        updateReadyMsg: 'La actualización se ha descargado. La aplicación se reiniciará para instalarla.',
+        restartNow: 'Reiniciar Ahora',
+        later: 'Después',
+        updateAvailable: 'Actualización Disponible',
+        updateAvailableMsg: 'Una nueva versión (v{{version}}) está disponible.\nActualmente tienes la v{{current}}.\n\n¿Te gustaría descargarla?',
+        download: 'Descargar'
+    }
+}
+
+function getLang(): string {
+    try {
+        const db = getDatabase()
+        const row = db.prepare('SELECT value FROM settings WHERE key = ?').get('language') as { value: string } | undefined
+        return row?.value ?? 'en'
+    } catch {
+        return 'en'
+    }
+}
+
+function ut(key: string, params?: Record<string, string>): string {
+    const lang = getLang()
+    let text = translations[lang]?.[key] ?? translations.en[key] ?? key
+    if (params) {
+        for (const [k, v] of Object.entries(params)) {
+            text = text.replace(`{{${k}}}`, v)
+        }
+    }
+    return text
+}
 
 // ─── Simple semver comparison (MAJOR.MINOR.PATCH) ──────────────────────────
 // Returns  1 if latest > current
@@ -55,9 +99,9 @@ function checkViaGitHubAPI(): void {
                     dialog
                         .showMessageBox(win, {
                             type: 'info',
-                            title: 'Update Available',
-                            message: `A new version (v${latestVersion}) is available.\nYou are currently on v${currentVersion}.\n\nWould you like to download it?`,
-                            buttons: ['Download', 'Later'],
+                            title: ut('updateAvailable'),
+                            message: ut('updateAvailableMsg', { version: latestVersion, current: currentVersion }),
+                            buttons: [ut('download'), ut('later')],
                             defaultId: 0,
                             cancelId: 1
                         })
@@ -85,32 +129,16 @@ export function setupAutoUpdater(): void {
     // Skip in development / un-packaged builds
     if (!app.isPackaged) return
 
-    autoUpdater.autoDownload = false
+    autoUpdater.autoDownload = true
     autoUpdater.autoInstallOnAppQuit = true
 
     // Track whether electron-updater resolved (available / not-available)
     let autoUpdaterResolved = false
 
     // ── electron-updater events ─────────────────────────────────────────
-    autoUpdater.on('update-available', (info) => {
+    autoUpdater.on('update-available', () => {
         autoUpdaterResolved = true
-        const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0]
-        if (!win) return
-
-        dialog
-            .showMessageBox(win, {
-                type: 'info',
-                title: 'Update Available',
-                message: `A new version (v${info.version}) is available. Would you like to download it now?`,
-                buttons: ['Download', 'Later'],
-                defaultId: 0,
-                cancelId: 1
-            })
-            .then(({ response }) => {
-                if (response === 0) {
-                    autoUpdater.downloadUpdate()
-                }
-            })
+        // Download starts automatically (autoDownload = true)
     })
 
     autoUpdater.on('update-not-available', () => {
@@ -124,10 +152,9 @@ export function setupAutoUpdater(): void {
         dialog
             .showMessageBox(win, {
                 type: 'info',
-                title: 'Update Ready',
-                message:
-                    'The update has been downloaded. The app will restart to install it.',
-                buttons: ['Restart Now', 'Later'],
+                title: ut('updateReady'),
+                message: ut('updateReadyMsg'),
+                buttons: [ut('restartNow'), ut('later')],
                 defaultId: 0,
                 cancelId: 1
             })

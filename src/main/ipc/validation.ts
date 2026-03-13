@@ -169,6 +169,58 @@ export function sanitizeSearchQuery(query: unknown): string {
         .slice(0, MAX_STRING_LENGTH)
 }
 
+const VALID_PAY_MODES = ['day', 'hour'] as const
+
+export interface ValidatedWorkerRow {
+    name: string
+    phone: string
+    role: string
+    default_pay_rate: number
+    default_pay_mode: string
+    notes: string
+}
+
+export function validateWorkerPayload(payload: unknown): ValidatedWorkerRow {
+    if (!payload || typeof payload !== 'object') throw new Error('Invalid worker payload')
+    const p = payload as Record<string, unknown>
+    return {
+        name: sanitizeString(p.name),
+        phone: sanitizeString(p.phone ?? ''),
+        role: sanitizeString(p.role ?? ''),
+        default_pay_rate: validateNumber(p.defaultPayRate ?? p.default_pay_rate),
+        default_pay_mode: validateEnum(p.defaultPayMode ?? p.default_pay_mode, VALID_PAY_MODES, 'day'),
+        notes: sanitizeString(p.notes ?? '', MAX_NOTES_LENGTH)
+    }
+}
+
+export interface ValidatedWorkEntryRow {
+    worker_id: number
+    entry_date: string
+    description: string
+    pay_rate: number
+    pay_mode: string
+    quantity: number
+    estimate_ref: string
+}
+
+export function validateWorkEntryPayload(payload: unknown): ValidatedWorkEntryRow {
+    if (!payload || typeof payload !== 'object') throw new Error('Invalid work entry payload')
+    const p = payload as Record<string, unknown>
+    const workerId = typeof p.workerId === 'number' ? p.workerId : Number(p.worker_id)
+    if (!Number.isInteger(workerId) || workerId <= 0) throw new Error('Invalid worker_id in work entry')
+    const entryDate = sanitizeString(p.entryDate ?? p.entry_date, 30)
+    if (!entryDate) throw new Error('entry_date is required')
+    return {
+        worker_id: workerId,
+        entry_date: entryDate,
+        description: sanitizeString(p.description ?? ''),
+        pay_rate: validateNumber(p.payRate ?? p.pay_rate),
+        pay_mode: validateEnum(p.payMode ?? p.pay_mode, VALID_PAY_MODES, 'day'),
+        quantity: Math.max(0, validateNumber(p.quantity ?? 1)),
+        estimate_ref: sanitizeString(p.estimateRef ?? p.estimate_ref ?? '')
+    }
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Iteratively strip HTML tags until the string is stable, then remove stray angle brackets. */

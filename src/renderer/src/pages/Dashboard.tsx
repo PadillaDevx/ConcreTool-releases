@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Row, Col, Card, Statistic, Input, Table, Button, Space, Spin } from 'antd'
+import { Row, Col, Card, Statistic, Input, Table, Button, Space, Spin, Skeleton } from 'antd'
 import {
     DollarOutlined,
     FileTextOutlined,
@@ -15,6 +15,7 @@ import { useEstimateColumns } from '../hooks/useEstimateColumns'
 import { useCurrency } from '../hooks/useCurrency'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { getEffectiveStatus } from '../utils/constants'
+import { C } from '../utils/colors'
 import type { EstimateRow, EstimateStatus } from '../types/estimate'
 
 const { Search } = Input
@@ -72,43 +73,51 @@ export function Dashboard() {
             <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
                 <Col xs={24} sm={6}>
                     <Card className="stat-card">
-                        <Statistic
-                            title={t('dashboard.totalMonth')}
-                            value={totalMonth}
-                            formatter={(v) => format(Number(v))}
-                            prefix={<DollarOutlined />}
-                            valueStyle={{ color: '#22c55e', fontWeight: 700 }}
-                        />
+                        {isLoading ? <Skeleton active paragraph={false} /> : (
+                            <Statistic
+                                title={t('dashboard.totalMonth')}
+                                value={totalMonth}
+                                formatter={(v) => format(Number(v))}
+                                prefix={<DollarOutlined />}
+                                valueStyle={{ color: C.success, fontWeight: 700 }}
+                            />
+                        )}
                     </Card>
                 </Col>
                 <Col xs={24} sm={6}>
                     <Card className="stat-card">
-                        <Statistic
-                            title={t('dashboard.activeEstimates')}
-                            value={active}
-                            prefix={<FileTextOutlined />}
-                            valueStyle={{ fontWeight: 700 }}
-                        />
+                        {isLoading ? <Skeleton active paragraph={false} /> : (
+                            <Statistic
+                                title={t('dashboard.activeEstimates')}
+                                value={active}
+                                prefix={<FileTextOutlined />}
+                                valueStyle={{ fontWeight: 700 }}
+                            />
+                        )}
                     </Card>
                 </Col>
                 <Col xs={24} sm={6}>
                     <Card className="stat-card">
-                        <Statistic
-                            title={t('dashboard.approved')}
-                            value={approved}
-                            prefix={<CheckCircleOutlined />}
-                            valueStyle={{ color: '#4ade80', fontWeight: 700 }}
-                        />
+                        {isLoading ? <Skeleton active paragraph={false} /> : (
+                            <Statistic
+                                title={t('dashboard.approved')}
+                                value={approved}
+                                prefix={<CheckCircleOutlined />}
+                                valueStyle={{ color: C.successLight, fontWeight: 700 }}
+                            />
+                        )}
                     </Card>
                 </Col>
                 <Col xs={24} sm={6}>
                     <Card className="stat-card">
-                        <Statistic
-                            title={t('dashboard.expired')}
-                            value={expired}
-                            prefix={<ClockCircleOutlined />}
-                            valueStyle={{ color: '#ea580c', fontWeight: 700 }}
-                        />
+                        {isLoading ? <Skeleton active paragraph={false} /> : (
+                            <Statistic
+                                title={t('dashboard.expired')}
+                                value={expired}
+                                prefix={<ClockCircleOutlined />}
+                                valueStyle={{ color: C.expired, fontWeight: 700 }}
+                            />
+                        )}
                     </Card>
                 </Col>
             </Row>
@@ -119,27 +128,31 @@ export function Dashboard() {
                 title={t('dashboard.monthlyRevenue')}
                 style={{ marginBottom: 24 }}
             >
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 80, padding: '0 4px' }}>
-                    {monthlyData.map((m) => (
-                        <div
-                            key={m.key}
-                            style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
-                        >
+                {isLoading ? (
+                    <Skeleton active paragraph={{ rows: 3 }} title={false} />
+                ) : (
+                    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 80, padding: '0 4px' }}>
+                        {monthlyData.map((m) => (
                             <div
-                                title={format(m.amount)}
-                                style={{
-                                    width: '100%',
-                                    height: Math.max(4, (m.amount / maxMonthly) * 56),
-                                    background: m.key === thisMonth ? '#22c55e' : '#3b82f6',
-                                    borderRadius: '3px 3px 0 0',
-                                    opacity: m.amount === 0 ? 0.2 : 1,
-                                    transition: 'height 0.3s ease'
-                                }}
-                            />
-                            <span style={{ fontSize: 11, opacity: 0.6, whiteSpace: 'nowrap' }}>{m.label}</span>
-                        </div>
-                    ))}
-                </div>
+                                key={m.key}
+                                style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
+                            >
+                                <div
+                                    title={format(m.amount)}
+                                    style={{
+                                        width: '100%',
+                                        height: Math.max(4, (m.amount / maxMonthly) * 56),
+                                        background: m.key === thisMonth ? C.success : C.info,
+                                        borderRadius: '3px 3px 0 0',
+                                        opacity: m.amount === 0 ? 0.2 : 1,
+                                        transition: 'height 0.3s ease'
+                                    }}
+                                />
+                                <span style={{ fontSize: 11, opacity: 0.6, whiteSpace: 'nowrap' }}>{m.label}</span>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </Card>
 
             {/* Recent estimates */}
