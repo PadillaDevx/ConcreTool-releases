@@ -271,7 +271,9 @@
         "gravel": "Grava",
         "helpers": "Ayudantes",
         "concrete": "Concreto",
+        "subtotal": "Subtotal",
         "tax": "Impuesto",
+        "taxAmount": "Impuesto ({{percent}}%)",
         "grandTotal": "Gran Total",
         "totalSqFt": "Total pie²",
         "totalYards": "Total yarda³"

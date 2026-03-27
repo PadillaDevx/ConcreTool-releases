@@ -26,6 +26,7 @@ export function rowToEstimate(row: EstimateRow): Estimate {
         status: row.status as Estimate['status'],
         currency: row.currency as Estimate['currency'],
         unitSystem: row.unit_system as Estimate['unitSystem'],
+        taxPercent: data.taxPercent ?? 0,
         grandTotal: row.total_amount,
         createdAt: row.created_at,
         updatedAt: row.updated_at

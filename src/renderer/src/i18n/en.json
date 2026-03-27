@@ -271,7 +271,9 @@
         "gravel": "Gravel",
         "helpers": "Helpers",
         "concrete": "Concrete",
+        "subtotal": "Subtotal",
         "tax": "Tax",
+        "taxAmount": "Tax ({{percent}}%)",
         "grandTotal": "Grand Total",
         "totalSqFt": "Total sq ft",
         "totalYards": "Total cu yd"

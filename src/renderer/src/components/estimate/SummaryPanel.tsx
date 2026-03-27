@@ -96,12 +96,21 @@ export function SummaryPanel() {
 
                 <Divider className="my-3" />
 
-                {/* Tax input */}
-                <div className="flex justify-between items-center py-1">
+                {/* Subtotal row */}
+                <div className="flex justify-between items-center py-1.5 px-1 rounded" style={{ background: 'var(--surface2)' }}>
+                    <Text className="text-sm font-semibold">{t('summary.subtotal')}</Text>
+                    <MoneyDisplay amountUSD={subtotal} size="sm" />
+                </div>
+
+                {/* Tax input row */}
+                <div className="flex justify-between items-center py-1.5 mt-1">
                     <Text className="text-sm text-gray-600 dark:text-gray-400">
                         {t('summary.tax')}
                     </Text>
-                    <Space size={4}>
+                    <Space size={6} align="center">
+                        {taxAmount > 0 && (
+                            <MoneyDisplay amountUSD={taxAmount} size="sm" muted />
+                        )}
                         <InputNumber
                             value={taxPercent}
                             onChange={(v) => setTaxPercent(v ?? 0)}
@@ -110,17 +119,15 @@ export function SummaryPanel() {
                             step={0.5}
                             precision={2}
                             size="small"
-                            style={{ width: 72 }}
+                            style={{ width: 76 }}
                             suffix="%"
+                            placeholder="0"
                         />
-                        {taxAmount > 0 && (
-                            <MoneyDisplay amountUSD={taxAmount} size="sm" muted />
-                        )}
                     </Space>
                 </div>
 
                 {/* Grand Total */}
-                <div className="flex justify-between items-center py-3 rounded-lg bg-[var(--surface2)] px-4 -mx-1">
+                <div className="flex justify-between items-center py-3 mt-1 rounded-lg bg-[var(--surface2)] px-4 -mx-1">
                     <Title level={5} className="!mb-0">
                         {t('estimate.grandTotal')}
                     </Title>
