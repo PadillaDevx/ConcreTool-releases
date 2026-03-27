@@ -433,6 +433,15 @@ export function EstimatePDF({ estimate, settings, mode = 'contractor' }: Estimat
                     )
                 })()}
 
+                {/* Payment Terms Legend */}
+                <View style={{ marginTop: 8, padding: '6 10', backgroundColor: LIGHT, borderRadius: 3, borderLeftWidth: 2, borderLeftColor: BRAND_COLOR }}>
+                    <Text style={{ fontSize: 7.5, color: DARK, fontFamily: 'Helvetica-Bold' }}>
+                        {isES
+                            ? '* Se paga el 50% de anticipo y al finalizar se completa el pago del otro 50% al terminar el proyecto.'
+                            : '* A 50% deposit is due before work begins, and the remaining 50% is due upon project completion.'}
+                    </Text>
+                </View>
+
                 {/* Notes */}
                 {estimate.meta.notes && (
                     <View style={{ marginTop: 16 }}>

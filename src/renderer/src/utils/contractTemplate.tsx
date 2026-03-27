@@ -241,6 +241,15 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
                     <Text style={s.totalValue}>{formatAmount(estimate.grandTotal)}</Text>
                 </View>
 
+                {/* Payment Terms Legend */}
+                <View style={{ marginTop: 8, marginBottom: 10, padding: '6 10', backgroundColor: LIGHT, borderRadius: 3, borderLeftWidth: 2, borderLeftColor: BRAND_COLOR }}>
+                    <Text style={{ fontSize: 8, color: DARK, fontFamily: 'Helvetica-Bold' }}>
+                        {lang === 'es'
+                            ? '* Se paga el 50% de anticipo y al finalizar se completa el pago del otro 50% al terminar el proyecto.'
+                            : '* A 50% deposit is due before work begins, and the remaining 50% is due upon project completion.'}
+                    </Text>
+                </View>
+
                 {/* Terms and Conditions */}
                 <View style={s.section}>
                     <Text style={s.sectionTitle}>{ct('termsTitle')}</Text>
