@@ -8,6 +8,7 @@ const config: Configuration = {
         output: 'dist',
         buildResources: 'resources'
     },
+    icon: 'resources/icon.png',
     files: [
         'out/**/*',
         'resources/**/*'
@@ -32,7 +33,6 @@ const config: Configuration = {
             { target: 'nsis', arch: ['x64'] },
             { target: 'portable', arch: ['x64'] }
         ],
-        icon: 'resources/icon.ico',
         certificateFile: process.env.WINDOWS_CERT_FILE,
         certificatePassword: process.env.WINDOWS_CERT_PASSWORD,
         signingHashAlgorithms: ['sha256']
@@ -55,7 +55,6 @@ const config: Configuration = {
             { target: 'AppImage', arch: ['x64'] },
             { target: 'deb', arch: ['x64'] }
         ],
-        icon: 'resources/icon.png',
         category: 'Office',
         synopsis: 'Professional concrete estimation tool',
         desktop: {
@@ -69,7 +68,6 @@ const config: Configuration = {
         target: [
             { target: 'dmg', arch: ['x64', 'arm64'] }
         ],
-        icon: 'resources/icon.icns',
         category: 'public.app-category.business',
         notarize: process.env.APPLE_ID
             ? {

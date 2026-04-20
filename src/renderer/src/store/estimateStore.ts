@@ -201,6 +201,11 @@ export const useEstimateStore = create<EstimateState & EstimateActions>()(
         setEstimate: (estimate) =>
             set((s) => {
                 s.current = estimate
+                // Run migration + recalc on every area so legacy estimates
+                // (saved before subSections existed) get their subSections built
+                // from the old length/width/thickness fields.
+                s.current.serviceAreas = s.current.serviceAreas.map(recalcArea)
+                updateGrandTotal(s)
                 s.isDirty = false
             }),
 
