@@ -1,6 +1,6 @@
 {
     "name": "concretool",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "description": "Professional concrete estimation desktop app for Padilla's Concrete L.L.C.",
     "main": "./out/main/index.js",
     "license": "MIT",

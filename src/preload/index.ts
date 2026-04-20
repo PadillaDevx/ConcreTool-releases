@@ -113,6 +113,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.on('app:close-requested', callback)
             return () => { ipcRenderer.removeListener('app:close-requested', callback) }
         },
-        confirmClose: () => ipcRenderer.send('app:close-confirmed')
+        confirmClose: () => ipcRenderer.send('app:close-confirmed'),
+        showContextMenu: (x: number, y: number, isEditable: boolean) =>
+            ipcRenderer.send('system:showContextMenu', x, y, isEditable)
     }
 })

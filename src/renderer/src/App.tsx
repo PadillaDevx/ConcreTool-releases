@@ -18,6 +18,24 @@ import { Workers } from './pages/Workers'
 import { Templates } from './pages/Templates'
 import { Settings } from './pages/Settings'
 
+/** Hook: show native Electron context menu on right-click (works with Mac trackpad) */
+function useContextMenu() {
+    useEffect(() => {
+        const handler = (e: MouseEvent) => {
+            e.preventDefault()
+            const target = e.target as HTMLElement
+            const isEditable = !!target.closest('input, textarea, [contenteditable]')
+            window.electronAPI.system.showContextMenu(
+                Math.round(e.clientX),
+                Math.round(e.clientY),
+                isEditable
+            )
+        }
+        window.addEventListener('contextmenu', handler)
+        return () => window.removeEventListener('contextmenu', handler)
+    }, [])
+}
+
 /** Hook: intercept Electron window close when the estimate has unsaved changes */
 function useCloseGuard() {
     const { t } = useTranslation()
@@ -53,6 +71,9 @@ export default function App() {
 
     // Load settings from electron-store on first load
     useEffect(() => { loadSettings() }, [loadSettings])
+
+    // Native right-click context menu (Mac trackpad + mouse)
+    useContextMenu()
 
     // Intercept window close when estimate has unsaved changes
     useCloseGuard()

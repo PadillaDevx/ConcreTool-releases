@@ -1,5 +1,6 @@
 import React from 'react'
-import { Form, Row, Col } from 'antd'
+import { Form, Row, Col, Button, Input, Divider } from 'antd'
+import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useArea } from '../../hooks/useArea'
@@ -17,6 +18,9 @@ interface ConcreteSectionProps {
 export function ConcreteSection({ areaId }: ConcreteSectionProps) {
     const { t } = useTranslation()
     const setConcrete = useEstimateStore((s) => s.setConcrete)
+    const addConcreteSubSection = useEstimateStore((s) => s.addConcreteSubSection)
+    const updateConcreteSubSection = useEstimateStore((s) => s.updateConcreteSubSection)
+    const removeConcreteSubSection = useEstimateStore((s) => s.removeConcreteSubSection)
     const area = useArea(areaId)
     const { displayArea, displayVolume, displayLength, displayThickness, lengthLabel, thicknessLabel, areaLabel, volumeLabel, unitSystem } = useUnits()
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
@@ -25,62 +29,136 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
     const { concrete } = area
 
     const onField = (field: string, value: number | null) => {
-        // Los campos de longitud/espesor se almacenan internamente en pies/pulgadas
-        // Si el sistema es métrico el usuario escribe en m/cm, hay que convertir de vuelta
+        setConcrete(areaId, { [field]: value ?? 0 })
+    }
+
+    const onSubField = (subId: string, field: 'length' | 'width' | 'thickness', value: number | null) => {
         let stored = value ?? 0
         if (field === 'length' || field === 'width') {
             stored = lengthFromInput(stored, unitSystem)
         } else if (field === 'thickness') {
             stored = thicknessFromInput(stored, unitSystem)
         }
-        setConcrete(areaId, { [field]: stored })
+        updateConcreteSubSection(areaId, subId, { [field]: stored })
     }
 
     return (
         <SectionCard step={2} title={t('estimate.step2')} subtotal={concrete.laborTotal}>
             <Form layout="vertical" size="middle">
-                <Row gutter={16}>
-                    <Col span={8}>
-                        <Form.Item label={`${t('concrete.length')} (${lengthLabel()})`}>
+
+                {/* ── Column headers ─────────────────────────────────────── */}
+                <Row gutter={[16, 0]} align="middle" className="mb-2">
+                    <Col span={4}>
+                        <span className="text-xs text-gray-400">{t('concrete.section')}</span>
+                    </Col>
+                    <Col span={4}>
+                        <span className="text-xs text-gray-400">
+                            {`${t('concrete.length')} (${lengthLabel()})`}
+                        </span>
+                    </Col>
+                    <Col span={4}>
+                        <span className="text-xs text-gray-400">
+                            {`${t('concrete.width')} (${lengthLabel()})`}
+                        </span>
+                    </Col>
+                    <Col span={4}>
+                        <span className="text-xs text-gray-400">
+                            {`${t('concrete.thickness')} (${thicknessLabel()})`}
+                        </span>
+                    </Col>
+                    <Col span={5}>
+                        <span className="text-xs text-gray-400">
+                            {`${t('concrete.totalSqFt')} (${areaLabel()})`}
+                        </span>
+                    </Col>
+                    <Col span={3} />
+                </Row>
+
+                {/* ── Sub-section rows ───────────────────────────────────── */}
+                {(concrete.subSections ?? []).map((sub) => (
+                    <Row key={sub.id} gutter={[16, 8]} align="middle" className="mb-2">
+                        <Col span={4}>
+                            <Input
+                                value={sub.label}
+                                onChange={(e) =>
+                                    updateConcreteSubSection(areaId, sub.id, { label: e.target.value })
+                                }
+                                size="middle"
+                                placeholder={t('concrete.section')}
+                            />
+                        </Col>
+                        <Col span={4}>
                             <CalcInput
-                                value={displayLength(concrete.length)}
-                                onChange={(v) => onField('length', v as number)}
+                                value={displayLength(sub.length)}
+                                onChange={(v) => onSubField(sub.id, 'length', v as number)}
                                 min={0}
                                 step={0.5}
                                 precision={2}
                                 suffix={<UnitLabel type="length" />}
                             />
-                        </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                        <Form.Item label={`${t('concrete.width')} (${lengthLabel()})`}>
+                        </Col>
+                        <Col span={4}>
                             <CalcInput
-                                value={displayLength(concrete.width)}
-                                onChange={(v) => onField('width', v as number)}
+                                value={displayLength(sub.width)}
+                                onChange={(v) => onSubField(sub.id, 'width', v as number)}
                                 min={0}
                                 step={0.5}
                                 precision={2}
                                 suffix={<UnitLabel type="length" />}
                             />
-                        </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                        <Form.Item label={`${t('concrete.thickness')} (${thicknessLabel()})`}>
+                        </Col>
+                        <Col span={4}>
                             <CalcInput
-                                value={displayThickness(concrete.thickness)}
-                                onChange={(v) => onField('thickness', v as number)}
+                                value={displayThickness(sub.thickness)}
+                                onChange={(v) => onSubField(sub.id, 'thickness', v as number)}
                                 min={1}
                                 step={0.5}
                                 precision={1}
                                 suffix={<UnitLabel type="thickness" />}
                             />
-                        </Form.Item>
-                    </Col>
-                    <Col span={8}>
+                        </Col>
+                        <Col span={5}>
+                            <CalcInput
+                                value={displayArea(sub.sqFt)}
+                                readOnly
+                                suffix={<UnitLabel type="area" />}
+                            />
+                        </Col>
+                        <Col span={3} className="flex justify-center">
+                            {concrete.subSections.length > 1 && (
+                                <Button
+                                    icon={<DeleteOutlined />}
+                                    type="text"
+                                    danger
+                                    onClick={() => removeConcreteSubSection(areaId, sub.id)}
+                                />
+                            )}
+                        </Col>
+                    </Row>
+                ))}
+
+                {/* ── Add section button ─────────────────────────────────── */}
+                <Button
+                    type="dashed"
+                    icon={<PlusOutlined />}
+                    block
+                    className="mb-3"
+                    onClick={() => addConcreteSubSection(areaId)}
+                >
+                    {t('concrete.addSection')}
+                </Button>
+
+                <Divider className="my-3" />
+
+                {/* ── Totals row ─────────────────────────────────────────── */}
+                <Row gutter={16}>
+                    <Col span={6}>
                         <Form.Item label={t('concrete.pricePerSqFt')}>
                             <CalcInput
                                 value={priceDisplay(concrete.pricePerSqFt)}
-                                onChange={(v) => onField('pricePerSqFt', priceStore((v as number) ?? 0))}
+                                onChange={(v) =>
+                                    onField('pricePerSqFt', priceStore((v as number) ?? 0))
+                                }
                                 min={0}
                                 step={0.25}
                                 precision={2}
@@ -88,9 +166,7 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                             />
                         </Form.Item>
                     </Col>
-
-                    {/* Campos calculados — solo lectura, fondo rojo de marca */}
-                    <Col span={8}>
+                    <Col span={6}>
                         <Form.Item label={`${t('concrete.totalSqFt')} (${areaLabel()})`}>
                             <CalcInput
                                 value={displayArea(concrete.totalSqFt)}
@@ -99,7 +175,7 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                             />
                         </Form.Item>
                     </Col>
-                    <Col span={8}>
+                    <Col span={6}>
                         <Form.Item label={`${t('concrete.totalYards')} (${volumeLabel()})`}>
                             <CalcInput
                                 value={displayVolume(concrete.totalYards)}
@@ -108,7 +184,7 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                             />
                         </Form.Item>
                     </Col>
-                    <Col span={8}>
+                    <Col span={6}>
                         <Form.Item label={t('concrete.laborTotal')}>
                             <CalcInput
                                 value={priceDisplay(concrete.laborTotal)}
@@ -119,7 +195,9 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                         </Form.Item>
                     </Col>
                 </Row>
+
             </Form>
         </SectionCard>
     )
 }
+

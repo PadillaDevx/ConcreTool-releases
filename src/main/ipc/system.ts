@@ -1,4 +1,4 @@
-import { ipcMain, app, dialog, BrowserWindow } from 'electron'
+import { ipcMain, app, dialog, BrowserWindow, Menu } from 'electron'
 import { readFile } from 'fs/promises'
 import { extname, resolve, normalize } from 'path'
 import { existsSync } from 'fs'
@@ -20,6 +20,28 @@ function isPathSafe(filePath: string): boolean {
 }
 
 export function registerSystemHandlers(): void {
+    // ── Context menu (called from renderer via IPC) ────────────────────────────
+    ipcMain.on('system:showContextMenu', (event, x: number, y: number, isEditable: boolean) => {
+        const win = BrowserWindow.fromWebContents(event.sender)
+        if (!win) return
+        const items: Electron.MenuItemConstructorOptions[] = isEditable
+            ? [
+                { label: 'Undo', role: 'undo' },
+                { label: 'Redo', role: 'redo' },
+                { type: 'separator' },
+                { label: 'Cut', role: 'cut' },
+                { label: 'Copy', role: 'copy' },
+                { label: 'Paste', role: 'paste' },
+                { type: 'separator' },
+                { label: 'Select All', role: 'selectAll' }
+            ]
+            : [
+                { label: 'Copy', role: 'copy' },
+                { label: 'Select All', role: 'selectAll' }
+            ]
+        Menu.buildFromTemplate(items).popup({ window: win, x, y })
+    })
+
     ipcMain.handle('system:getAppVersion', () => app.getVersion())
 
     ipcMain.handle('system:showSaveDialog', async (_event, opts: Electron.SaveDialogOptions) => {

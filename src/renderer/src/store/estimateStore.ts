@@ -4,6 +4,7 @@ import type {
     Estimate,
     ServiceArea,
     ConcreteSection,
+    ConcreteSubSection,
     DemolitionSection,
     MaterialsSection,
     RebarSection,
@@ -55,6 +56,9 @@ interface EstimateActions {
 
     // Sections (by area id)
     setConcrete: (areaId: string, data: Partial<ConcreteSection>) => void
+    addConcreteSubSection: (areaId: string) => void
+    updateConcreteSubSection: (areaId: string, subId: string, data: Partial<ConcreteSubSection>) => void
+    removeConcreteSubSection: (areaId: string, subId: string) => void
     setDemolition: (areaId: string, data: Partial<DemolitionSection>) => void
     setMaterials: (areaId: string, data: Partial<MaterialsSection>) => void
     addMaterialItem: (areaId: string, item: Omit<MaterialItem, 'lineTotal'>) => void
@@ -72,14 +76,36 @@ interface EstimateActions {
 
 // ─── Recalculation helper ─────────────────────────────────────────────────────
 function recalcArea(area: ServiceArea): ServiceArea {
-    // Concrete
-    const sqFt = calcTotalSqFt(area.concrete.length, area.concrete.width)
-    const calcYards = calcTotalYards(sqFt, area.concrete.thickness)
+    // Concrete — migrate legacy records that have no subSections yet
+    if (!area.concrete.subSections?.length) {
+        area.concrete.subSections = [{
+            id: 'legacy-0',
+            label: 'Section 1',
+            length: area.concrete.length ?? 0,
+            width: area.concrete.width ?? 0,
+            thickness: area.concrete.thickness ?? 4,
+            sqFt: 0,
+            yards: 0
+        }]
+    }
+
+    // Calculate per sub-section then sum
+    let totalSqFt = 0
+    let totalCalcYards = 0
+    for (const sub of area.concrete.subSections) {
+        sub.sqFt = calcTotalSqFt(sub.length, sub.width)
+        sub.yards = calcTotalYards(sub.sqFt, sub.thickness)
+        totalSqFt += sub.sqFt
+        totalCalcYards += sub.yards
+    }
+    totalSqFt = Math.round(totalSqFt * 100) / 100
+    totalCalcYards = Math.round(totalCalcYards * 100) / 100
+
     const yards = area.concrete.useManualYards && area.concrete.manualYards > 0
         ? area.concrete.manualYards
-        : calcYards
-    const labor = calcLaborConcrete(area.concrete.pricePerSqFt, sqFt)
-    area.concrete.totalSqFt = sqFt
+        : totalCalcYards
+    const labor = calcLaborConcrete(area.concrete.pricePerSqFt, totalSqFt)
+    area.concrete.totalSqFt = totalSqFt
     area.concrete.totalYards = yards
     area.concrete.laborTotal = labor
 
@@ -254,6 +280,34 @@ export const useEstimateStore = create<EstimateState & EstimateActions>()(
 
         setConcrete: (areaId, data) =>
             set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.concrete, data))),
+
+        addConcreteSubSection: (areaId) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => {
+                const n = a.concrete.subSections.length + 1
+                a.concrete.subSections.push({
+                    id: crypto.randomUUID(),
+                    label: `Section ${n}`,
+                    length: 0,
+                    width: 0,
+                    thickness: 4,
+                    sqFt: 0,
+                    yards: 0
+                })
+            })),
+
+        updateConcreteSubSection: (areaId, subId, data) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => {
+                const sub = a.concrete.subSections.find((ss: { id: string }) => ss.id === subId)
+                if (sub) Object.assign(sub, data)
+            })),
+
+        removeConcreteSubSection: (areaId, subId) =>
+            set((s) => withAreaUpdate(s, areaId, (a) => {
+                if (a.concrete.subSections.length <= 1) return
+                a.concrete.subSections = a.concrete.subSections.filter(
+                    (ss: { id: string }) => ss.id !== subId
+                )
+            })),
 
         setDemolition: (areaId, data) =>
             set((s) => withAreaUpdate(s, areaId, (a) => Object.assign(a.demolition, data))),

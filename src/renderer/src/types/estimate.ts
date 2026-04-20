@@ -14,13 +14,25 @@ export type Currency = 'USD' | 'MXN'
 export type UnitSystem = 'imperial' | 'metric'
 
 // ─── Section interfaces ───────────────────────────────────────────────────────
-export interface ConcreteSection {
+export interface ConcreteSubSection {
+    id: string
+    label: string
     length: number        // feet
     width: number         // feet
     thickness: number     // inches
+    // Calculated:
+    sqFt: number
+    yards: number
+}
+
+export interface ConcreteSection {
+    length: number        // feet (legacy — kept for backward compat)
+    width: number         // feet (legacy)
+    thickness: number     // inches (legacy)
     pricePerSqFt: number  // labor rate
     useManualYards: boolean
     manualYards: number
+    subSections: ConcreteSubSection[]
     // Calculated (read-only):
     totalSqFt: number
     totalYards: number
@@ -161,6 +173,17 @@ export const defaultConcreteSection = (): ConcreteSection => ({
     pricePerSqFt: 0,
     useManualYards: false,
     manualYards: 0,
+    subSections: [
+        {
+            id: crypto.randomUUID(),
+            label: 'Section 1',
+            length: 0,
+            width: 0,
+            thickness: 4,
+            sqFt: 0,
+            yards: 0
+        }
+    ],
     totalSqFt: 0,
     totalYards: 0,
     laborTotal: 0

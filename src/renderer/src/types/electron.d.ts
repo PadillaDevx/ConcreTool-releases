@@ -69,6 +69,7 @@ interface ElectronAPI {
         readFileAsDataUrl: (filePath: string) => Promise<string>
         onCloseRequested: (callback: () => void) => () => void
         confirmClose: () => void
+        showContextMenu: (x: number, y: number, isEditable: boolean) => void
     }
 }
 
