@@ -41,7 +41,7 @@ Add new geometry-related types and update the existing estimate type model to su
 - [x] Update `defaultConcreteSubSection(n = 1)` to return an object with `shapeType: 'rectangular'`, `inputs: defaultRectangularInputs()`, `quantity: 1`, `volumeFt3: 0`, `yards: 0`
 - [x] Update `defaultConcreteSection()` to include `wastePercent: 0` and `totalVolumeFt3: 0`; use `defaultConcreteSubSection(1)` for the initial sub-section
 - [x] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] Commit — commit all changes for this feature
 
 ---
 
@@ -49,13 +49,13 @@ Add new geometry-related types and update the existing estimate type model to su
 
 Extend `units.ts` with two new exported conversion functions that normalize any per-input unit to internal feet and back. These functions will be imported by `calculations.ts` and the store.
 
-- [ ] In `src/renderer/src/utils/units.ts`, confirm the `FT_TO_M` constant exists with value `0.3048`; add it if missing
-- [ ] In `src/renderer/src/utils/units.ts`, add `export const convertToFeet = (value: number, unit: MeasureUnit): number` with a switch over `'ft' | 'in' | 'm' | 'cm'`; `'ft'` returns value as-is, `'in'` divides by 12, `'m'` divides by `FT_TO_M`, `'cm'` divides by `(FT_TO_M * 100)`
-- [ ] In `src/renderer/src/utils/units.ts`, add `export const convertFromFeet = (feet: number, unit: MeasureUnit): number` with the inverse operations
-- [ ] Import `MeasureUnit` from `../types/estimate` in `units.ts` so the functions are strongly typed (or re-export `MeasureUnit` from `units.ts` if it becomes the single source of truth — align with the decision made in Feature 1)
-- [ ] Verify that `convertToFeet(4, 'in')` returns `0.3333...` (4 in = 1/3 ft), `convertToFeet(1, 'm')` returns `≈3.2808`, `convertToFeet(1, 'cm')` returns `≈0.03281`, and `convertToFeet(5, 'ft')` returns `5` — manually trace through the logic
-- [ ] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] In `src/renderer/src/utils/units.ts`, confirm the `FT_TO_M` constant exists with value `0.3048`; add it if missing
+- [x] In `src/renderer/src/utils/units.ts`, add `export const convertToFeet = (value: number, unit: MeasureUnit): number` with a switch over `'ft' | 'in' | 'm' | 'cm'`; `'ft'` returns value as-is, `'in'` divides by 12, `'m'` divides by `FT_TO_M`, `'cm'` divides by `(FT_TO_M * 100)`
+- [x] In `src/renderer/src/utils/units.ts`, add `export const convertFromFeet = (feet: number, unit: MeasureUnit): number` with the inverse operations
+- [x] Import `MeasureUnit` from `../types/estimate` in `units.ts` so the functions are strongly typed (or re-export `MeasureUnit` from `units.ts` if it becomes the single source of truth — align with the decision made in Feature 1)
+- [x] Verify that `convertToFeet(4, 'in')` returns `0.3333...` (4 in = 1/3 ft), `convertToFeet(1, 'm')` returns `≈3.2808`, `convertToFeet(1, 'cm')` returns `≈0.03281`, and `convertToFeet(5, 'ft')` returns `5` — manually trace through the logic
+- [x] Build and syntax check — run `npm run build` and verify no errors
+- [x] Commit — commit all changes for this feature
 
 ---
 
