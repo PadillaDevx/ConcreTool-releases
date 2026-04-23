@@ -127,13 +127,13 @@ Create two new UI sub-components and refactor `ConcreteSection.tsx` to use dynam
 
 Add all translation keys required by the new shape types, field labels, and UI controls to both locale files.
 
-- [ ] In `src/renderer/src/i18n/en.json`, under the `"concrete"` key, add `"shapeType": "Shape"`, `"quantity": "Qty"`, `"wastePercent": "Waste %"`, `"volumeYd3": "Volume (yd³)"`
-- [ ] In `src/renderer/src/i18n/en.json`, add a `"concrete.shapes"` object with keys `"rectangular"`, `"circular"`, `"tube"`, `"stairs"`, `"curb"` mapped to their English display labels
-- [ ] In `src/renderer/src/i18n/en.json`, add a `"concrete.fields"` object with keys `"length"`, `"width"`, `"thickness"`, `"diameter"`, `"height"`, `"outerDiameter"`, `"innerDiameter"`, `"steps"`, `"run"`, `"rise"`, `"curbHeight"`, `"curbWidth"`, `"gutterWidth"`, `"gutterDepth"` mapped to their English labels
-- [ ] In `src/renderer/src/i18n/es.json`, replicate the same structure with Spanish translations for all keys added in the previous three tasks
-- [ ] Verify that the i18n key paths used in `DimensionField.tsx` and `ShapeInputRow.tsx` match exactly the keys added here (no typos, no missing keys)
-- [ ] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] In `src/renderer/src/i18n/en.json`, under the `"concrete"` key, add `"shapeType": "Shape"`, `"quantity": "Qty"`, `"wastePercent": "Waste %"`, `"volumeYd3": "Volume (yd³)"`
+- [x] In `src/renderer/src/i18n/en.json`, add a `"concrete.shapes"` object with keys `"rectangular"`, `"circular"`, `"tube"`, `"stairs"`, `"curb"` mapped to their English display labels
+- [x] In `src/renderer/src/i18n/en.json`, add a `"concrete.fields"` object with keys `"length"`, `"width"`, `"thickness"`, `"diameter"`, `"height"`, `"outerDiameter"`, `"innerDiameter"`, `"steps"`, `"run"`, `"rise"`, `"curbHeight"`, `"curbWidth"`, `"gutterWidth"`, `"gutterDepth"` mapped to their English labels
+- [x] In `src/renderer/src/i18n/es.json`, replicate the same structure with Spanish translations for all keys added in the previous three tasks
+- [x] Verify that the i18n key paths used in `DimensionField.tsx` and `ShapeInputRow.tsx` match exactly the keys added here (no typos, no missing keys)
+- [x] Build and syntax check — run `npm run build` and verify no errors
+- [x] Commit — commit all changes for this feature
 
 ---
 
