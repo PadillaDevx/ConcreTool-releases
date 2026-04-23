@@ -104,22 +104,22 @@ Update `recalcArea()` in `estimateStore.ts` to dispatch volume calculations by s
 
 Create two new UI sub-components and refactor `ConcreteSection.tsx` to use dynamic, shape-aware rows. Add the required label constants to `constants.ts`.
 
-- [ ] In `src/renderer/src/utils/constants.ts`, add `export const SHAPE_LABELS: Record<ShapeType, string>` mapping each of the five shape keys to their display names (`'Rectangular'`, `'Circular'`, `'Tube / Pier'`, `'Stairs'`, `'Curb & Gutter'`)
-- [ ] In `src/renderer/src/utils/constants.ts`, add `export const SHAPE_FIELD_LABELS: Record<ShapeType, Record<string, string>>` mapping each shape's input field keys to their display labels (e.g., `rectangular: { length: 'Length', width: 'Width', thickness: 'Thickness' }`)
-- [ ] Import `ShapeType` from `../types/estimate` in `constants.ts`
-- [ ] Create `src/renderer/src/components/estimate/DimensionField.tsx`: define `interface DimensionFieldProps { label: string; dimension: DimensionInput; onChange: (d: Partial<DimensionInput>) => void; allowedUnits?: MeasureUnit[] }` and render a compact group with a `CalcInput` for the numeric value and an Ant Design `Select` for the unit, defaulting `allowedUnits` to `['ft', 'in', 'm', 'cm']`
-- [ ] In `DimensionField.tsx`, call `onChange({ value: v })` on `CalcInput` change and `onChange({ unit: u })` on `Select` change
-- [ ] Create `src/renderer/src/components/estimate/ShapeInputRow.tsx`: accepts props for `areaId: string`, `sub: ConcreteSubSection`, the store's `updateConcreteSubSection` and `removeConcreteSubSection` actions
-- [ ] In `ShapeInputRow.tsx`, render a label text input that calls `updateConcreteSubSection(areaId, sub.id, { label: v })`
-- [ ] In `ShapeInputRow.tsx`, render an Ant Design `Select` for `sub.shapeType` populated from `SHAPE_LABELS`; on change, call `updateConcreteSubSection(areaId, sub.id, { shapeType: newType })`
-- [ ] In `ShapeInputRow.tsx`, render one `DimensionField` per key in `sub.inputs` using `SHAPE_FIELD_LABELS[sub.shapeType]` for labels; for the `steps` field of `StairsInputs` (plain number, no unit), render a plain integer `InputNumber` instead of a `DimensionField`; on change, call `updateConcreteSubSection(areaId, sub.id, { inputs: { ...sub.inputs, [key]: { ...currentDim, ...partial } } })`
-- [ ] In `ShapeInputRow.tsx`, render a quantity `InputNumber` (integer, min 1) that calls `updateConcreteSubSection(areaId, sub.id, { quantity: v })`
-- [ ] In `ShapeInputRow.tsx`, render a read-only `CalcInput` displaying `sub.yards` (volume in yd³) and a delete button that calls `removeConcreteSubSection(areaId, sub.id)`
-- [ ] In `src/renderer/src/components/estimate/ConcreteSection.tsx`, remove all static column headers (`Length / Width / Thickness / Total SqFt`) and the fixed `<CalcInput>` bindings for the top-level `length`, `width`, `thickness` fields
-- [ ] In `ConcreteSection.tsx`, replace the sub-section map with `subSections.map(sub => <ShapeInputRow key={sub.id} areaId={areaId} sub={sub} ... />)`
-- [ ] In `ConcreteSection.tsx`, add a `wastePercent` `CalcInput` in the totals row bound to `concrete.wastePercent`, calling `setConcrete(areaId, { wastePercent: v })` on change, with `min=0`, `max=50`, `step=1`, `precision=0`, and a `%` suffix
-- [ ] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] In `src/renderer/src/utils/constants.ts`, add `export const SHAPE_LABELS: Record<ShapeType, string>` mapping each of the five shape keys to their display names (`'Rectangular'`, `'Circular'`, `'Tube / Pier'`, `'Stairs'`, `'Curb & Gutter'`)
+- [x] In `src/renderer/src/utils/constants.ts`, add `export const SHAPE_FIELD_LABELS: Record<ShapeType, Record<string, string>>` mapping each shape's input field keys to their display labels (e.g., `rectangular: { length: 'Length', width: 'Width', thickness: 'Thickness' }`)
+- [x] Import `ShapeType` from `../types/estimate` in `constants.ts`
+- [x] Create `src/renderer/src/components/estimate/DimensionField.tsx`: define `interface DimensionFieldProps { label: string; dimension: DimensionInput; onChange: (d: Partial<DimensionInput>) => void; allowedUnits?: MeasureUnit[] }` and render a compact group with a `CalcInput` for the numeric value and an Ant Design `Select` for the unit, defaulting `allowedUnits` to `['ft', 'in', 'm', 'cm']`
+- [x] In `DimensionField.tsx`, call `onChange({ value: v })` on `CalcInput` change and `onChange({ unit: u })` on `Select` change
+- [x] Create `src/renderer/src/components/estimate/ShapeInputRow.tsx`: accepts props for `areaId: string`, `sub: ConcreteSubSection`, the store's `updateConcreteSubSection` and `removeConcreteSubSection` actions
+- [x] In `ShapeInputRow.tsx`, render a label text input that calls `updateConcreteSubSection(areaId, sub.id, { label: v })`
+- [x] In `ShapeInputRow.tsx`, render an Ant Design `Select` for `sub.shapeType` populated from `SHAPE_LABELS`; on change, call `updateConcreteSubSection(areaId, sub.id, { shapeType: newType })`
+- [x] In `ShapeInputRow.tsx`, render one `DimensionField` per key in `sub.inputs` using `SHAPE_FIELD_LABELS[sub.shapeType]` for labels; for the `steps` field of `StairsInputs` (plain number, no unit), render a plain integer `InputNumber` instead of a `DimensionField`; on change, call `updateConcreteSubSection(areaId, sub.id, { inputs: { ...sub.inputs, [key]: { ...currentDim, ...partial } } })`
+- [x] In `ShapeInputRow.tsx`, render a quantity `InputNumber` (integer, min 1) that calls `updateConcreteSubSection(areaId, sub.id, { quantity: v })`
+- [x] In `ShapeInputRow.tsx`, render a read-only `CalcInput` displaying `sub.yards` (volume in yd³) and a delete button that calls `removeConcreteSubSection(areaId, sub.id)`
+- [x] In `src/renderer/src/components/estimate/ConcreteSection.tsx`, remove all static column headers (`Length / Width / Thickness / Total SqFt`) and the fixed `<CalcInput>` bindings for the top-level `length`, `width`, `thickness` fields
+- [x] In `ConcreteSection.tsx`, replace the sub-section map with `subSections.map(sub => <ShapeInputRow key={sub.id} areaId={areaId} sub={sub} ... />)`
+- [x] In `ConcreteSection.tsx`, add a `wastePercent` `CalcInput` in the totals row bound to `concrete.wastePercent`, calling `setConcrete(areaId, { wastePercent: v })` on change, with `min=0`, `max=50`, `step=1`, `precision=0`, and a `%` suffix
+- [x] Build and syntax check — run `npm run build` and verify no errors
+- [x] Commit — commit all changes for this feature
 
 ---
 
