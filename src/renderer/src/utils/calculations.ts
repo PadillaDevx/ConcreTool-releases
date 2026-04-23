@@ -1,8 +1,72 @@
+import { convertToFeet } from './units'
+import type {
+    DimensionInput,
+    RectangularInputs,
+    CircularInputs,
+    TubeInputs,
+    StairsInputs,
+    CurbInputs,
+    ConcreteSubSection,
+} from '../types/estimate'
+
 // ─── Pure calculation functions ───────────────────────────────────────────────
 // All inputs in US/Imperial units (feet, inches, yards).
 // Rounded to 2 decimal places throughout.
 
 const round2 = (n: number): number => Math.round(n * 100) / 100
+
+// ─── Shape volume helpers ─────────────────────────────────────────────────────
+
+const toFt = (d: DimensionInput): number => convertToFeet(d.value, d.unit)
+
+/** Returns volume in cubic feet (ft³) */
+export const calcVolumeRectangular = (inputs: RectangularInputs): number =>
+    toFt(inputs.length) * toFt(inputs.width) * toFt(inputs.thickness)
+
+/** Returns volume in cubic feet (ft³) */
+export const calcVolumeCircular = (inputs: CircularInputs): number => {
+    const r = toFt(inputs.diameter) / 2
+    return Math.PI * r * r * toFt(inputs.height)
+}
+
+/** Returns volume in cubic feet (ft³) */
+export const calcVolumeTube = (inputs: TubeInputs): number => {
+    const ro = toFt(inputs.outerDiameter) / 2
+    const ri = toFt(inputs.innerDiameter) / 2
+    return Math.PI * (ro * ro - ri * ri) * toFt(inputs.height)
+}
+
+/** Returns volume in cubic feet (ft³) */
+export const calcVolumeStairs = (inputs: StairsInputs): number =>
+    inputs.steps * toFt(inputs.run) * toFt(inputs.rise) * toFt(inputs.width)
+
+/** Returns volume in cubic feet (ft³) */
+export const calcVolumeCurb = (inputs: CurbInputs): number => {
+    const length = toFt(inputs.length)
+    const curbVol = length * toFt(inputs.curbHeight) * toFt(inputs.curbWidth)
+    const gutterVol = length * toFt(inputs.gutterWidth) * toFt(inputs.gutterDepth)
+    return curbVol + gutterVol
+}
+
+/** Dispatches to the correct shape calculator and multiplies by quantity */
+export const calcVolumeByShape = (sub: ConcreteSubSection): number => {
+    const qty = sub.quantity ?? 1
+    switch (sub.shapeType) {
+        case 'rectangular': return calcVolumeRectangular(sub.inputs as RectangularInputs) * qty
+        case 'circular':    return calcVolumeCircular(sub.inputs as CircularInputs) * qty
+        case 'tube':        return calcVolumeTube(sub.inputs as TubeInputs) * qty
+        case 'stairs':      return calcVolumeStairs(sub.inputs as StairsInputs) * qty
+        case 'curb':        return calcVolumeCurb(sub.inputs as CurbInputs) * qty
+        default:            return 0
+    }
+}
+
+/** Convert cubic feet to cubic yards */
+export const ft3ToYd3 = (ft3: number): number => round2(ft3 / 27)
+
+/** Apply waste percentage to a yd³ value */
+export const applyWaste = (yd3: number, wastePercent: number): number =>
+    round2(yd3 * (1 + (wastePercent || 0) / 100))
 
 // ─── Concrete ─────────────────────────────────────────────────────────────────
 

@@ -63,20 +63,20 @@ Extend `units.ts` with two new exported conversion functions that normalize any 
 
 Add all shape-specific volume functions and helper converters to `calculations.ts`. All new functions are pure (no side effects) and operate on already-typed inputs from `types/estimate.ts`.
 
-- [ ] In `src/renderer/src/utils/calculations.ts`, import `convertToFeet` from `../utils/units` and import the five shape input bag types (`RectangularInputs`, `CircularInputs`, `TubeInputs`, `StairsInputs`, `CurbInputs`) plus `ConcreteSubSection` from `../types/estimate`
-- [ ] Add private helper `const toFt = (d: DimensionInput): number => convertToFeet(d.value, d.unit)` at the top of the new section
-- [ ] Add `export const calcVolumeRectangular = (inputs: RectangularInputs): number` — computes `toFt(length) * toFt(width) * toFt(thickness)`, wrapped in `round2`
-- [ ] Add `export const calcVolumeCircular = (inputs: CircularInputs): number` — computes `Math.PI * (toFt(diameter) / 2)^2 * toFt(height)`, wrapped in `round2`
-- [ ] Add `export const calcVolumeTube = (inputs: TubeInputs): number` — computes `Math.PI * ((toFt(outerDiameter)/2)^2 - (toFt(innerDiameter)/2)^2) * toFt(height)`, wrapped in `round2`
-- [ ] Add `export const calcVolumeStairs = (inputs: StairsInputs): number` — computes `inputs.steps * toFt(run) * toFt(rise) * toFt(width)`, wrapped in `round2`
-- [ ] Add `export const calcVolumeCurb = (inputs: CurbInputs): number` — computes `curbVol + gutterVol` where `curbVol = toFt(length) * toFt(curbWidth) * toFt(curbHeight)` and `gutterVol = toFt(length) * toFt(gutterWidth) * toFt(gutterDepth)`, wrapped in `round2`
-- [ ] Add `export const calcVolumeByShape = (sub: ConcreteSubSection): number` — switch dispatcher over `sub.shapeType` calling the corresponding calc function, then multiplies by `sub.quantity ?? 1` and wraps in `round2`
-- [ ] Add `export const ft3ToYd3 = (ft3: number): number => round2(ft3 / 27)`
-- [ ] Add `export const applyWaste = (yd3: number, wastePercent: number): number => round2(yd3 * (1 + (wastePercent || 0) / 100))`
-- [ ] Verify `calcTotalSqFt` and `calcTotalYards` are **not removed** — they are still used for demolition and labor calculations
-- [ ] Confirm `round2` is defined once at the top of `calculations.ts` and not duplicated elsewhere
-- [ ] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] In `src/renderer/src/utils/calculations.ts`, import `convertToFeet` from `../utils/units` and import the five shape input bag types (`RectangularInputs`, `CircularInputs`, `TubeInputs`, `StairsInputs`, `CurbInputs`) plus `ConcreteSubSection` from `../types/estimate`
+- [x] Add private helper `const toFt = (d: DimensionInput): number => convertToFeet(d.value, d.unit)` at the top of the new section
+- [x] Add `export const calcVolumeRectangular = (inputs: RectangularInputs): number` — computes `toFt(length) * toFt(width) * toFt(thickness)`, wrapped in `round2`
+- [x] Add `export const calcVolumeCircular = (inputs: CircularInputs): number` — computes `Math.PI * (toFt(diameter) / 2)^2 * toFt(height)`, wrapped in `round2`
+- [x] Add `export const calcVolumeTube = (inputs: TubeInputs): number` — computes `Math.PI * ((toFt(outerDiameter)/2)^2 - (toFt(innerDiameter)/2)^2) * toFt(height)`, wrapped in `round2`
+- [x] Add `export const calcVolumeStairs = (inputs: StairsInputs): number` — computes `inputs.steps * toFt(run) * toFt(rise) * toFt(width)`, wrapped in `round2`
+- [x] Add `export const calcVolumeCurb = (inputs: CurbInputs): number` — computes `curbVol + gutterVol` where `curbVol = toFt(length) * toFt(curbWidth) * toFt(curbHeight)` and `gutterVol = toFt(length) * toFt(gutterWidth) * toFt(gutterDepth)`, wrapped in `round2`
+- [x] Add `export const calcVolumeByShape = (sub: ConcreteSubSection): number` — switch dispatcher over `sub.shapeType` calling the corresponding calc function, then multiplies by `sub.quantity ?? 1` and wraps in `round2`
+- [x] Add `export const ft3ToYd3 = (ft3: number): number => round2(ft3 / 27)`
+- [x] Add `export const applyWaste = (yd3: number, wastePercent: number): number => round2(yd3 * (1 + (wastePercent || 0) / 100))`
+- [x] Verify `calcTotalSqFt` and `calcTotalYards` are **not removed** — they are still used for demolition and labor calculations
+- [x] Confirm `round2` is defined once at the top of `calculations.ts` and not duplicated elsewhere
+- [x] Build and syntax check — run `npm run build` and verify no errors
+- [x] Commit — commit all changes for this feature
 
 ---
 
