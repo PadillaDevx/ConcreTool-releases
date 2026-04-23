@@ -39,11 +39,22 @@ export interface ConcreteSection {
     laborTotal: number
 }
 
+export interface DemolitionSubSection {
+    id: string
+    label: string
+    length: number        // feet
+    width: number         // feet
+    // Calculated:
+    sqFt: number
+}
+
 export interface DemolitionSection {
     enabled: boolean
+    subSections: DemolitionSubSection[]
+    pricePerSqFt: number
+    // Legacy (kept for backward compat):
     length: number
     width: number
-    pricePerSqFt: number
     // Calculated:
     totalSqFt: number
     demolitionTotal: number
@@ -191,9 +202,18 @@ export const defaultConcreteSection = (): ConcreteSection => ({
 
 export const defaultDemolitionSection = (): DemolitionSection => ({
     enabled: false,
+    subSections: [
+        {
+            id: crypto.randomUUID(),
+            label: 'Section 1',
+            length: 0,
+            width: 0,
+            sqFt: 0
+        }
+    ],
+    pricePerSqFt: 0,
     length: 0,
     width: 0,
-    pricePerSqFt: 0,
     totalSqFt: 0,
     demolitionTotal: 0
 })

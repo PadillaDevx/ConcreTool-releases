@@ -125,22 +125,33 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
                 <>
                     <Text style={s.sectionTitle}>{isES ? 'Concreto' : 'Concrete'}</Text>
                     <View style={s.table}>
-                        <View style={s.tableHeader}>
-                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Item' : 'Item'}</Text>
-                            <Text style={[s.colHeaderText, { width: '70%' }, s.colRight]}>{isES ? 'Valor' : 'Value'}</Text>
+                        {/* Sub-sections table */}
+                        {c.subSections && c.subSections.length > 0 && (
+                            <>
+                                <View style={s.tableHeader}>
+                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? 'Sección' : 'Section'}</Text>
+                                    <Text style={[s.colHeaderText, s.w20]}>{isES ? `L × A (${lenLabel})` : `L × W (${lenLabel})`}</Text>
+                                    <Text style={[s.colHeaderText, s.w20]}>{isES ? `Espesor (${thkLabel})` : `Thickness (${thkLabel})`}</Text>
+                                    <Text style={[s.colHeaderText, s.w20, s.colRight]}>{isES ? `Área (${areaLabel})` : `Area (${areaLabel})`}</Text>
+                                    <Text style={[s.colHeaderText, s.w15, s.colRight]}>{isES ? 'yd³' : 'yd³'}</Text>
+                                </View>
+                                {c.subSections.map((sub, i) => (
+                                    <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                        <Text style={[s.colText, s.w25]}>{sub.label}</Text>
+                                        <Text style={[s.colText, s.w20]}>{dispLen(sub.length)} × {dispLen(sub.width)}</Text>
+                                        <Text style={[s.colText, s.w20]}>{dispThk(sub.thickness)}</Text>
+                                        <Text style={[s.colText, s.w20, s.colRight]}>{dispArea(sub.sqFt)}</Text>
+                                        <Text style={[s.colText, s.w15, s.colRight]}>{dispVol(sub.yards)}</Text>
+                                    </View>
+                                ))}
+                            </>
+                        )}
+                        {/* Totals row */}
+                        <View style={[s.subtotalRow, { paddingTop: 3 }]}>
+                            <Text style={s.subtotalLabel}>{isES ? 'Total yardas' : 'Total yards'}: {dispVol(c.totalYards)} {isMetric ? 'm³' : 'yd³'}</Text>
+                            <Text style={s.subtotalLabel}>{isES ? 'Área total' : 'Total area'}: {dispArea(c.totalSqFt)} {areaLabel}</Text>
+                            <Text style={s.subtotalValue}>{isES ? 'Mano de obra' : 'Labor'}: {fmt(isClient ? c.laborTotal + h.helpersTotal : c.laborTotal)}</Text>
                         </View>
-                        {[
-                            [isES ? 'Dimensiones' : 'Dimensions', `${dispLen(c.length)} × ${dispLen(c.width)} ${lenLabel}`],
-                            [isES ? 'Área total' : 'Total area', `${dispArea(c.totalSqFt)} ${areaLabel}`],
-                            [isES ? 'Espesor' : 'Thickness', `${dispThk(c.thickness)} ${thkLabel}`],
-                            [isES ? 'Total yardas' : 'Total yards', `${dispVol(c.totalYards)} ${isMetric ? 'm³' : 'yd³'}`],
-                            [isES ? 'Mano de obra' : 'Labor', fmt(isClient ? c.laborTotal + h.helpersTotal : c.laborTotal)]
-                        ].map(([label, value], i) => (
-                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
-                                <Text style={[s.colText, s.w30]}>{label}</Text>
-                                <Text style={[s.colText, { width: '70%' }, s.colRight]}>{value}</Text>
-                            </View>
-                        ))}
                     </View>
                 </>
             )}
@@ -184,16 +195,43 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
                         <>
                             <Text style={s.sectionTitle}>{isES ? 'Demolición' : 'Demolition'}</Text>
                             <View style={s.table}>
-                                <View style={s.tableHeader}>
-                                    <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Área' : 'Area'}</Text>
-                                    <Text style={[s.colHeaderText, s.w25]}>{isES ? `Precio/${areaLabel}` : `Price/${areaLabel}`}</Text>
-                                    <Text style={[s.colHeaderText, { width: '45%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
-                                </View>
-                                <View style={s.tableRow}>
-                                    <Text style={[s.colText, s.w30]}>{dispArea(d.totalSqFt)} {areaLabel}</Text>
-                                    <Text style={[s.colText, s.w25]}>{fmt(d.pricePerSqFt)}</Text>
-                                    <Text style={[s.colText, { width: '45%' }, s.colRight]}>{fmt(d.demolitionTotal)}</Text>
-                                </View>
+                                {d.subSections && d.subSections.length > 0 ? (
+                                    <>
+                                        <View style={s.tableHeader}>
+                                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Sección' : 'Section'}</Text>
+                                            <Text style={[s.colHeaderText, s.w20]}>{isES ? `L × A (${lenLabel})` : `L × W (${lenLabel})`}</Text>
+                                            <Text style={[s.colHeaderText, s.w20, s.colRight]}>{isES ? `Área (${areaLabel})` : `Area (${areaLabel})`}</Text>
+                                            <Text style={[s.colHeaderText, s.w15]}>{isES ? `Precio/${areaLabel}` : `Price/${areaLabel}`}</Text>
+                                            <Text style={[s.colHeaderText, s.w15, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                        </View>
+                                        {d.subSections.map((sub, i) => (
+                                            <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                                <Text style={[s.colText, s.w30]}>{sub.label}</Text>
+                                                <Text style={[s.colText, s.w20]}>{dispLen(sub.length)} × {dispLen(sub.width)}</Text>
+                                                <Text style={[s.colText, s.w20, s.colRight]}>{dispArea(sub.sqFt)} {areaLabel}</Text>
+                                                <Text style={[s.colText, s.w15]}>{fmt(d.pricePerSqFt)}</Text>
+                                                <Text style={[s.colText, s.w15, s.colRight]}>{fmt(sub.sqFt * d.pricePerSqFt)}</Text>
+                                            </View>
+                                        ))}
+                                        <View style={[s.subtotalRow, { paddingTop: 3 }]}>
+                                            <Text style={s.subtotalLabel}>{isES ? 'Área total' : 'Total area'}: {dispArea(d.totalSqFt)} {areaLabel}</Text>
+                                            <Text style={s.subtotalValue}>{fmt(d.demolitionTotal)}</Text>
+                                        </View>
+                                    </>
+                                ) : (
+                                    <>
+                                        <View style={s.tableHeader}>
+                                            <Text style={[s.colHeaderText, s.w30]}>{isES ? 'Área' : 'Area'}</Text>
+                                            <Text style={[s.colHeaderText, s.w25]}>{isES ? `Precio/${areaLabel}` : `Price/${areaLabel}`}</Text>
+                                            <Text style={[s.colHeaderText, { width: '45%' }, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
+                                        </View>
+                                        <View style={s.tableRow}>
+                                            <Text style={[s.colText, s.w30]}>{dispArea(d.totalSqFt)} {areaLabel}</Text>
+                                            <Text style={[s.colText, s.w25]}>{fmt(d.pricePerSqFt)}</Text>
+                                            <Text style={[s.colText, { width: '45%' }, s.colRight]}>{fmt(d.demolitionTotal)}</Text>
+                                        </View>
+                                    </>
+                                )}
                             </View>
                         </>
                     )}

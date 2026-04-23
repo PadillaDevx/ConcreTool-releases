@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, Row, Col, Button, Input, Divider } from 'antd'
+import { Form, Row, Col, Button, Input, Divider, Switch, Tooltip } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
@@ -176,10 +176,30 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                         </Form.Item>
                     </Col>
                     <Col span={6}>
-                        <Form.Item label={`${t('concrete.totalYards')} (${volumeLabel()})`}>
+                        <Form.Item
+                            label={
+                                <span className="flex items-center gap-2">
+                                    {`${t('concrete.totalYards')} (${volumeLabel()})`}
+                                    <Tooltip title={t('concrete.useManualYards')}>
+                                        <Switch
+                                            size="small"
+                                            checked={concrete.useManualYards}
+                                            onChange={(v) => setConcrete(areaId, { useManualYards: v })}
+                                        />
+                                    </Tooltip>
+                                </span>
+                            }
+                        >
                             <CalcInput
-                                value={displayVolume(concrete.totalYards)}
-                                readOnly
+                                value={concrete.useManualYards
+                                    ? displayVolume(concrete.manualYards)
+                                    : displayVolume(concrete.totalYards)
+                                }
+                                readOnly={!concrete.useManualYards}
+                                onChange={(v) => setConcrete(areaId, { manualYards: (v as number) ?? 0 })}
+                                min={0}
+                                step={0.25}
+                                precision={2}
                                 suffix={<UnitLabel type="volume" />}
                             />
                         </Form.Item>
