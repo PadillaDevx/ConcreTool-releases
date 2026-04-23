@@ -12,28 +12,82 @@ export type ProjectType =
 export type EstimateStatus = 'draft' | 'pending' | 'sent' | 'approved' | 'rejected' | 'expired'
 export type Currency = 'USD' | 'MXN'
 export type UnitSystem = 'imperial' | 'metric'
+export type ShapeType = 'rectangular' | 'circular' | 'tube' | 'stairs' | 'curb'
+export type MeasureUnit = 'ft' | 'in' | 'm' | 'cm'
+
+export interface DimensionInput {
+    value: number
+    unit: MeasureUnit
+}
+
+// ─── Shape-specific input bags ────────────────────────────────────────────────
+export interface RectangularInputs {
+    length: DimensionInput
+    width: DimensionInput
+    thickness: DimensionInput
+}
+
+export interface CircularInputs {
+    diameter: DimensionInput
+    height: DimensionInput
+}
+
+export interface TubeInputs {
+    outerDiameter: DimensionInput
+    innerDiameter: DimensionInput
+    height: DimensionInput
+}
+
+export interface StairsInputs {
+    steps: number             // integer count (no unit)
+    run: DimensionInput       // horizontal depth per step
+    rise: DimensionInput      // vertical height per step
+    width: DimensionInput     // staircase width
+}
+
+export interface CurbInputs {
+    length: DimensionInput
+    curbHeight: DimensionInput
+    curbWidth: DimensionInput
+    gutterWidth: DimensionInput
+    gutterDepth: DimensionInput
+}
+
+export type AnyShapeInputs =
+    | RectangularInputs
+    | CircularInputs
+    | TubeInputs
+    | StairsInputs
+    | CurbInputs
 
 // ─── Section interfaces ───────────────────────────────────────────────────────
 export interface ConcreteSubSection {
     id: string
     label: string
-    length: number        // feet
-    width: number         // feet
-    thickness: number     // inches
-    // Calculated:
-    sqFt: number
-    yards: number
+    shapeType: ShapeType
+    inputs: AnyShapeInputs
+    quantity: number
+    volumeFt3: number          // calculated: raw shape volume × quantity
+    yards: number              // calculated: volumeFt3 / 27
+    // ── Legacy backward-compat fields (optional) ──
+    length?: number
+    width?: number
+    thickness?: number
+    sqFt?: number
 }
 
 export interface ConcreteSection {
-    length: number        // feet (legacy — kept for backward compat)
-    width: number         // feet (legacy)
-    thickness: number     // inches (legacy)
-    pricePerSqFt: number  // labor rate
+    // Legacy top-level fields (kept for migration; undefined on new records)
+    length: number
+    width: number
+    thickness: number
+    pricePerSqFt: number
     useManualYards: boolean
     manualYards: number
+    wastePercent: number
     subSections: ConcreteSubSection[]
-    // Calculated (read-only):
+    // Calculated:
+    totalVolumeFt3: number
     totalSqFt: number
     totalYards: number
     laborTotal: number
@@ -177,6 +231,37 @@ export interface EstimateRow {
 }
 
 // ─── Default section factories ────────────────────────────────────────────────
+export const defaultDimensionInput = (value = 0, unit: MeasureUnit = 'ft'): DimensionInput => ({
+    value,
+    unit
+})
+
+export const defaultRectangularInputs = (): RectangularInputs => ({
+    length: defaultDimensionInput(0, 'ft'),
+    width: defaultDimensionInput(0, 'ft'),
+    thickness: defaultDimensionInput(4, 'in')
+})
+
+export const defaultInputsForShape = (shape: ShapeType): AnyShapeInputs => {
+    switch (shape) {
+        case 'rectangular': return defaultRectangularInputs()
+        case 'circular': return { diameter: defaultDimensionInput(0, 'ft'), height: defaultDimensionInput(4, 'in') }
+        case 'tube': return { outerDiameter: defaultDimensionInput(0, 'ft'), innerDiameter: defaultDimensionInput(0, 'ft'), height: defaultDimensionInput(0, 'ft') }
+        case 'stairs': return { steps: 1, run: defaultDimensionInput(1, 'ft'), rise: defaultDimensionInput(7, 'in'), width: defaultDimensionInput(3, 'ft') }
+        case 'curb': return { length: defaultDimensionInput(0, 'ft'), curbHeight: defaultDimensionInput(6, 'in'), curbWidth: defaultDimensionInput(6, 'in'), gutterWidth: defaultDimensionInput(12, 'in'), gutterDepth: defaultDimensionInput(4, 'in') }
+    }
+}
+
+export const defaultConcreteSubSection = (n = 1): ConcreteSubSection => ({
+    id: crypto.randomUUID(),
+    label: `Section ${n}`,
+    shapeType: 'rectangular',
+    inputs: defaultRectangularInputs(),
+    quantity: 1,
+    volumeFt3: 0,
+    yards: 0
+})
+
 export const defaultConcreteSection = (): ConcreteSection => ({
     length: 0,
     width: 0,
@@ -184,17 +269,9 @@ export const defaultConcreteSection = (): ConcreteSection => ({
     pricePerSqFt: 0,
     useManualYards: false,
     manualYards: 0,
-    subSections: [
-        {
-            id: crypto.randomUUID(),
-            label: 'Section 1',
-            length: 0,
-            width: 0,
-            thickness: 4,
-            sqFt: 0,
-            yards: 0
-        }
-    ],
+    wastePercent: 0,
+    subSections: [defaultConcreteSubSection(1)],
+    totalVolumeFt3: 0,
     totalSqFt: 0,
     totalYards: 0,
     laborTotal: 0
