@@ -1,4 +1,4 @@
-import type { ProjectType, EstimateStatus } from '../types/estimate'
+import type { ProjectType, EstimateStatus, ShapeType } from '../types/estimate'
 
 /** All available project types (for selects and filters) */
 export const PROJECT_TYPES: ProjectType[] = [
@@ -66,3 +66,21 @@ export const COUNTRIES = [
     { value: 'US', label: 'United States' },
     { value: 'MX', label: 'México' }
 ]
+
+/** Display labels for each concrete shape type */
+export const SHAPE_LABELS: Record<ShapeType, string> = {
+    rectangular: 'Rectangular',
+    circular: 'Circular',
+    tube: 'Tube / Pier',
+    stairs: 'Stairs',
+    curb: 'Curb & Gutter',
+}
+
+/** Display labels for each input field per shape type */
+export const SHAPE_FIELD_LABELS: Record<ShapeType, Record<string, string>> = {
+    rectangular: { length: 'Length', width: 'Width', thickness: 'Thickness' },
+    circular: { diameter: 'Diameter', height: 'Height / Depth' },
+    tube: { outerDiameter: 'Outer Ø', innerDiameter: 'Inner Ø', height: 'Height' },
+    stairs: { steps: 'Steps', run: 'Run', rise: 'Rise', width: 'Width' },
+    curb: { length: 'Length', curbHeight: 'Curb H', curbWidth: 'Curb W', gutterWidth: 'Gutter W', gutterDepth: 'Gutter D' },
+}
