@@ -12,26 +12,31 @@ import type {
     GravelSection,
     HelpersSection,
     ConcretePriceSection,
-    MaterialItem
+    MaterialItem,
+    RectangularInputs
 } from '../types/estimate'
 import {
     defaultEstimate,
-    defaultServiceArea
+    defaultServiceArea,
+    defaultConcreteSubSection,
+    defaultInputsForShape
 } from '../types/estimate'
 import { useSettingsStore } from './settingsStore'
 import {
     calcTotalSqFt,
-    calcTotalYards,
     calcLaborConcrete,
-    calcDemolition,
     calcMaterialsTotal,
     calcLineTotal,
     calcRebarTotal,
     calcGravelTotal,
     calcHelpersTotal,
     calcConcretePrice,
-    calcGrandTotal
+    calcGrandTotal,
+    calcVolumeByShape,
+    ft3ToYd3,
+    applyWaste
 } from '../utils/calculations'
+import { convertToFeet } from '../utils/units'
 
 // ─── State shape ──────────────────────────────────────────────────────────────
 interface EstimateState {
@@ -85,31 +90,52 @@ function recalcArea(area: ServiceArea): ServiceArea {
         area.concrete.subSections = [{
             id: 'legacy-0',
             label: 'Section 1',
-            length: area.concrete.length ?? 0,
-            width: area.concrete.width ?? 0,
-            thickness: area.concrete.thickness ?? 4,
-            sqFt: 0,
+            shapeType: 'rectangular',
+            inputs: {
+                length:    { value: area.concrete.length ?? 0, unit: 'ft' },
+                width:     { value: area.concrete.width  ?? 0, unit: 'ft' },
+                thickness: { value: area.concrete.thickness ?? 4, unit: 'in' },
+            },
+            quantity: 1,
+            volumeFt3: 0,
             yards: 0
         }]
     }
 
     // Calculate per sub-section then sum
+    let totalVolumeFt3 = 0
     let totalSqFt = 0
-    let totalCalcYards = 0
     for (const sub of area.concrete.subSections) {
-        sub.sqFt = calcTotalSqFt(sub.length, sub.width)
-        sub.yards = calcTotalYards(sub.sqFt, sub.thickness)
-        totalSqFt += sub.sqFt
-        totalCalcYards += sub.yards
+        // Migrate legacy records that predate the shape system
+        if (!sub.shapeType) {
+            sub.shapeType = 'rectangular'
+            sub.inputs = {
+                length:    { value: sub.length ?? 0, unit: 'ft' },
+                width:     { value: sub.width  ?? 0, unit: 'ft' },
+                thickness: { value: sub.thickness ?? 4, unit: 'in' },
+            }
+            sub.quantity = 1
+        }
+        sub.volumeFt3 = calcVolumeByShape(sub)
+        sub.yards     = ft3ToYd3(sub.volumeFt3)
+        totalVolumeFt3 += sub.volumeFt3
+        // Accumulate sqFt only for rectangular subs (for labor)
+        if (sub.shapeType === 'rectangular') {
+            const inp = sub.inputs as RectangularInputs
+            totalSqFt += calcTotalSqFt(
+                convertToFeet(inp.length.value, inp.length.unit),
+                convertToFeet(inp.width.value,  inp.width.unit)
+            )
+        }
     }
-    totalSqFt = Math.round(totalSqFt * 100) / 100
-    totalCalcYards = Math.round(totalCalcYards * 100) / 100
+    const totalCalcYards = applyWaste(ft3ToYd3(totalVolumeFt3), area.concrete.wastePercent ?? 0)
 
     const yards = area.concrete.useManualYards && area.concrete.manualYards > 0
         ? area.concrete.manualYards
         : totalCalcYards
     const labor = calcLaborConcrete(area.concrete.pricePerSqFt, totalSqFt)
-    area.concrete.totalSqFt = totalSqFt
+    area.concrete.totalVolumeFt3 = Math.round(totalVolumeFt3 * 100) / 100
+    area.concrete.totalSqFt = Math.round(totalSqFt * 100) / 100
     area.concrete.totalYards = yards
     area.concrete.laborTotal = labor
 
@@ -156,10 +182,9 @@ function recalcArea(area: ServiceArea): ServiceArea {
     // Helpers
     area.helpers.helpersTotal = calcHelpersTotal(area.helpers.helpers, area.helpers.gas)
 
-    // Concrete price (uses yards +20% from concrete section)
-    area.concretePrice.totalYards = yards
-    const yardsPlus20 = Math.ceil(yards * 1.2 * 100) / 100
-    area.concretePrice.concreteTotal = calcConcretePrice(yardsPlus20, area.concretePrice.pricePerYard)
+    // Concrete price
+    area.concretePrice.totalYards = area.concrete.totalYards
+    area.concretePrice.concreteTotal = calcConcretePrice(area.concrete.totalYards, area.concretePrice.pricePerYard)
 
     // Area subtotal
     area.areaSubtotal = calcGrandTotal({
@@ -303,21 +328,19 @@ export const useEstimateStore = create<EstimateState & EstimateActions>()(
         addConcreteSubSection: (areaId) =>
             set((s) => withAreaUpdate(s, areaId, (a) => {
                 const n = a.concrete.subSections.length + 1
-                a.concrete.subSections.push({
-                    id: crypto.randomUUID(),
-                    label: `Section ${n}`,
-                    length: 0,
-                    width: 0,
-                    thickness: 4,
-                    sqFt: 0,
-                    yards: 0
-                })
+                a.concrete.subSections.push(defaultConcreteSubSection(n))
             })),
 
         updateConcreteSubSection: (areaId, subId, data) =>
             set((s) => withAreaUpdate(s, areaId, (a) => {
                 const sub = a.concrete.subSections.find((ss: { id: string }) => ss.id === subId)
-                if (sub) Object.assign(sub, data)
+                if (!sub) return
+                if (data.shapeType && data.shapeType !== sub.shapeType) {
+                    sub.shapeType = data.shapeType
+                    sub.inputs = defaultInputsForShape(data.shapeType)
+                } else {
+                    Object.assign(sub, data)
+                }
             })),
 
         removeConcreteSubSection: (areaId, subId) =>

@@ -84,19 +84,19 @@ Add all shape-specific volume functions and helper converters to `calculations.t
 
 Update `recalcArea()` in `estimateStore.ts` to dispatch volume calculations by shape type, apply the user-controlled `wastePercent`, migrate legacy records on load, and remove the hidden static 20% waste factor.
 
-- [ ] In `src/renderer/src/store/estimateStore.ts`, add imports for `calcVolumeByShape`, `ft3ToYd3`, `applyWaste` from `../utils/calculations`
-- [ ] Add import for `convertToFeet` from `../utils/units`
-- [ ] Add imports for `RectangularInputs`, `defaultConcreteSubSection`, `defaultInputsForShape` from `../types/estimate`
-- [ ] In `recalcArea()`, replace the existing rectangular-only concrete sub-section loop with a new loop that: (a) checks `if (!sub.shapeType)` and migrates legacy records in-place by setting `sub.shapeType = 'rectangular'`, building `sub.inputs` from the legacy `sub.length`, `sub.width`, `sub.thickness` optional fields, and setting `sub.quantity = 1`; (b) calls `sub.volumeFt3 = calcVolumeByShape(sub)`; (c) sets `sub.yards = ft3ToYd3(sub.volumeFt3)`; (d) accumulates `totalVolumeFt3`
-- [ ] In the same loop, accumulate `totalSqFt` only for `shapeType === 'rectangular'` sub-sections using `calcTotalSqFt(convertToFeet(...), convertToFeet(...))` on the rectangular inputs — needed for labor cost
-- [ ] After the loop, compute `totalCalcYards = applyWaste(ft3ToYd3(totalVolumeFt3), area.concrete.wastePercent ?? 0)`
-- [ ] Assign `area.concrete.totalVolumeFt3`, `area.concrete.totalSqFt`, and `area.concrete.totalYards` (using `manualYards` override if `useManualYards` is true)
-- [ ] Remove the `yardsPlus20 = Math.ceil(yards * 1.2 * 100) / 100` line and update `area.concretePrice.concreteTotal` to use `area.concrete.totalYards` directly via `calcConcretePrice(area.concrete.totalYards, area.concretePrice.pricePerYard)`
-- [ ] Update `addConcreteSubSection` action to call `defaultConcreteSubSection(n)` instead of manually constructing the object inline
-- [ ] Update `updateConcreteSubSection` action: when `data.shapeType` is provided and differs from the current `sub.shapeType`, set `sub.shapeType = data.shapeType` and reset `sub.inputs = defaultInputsForShape(data.shapeType)` before applying any other changes; otherwise apply `Object.assign(sub, data)` as before
-- [ ] Remove any now-unused imports from `estimateStore.ts` (e.g., `calcTotalYards` if no longer called directly in the store)
-- [ ] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] In `src/renderer/src/store/estimateStore.ts`, add imports for `calcVolumeByShape`, `ft3ToYd3`, `applyWaste` from `../utils/calculations`
+- [x] Add import for `convertToFeet` from `../utils/units`
+- [x] Add imports for `RectangularInputs`, `defaultConcreteSubSection`, `defaultInputsForShape` from `../types/estimate`
+- [x] In `recalcArea()`, replace the existing rectangular-only concrete sub-section loop with a new loop that: (a) checks `if (!sub.shapeType)` and migrates legacy records in-place by setting `sub.shapeType = 'rectangular'`, building `sub.inputs` from the legacy `sub.length`, `sub.width`, `sub.thickness` optional fields, and setting `sub.quantity = 1`; (b) calls `sub.volumeFt3 = calcVolumeByShape(sub)`; (c) sets `sub.yards = ft3ToYd3(sub.volumeFt3)`; (d) accumulates `totalVolumeFt3`
+- [x] In the same loop, accumulate `totalSqFt` only for `shapeType === 'rectangular'` sub-sections using `calcTotalSqFt(convertToFeet(...), convertToFeet(...))` on the rectangular inputs — needed for labor cost
+- [x] After the loop, compute `totalCalcYards = applyWaste(ft3ToYd3(totalVolumeFt3), area.concrete.wastePercent ?? 0)`
+- [x] Assign `area.concrete.totalVolumeFt3`, `area.concrete.totalSqFt`, and `area.concrete.totalYards` (using `manualYards` override if `useManualYards` is true)
+- [x] Remove the `yardsPlus20 = Math.ceil(yards * 1.2 * 100) / 100` line and update `area.concretePrice.concreteTotal` to use `area.concrete.totalYards` directly via `calcConcretePrice(area.concrete.totalYards, area.concretePrice.pricePerYard)`
+- [x] Update `addConcreteSubSection` action to call `defaultConcreteSubSection(n)` instead of manually constructing the object inline
+- [x] Update `updateConcreteSubSection` action: when `data.shapeType` is provided and differs from the current `sub.shapeType`, set `sub.shapeType = data.shapeType` and reset `sub.inputs = defaultInputsForShape(data.shapeType)` before applying any other changes; otherwise apply `Object.assign(sub, data)` as before
+- [x] Remove any now-unused imports from `estimateStore.ts` (e.g., `calcTotalYards` if no longer called directly in the store)
+- [x] Build and syntax check — run `npm run build` and verify no errors
+- [x] Commit — commit all changes for this feature
 
 ---
 
