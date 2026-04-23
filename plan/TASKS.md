@@ -141,18 +141,18 @@ Add all translation keys required by the new shape types, field labels, and UI c
 
 Full project-wide cleanup of all modified files: remove dead code, consolidate duplicated patterns, ensure single source of truth, and update the README.
 
-- [ ] In `src/renderer/src/components/estimate/ConcreteSection.tsx`, remove unused imports of `lengthFromInput`, `thicknessFromInput` from `utils/units` — these are now handled inside `DimensionField.tsx`
-- [ ] In `ConcreteSection.tsx`, remove the `onSubField` helper function if it still exists — replaced by `DimensionField` callbacks
-- [ ] In `ConcreteSection.tsx`, remove any destructured values from `useUnits()` that are no longer referenced in the JSX after the refactor
-- [ ] In `src/renderer/src/utils/units.ts`, check if `areaFromInput` is referenced anywhere in the codebase using a project-wide search; if unused, delete it
-- [ ] In `src/renderer/src/utils/units.ts`, ensure `MeasureUnit` is the single source of truth — if it is defined in `types/estimate.ts` and re-exported from `units.ts`, keep one canonical definition and have the other file re-export it; remove the duplicate declaration
-- [ ] In `src/renderer/src/utils/calculations.ts`, verify that `calcDemolition` is called consistently — if the store or any component inlines the same math (`sqFt * pricePerSqFt`), replace with a call to `calcDemolition`; if `calcDemolition` is the duplicate, remove the inline and use it
-- [ ] In `src/renderer/src/utils/calculations.ts`, confirm `round2` is declared exactly once at the top of the file; search for any duplicate `round2` declarations or redefinitions in other files and remove them
-- [ ] In `src/renderer/src/store/estimateStore.ts`, remove any imports no longer used after the Feature 4 refactor (e.g., `calcTotalYards` if the store no longer calls it directly)
-- [ ] In `src/renderer/src/store/estimateStore.ts`, remove any remaining `console.log` or `console.error` calls not wrapped in a dev-only guard
-- [ ] Search all modified files for unused variables and remove them; pay attention to destructured store state that was consumed only by the old static inputs
-- [ ] In `src/renderer/src/utils/constants.ts`, remove any imports that became unused after adding `SHAPE_LABELS` and `SHAPE_FIELD_LABELS`
-- [ ] In `src/renderer/src/components/estimate/DimensionField.tsx` and `ShapeInputRow.tsx`, remove any imports or variables that are declared but not referenced
-- [ ] Update `README.md`: add a section documenting the multi-geometry concrete calculation system, describing: (a) the five supported shape types and their input fields; (b) the `DimensionInput` model with per-field unit selection; (c) the `wastePercent` field and how it affects `totalYards`; (d) the migration path for legacy estimates without `shapeType`
-- [ ] Build and syntax check — run `npm run build` and verify no errors
-- [ ] Commit — commit all changes for this feature
+- [x] In `src/renderer/src/components/estimate/ConcreteSection.tsx`, remove unused imports of `lengthFromInput`, `thicknessFromInput` from `utils/units` — these are now handled inside `DimensionField.tsx`
+- [x] In `ConcreteSection.tsx`, remove the `onSubField` helper function if it still exists — replaced by `DimensionField` callbacks
+- [x] In `ConcreteSection.tsx`, remove any destructured values from `useUnits()` that are no longer referenced in the JSX after the refactor
+- [x] In `src/renderer/src/utils/units.ts`, check if `areaFromInput` is referenced anywhere in the codebase using a project-wide search; if unused, delete it
+- [x] In `src/renderer/src/utils/units.ts`, ensure `MeasureUnit` is the single source of truth — if it is defined in `types/estimate.ts` and re-exported from `units.ts`, keep one canonical definition and have the other file re-export it; remove the duplicate declaration
+- [x] In `src/renderer/src/utils/calculations.ts`, verify that `calcDemolition` is called consistently — if the store or any component inlines the same math (`sqFt * pricePerSqFt`), replace with a call to `calcDemolition`; if `calcDemolition` is the duplicate, remove the inline and use it
+- [x] In `src/renderer/src/utils/calculations.ts`, confirm `round2` is declared exactly once at the top of the file; search for any duplicate `round2` declarations or redefinitions in other files and remove them
+- [x] In `src/renderer/src/store/estimateStore.ts`, remove any imports no longer used after the Feature 4 refactor (e.g., `calcTotalYards` if the store no longer calls it directly)
+- [x] In `src/renderer/src/store/estimateStore.ts`, remove any remaining `console.log` or `console.error` calls not wrapped in a dev-only guard
+- [x] Search all modified files for unused variables and remove them; pay attention to destructured store state that was consumed only by the old static inputs
+- [x] In `src/renderer/src/utils/constants.ts`, remove any imports that became unused after adding `SHAPE_LABELS` and `SHAPE_FIELD_LABELS`
+- [x] In `src/renderer/src/components/estimate/DimensionField.tsx` and `ShapeInputRow.tsx`, remove any imports or variables that are declared but not referenced
+- [x] Update `README.md`: add a section documenting the multi-geometry concrete calculation system, describing: (a) the five supported shape types and their input fields; (b) the `DimensionInput` model with per-field unit selection; (c) the `wastePercent` field and how it affects `totalYards`; (d) the migration path for legacy estimates without `shapeType`
+- [x] Build and syntax check — run `npm run build` and verify no errors
+- [x] Commit — commit all changes for this feature

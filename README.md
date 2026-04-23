@@ -108,6 +108,53 @@ src/
 | i18n | i18next + react-i18next |
 | Build | electron-vite + electron-builder |
 
+## Concrete Geometry Types
+
+ConcreTool supports five concrete shape types. Each estimate area can contain multiple sub-sections, each with its own shape, dimensions, and quantity multiplier.
+
+| Shape | Input Fields |
+|-------|-------------|
+| **Rectangular** | Length, Width, Thickness |
+| **Circular** | Diameter, Height / Depth |
+| **Tube / Pier** | Outer Diameter, Inner Diameter, Height |
+| **Stairs** | Steps (count), Run, Rise, Width |
+| **Curb & Gutter** | Length, Curb Height, Curb Width, Gutter Width, Gutter Depth |
+
+All volumes are computed in cubic feet (ft³), then converted to cubic yards (yd³) for ordering purposes.
+
+## DimensionInput Model
+
+Every dimension field uses a `DimensionInput` object that stores a numeric value paired with an independent unit:
+
+```ts
+interface DimensionInput {
+  value: number
+  unit: 'ft' | 'in' | 'm' | 'cm'
+}
+```
+
+This allows the user to mix units freely within the same section — for example, entering a slab length in feet while specifying its thickness in inches. All values are converted to feet internally before volume calculation via `convertToFeet(value, unit)`.
+
+## Waste Factor
+
+Each concrete section has a `wastePercent` field (default `0`, range `0–50`). After summing all sub-section volumes, the waste factor is applied:
+
+```
+totalYards = (totalVolumeFt3 / 27) * (1 + wastePercent / 100)
+```
+
+The user can also override `totalYards` with a manual value by toggling the **Manual Yards** switch, useful when the concrete supplier rounds up to full loads.
+
+## Legacy Migration
+
+Estimates saved before the multi-shape geometry system was introduced store a flat `length / width / thickness` on the concrete section. When such an estimate is loaded, `recalcArea()` automatically migrates it in-place:
+
+1. A single `rectangular` sub-section is created from the legacy `length`, `width`, and `thickness` values.
+2. The `shapeType`, `inputs`, and `quantity` fields are populated.
+3. Volume and yard calculations proceed normally.
+
+No data is lost and no manual action is required from the user.
+
 ## Configuration
 
 Settings are managed through the in-app Settings page:

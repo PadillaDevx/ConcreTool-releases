@@ -1,6 +1,7 @@
 import React from 'react'
 import { Row, Col, Input, Select, InputNumber, Button } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { ConcreteSubSection, AnyShapeInputs, DimensionInput, ShapeType } from '../../types/estimate'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useUnits } from '../../hooks/useUnits'
@@ -22,6 +23,7 @@ const isDimensionInput = (val: unknown): val is DimensionInput =>
 const shapeOptions = Object.entries(SHAPE_LABELS).map(([value, label]) => ({ value, label }))
 
 export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowProps) {
+    const { t } = useTranslation()
     const updateConcreteSubSection = useEstimateStore((s) => s.updateConcreteSubSection)
     const removeConcreteSubSection = useEstimateStore((s) => s.removeConcreteSubSection)
     const { displayVolume } = useUnits()
@@ -67,7 +69,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
                     />
                 </Col>
                 <Col span={7}>
-                    <div className="text-xs text-gray-400 mb-1">Shape</div>
+                    <div className="text-xs text-gray-400 mb-1">{t('concrete.shapeType')}</div>
                     <Select
                         value={sub.shapeType}
                         onChange={handleShapeChange}
@@ -77,7 +79,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
                     />
                 </Col>
                 <Col span={3}>
-                    <div className="text-xs text-gray-400 mb-1">Qty</div>
+                    <div className="text-xs text-gray-400 mb-1">{t('concrete.quantity')}</div>
                     <InputNumber
                         value={sub.quantity}
                         min={1}
@@ -91,7 +93,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
                     />
                 </Col>
                 <Col span={5}>
-                    <div className="text-xs text-gray-400 mb-1">Volume</div>
+                    <div className="text-xs text-gray-400 mb-1">{t('concrete.volumeYd3')}</div>
                     <CalcInput
                         value={displayVolume(sub.yards)}
                         readOnly

@@ -158,7 +158,7 @@ function recalcArea(area: ServiceArea): ServiceArea {
         }
         demoTotalSqFt = Math.round(demoTotalSqFt * 100) / 100
         area.demolition.totalSqFt = demoTotalSqFt
-        area.demolition.demolitionTotal = Math.round(demoTotalSqFt * area.demolition.pricePerSqFt * 100) / 100
+        area.demolition.demolitionTotal = calcLineTotal(demoTotalSqFt, area.demolition.pricePerSqFt)
     } else {
         area.demolition.totalSqFt = 0
         area.demolition.demolitionTotal = 0
