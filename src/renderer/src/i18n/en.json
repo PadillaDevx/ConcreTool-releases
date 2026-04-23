@@ -185,7 +185,34 @@
         "manualYards": "Manual Yards",
         "useManualYards": "Override yards manually",
         "add20": "+20%",
-        "laborTotal": "Labor Total"
+        "laborTotal": "Labor Total",
+        "shapeType": "Shape",
+        "quantity": "Qty",
+        "wastePercent": "Waste %",
+        "volumeYd3": "Volume (yd³)",
+        "shapes": {
+            "rectangular": "Rectangular",
+            "circular": "Circular",
+            "tube": "Tube / Pier",
+            "stairs": "Stairs",
+            "curb": "Curb & Gutter"
+        },
+        "fields": {
+            "length": "Length",
+            "width": "Width",
+            "thickness": "Thickness",
+            "diameter": "Diameter",
+            "height": "Height / Depth",
+            "outerDiameter": "Outer Ø",
+            "innerDiameter": "Inner Ø",
+            "steps": "Steps",
+            "run": "Run",
+            "rise": "Rise",
+            "curbHeight": "Curb Height",
+            "curbWidth": "Curb Width",
+            "gutterWidth": "Gutter Width",
+            "gutterDepth": "Gutter Depth"
+        }
     },
     "demolition": {
         "title": "Demolition",

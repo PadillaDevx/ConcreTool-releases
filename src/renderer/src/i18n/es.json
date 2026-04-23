@@ -185,7 +185,34 @@
         "manualYards": "Yardas Manuales",
         "useManualYards": "Sobreescribir yardas manualmente",
         "add20": "+20%",
-        "laborTotal": "Total Labor"
+        "laborTotal": "Total Labor",
+        "shapeType": "Forma",
+        "quantity": "Cant.",
+        "wastePercent": "Desperdicio %",
+        "volumeYd3": "Volumen (yd³)",
+        "shapes": {
+            "rectangular": "Rectangular",
+            "circular": "Circular",
+            "tube": "Tubo / Pilote",
+            "stairs": "Escaleras",
+            "curb": "Bordillo y Cuneta"
+        },
+        "fields": {
+            "length": "Largo",
+            "width": "Ancho",
+            "thickness": "Grosor",
+            "diameter": "Diámetro",
+            "height": "Altura / Profundidad",
+            "outerDiameter": "Ø Exterior",
+            "innerDiameter": "Ø Interior",
+            "steps": "Escalones",
+            "run": "Huella",
+            "rise": "Contrahuella",
+            "curbHeight": "Alt. Bordillo",
+            "curbWidth": "Ancho Bordillo",
+            "gutterWidth": "Ancho Cuneta",
+            "gutterDepth": "Prof. Cuneta"
+        }
     },
     "demolition": {
         "title": "Demolición",
