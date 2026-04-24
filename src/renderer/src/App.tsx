@@ -17,6 +17,7 @@ import { Clients } from './pages/Clients'
 import { Workers } from './pages/Workers'
 import { Templates } from './pages/Templates'
 import { Settings } from './pages/Settings'
+import { useAutoUpdater } from './hooks/useAutoUpdater'
 
 /** Hook: show native Electron context menu on right-click (works with Mac trackpad) */
 function useContextMenu() {
@@ -77,6 +78,9 @@ export default function App() {
 
     // Intercept window close when estimate has unsaved changes
     useCloseGuard()
+
+    // Auto-updater: SweetAlert2 modals for update lifecycle
+    useAutoUpdater()
 
     const isDark = settings.theme === 'dark'
     const antThemeConfig = isDark

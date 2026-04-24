@@ -71,6 +71,17 @@ interface ElectronAPI {
         confirmClose: () => void
         showContextMenu: (x: number, y: number, isEditable: boolean) => void
     }
+    updater: {
+        onChecking: (cb: () => void) => void
+        onAvailable: (cb: (info: { version: string; releaseNotes?: unknown }) => void) => void
+        onNotAvailable: (cb: () => void) => void
+        onError: (cb: (err: { message: string }) => void) => void
+        onProgress: (cb: (p: { percent: number; bytesPerSecond: number; total: number; transferred: number }) => void) => void
+        onDownloaded: (cb: (info: { version: string }) => void) => void
+        startDownload: () => Promise<void>
+        restart: () => Promise<void>
+        removeAllListeners: (channel: string) => void
+    }
 }
 
 declare global {

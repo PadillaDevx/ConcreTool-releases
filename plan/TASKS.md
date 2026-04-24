@@ -73,19 +73,19 @@ The estimate PDF and contract PDF do not show the full client address (city, sta
 
 Replace the current native dialog-based updater with a fully automatic SweetAlert2-based update flow that works with GitHub Releases.
 
-  - [ ] Read `src/main/updater.ts`, `src/preload/index.ts`, `src/main/index.ts`, `src/renderer/src/types/electron.d.ts`, `electron-builder.config.ts`, and `package.json` to understand the current updater implementation, IPC channel names, and build configuration.
-  - [ ] In `electron-builder.config.ts`, add a `publish` configuration entry: `publish: [{ provider: 'github', owner: 'padilladevx', repo: 'ConcreTool-releases' }]`. Place it at the top level of the config object (alongside `appId`, `directories`, etc.).
-  - [ ] In `src/main/updater.ts`, set `autoUpdater.autoDownload = false` so downloads only start on explicit user confirmation. Remove any `dialog.showMessageBox` / `dialog.showErrorBox` calls. For each `autoUpdater` event, call `win.webContents.send(channel, payload)` with the following channels and payloads:
+  - [x] Read `src/main/updater.ts`, `src/preload/index.ts`, `src/main/index.ts`, `src/renderer/src/types/electron.d.ts`, `electron-builder.config.ts`, and `package.json` to understand the current updater implementation, IPC channel names, and build configuration.
+  - [x] In `electron-builder.config.ts`, add a `publish` configuration entry: `publish: [{ provider: 'github', owner: 'padilladevx', repo: 'ConcreTool-releases' }]`. Place it at the top level of the config object (alongside `appId`, `directories`, etc.).
+  - [x] In `src/main/updater.ts`, set `autoUpdater.autoDownload = false` so downloads only start on explicit user confirmation. Remove any `dialog.showMessageBox` / `dialog.showErrorBox` calls. For each `autoUpdater` event, call `win.webContents.send(channel, payload)` with the following channels and payloads:
     - `checking-for-update` → channel `'updater:checking'`, no payload
     - `update-available` (info) → channel `'updater:available'`, payload `{ version: info.version, releaseNotes: info.releaseNotes }`
     - `update-not-available` → channel `'updater:not-available'`, no payload
     - `error` (err) → channel `'updater:error'`, payload `{ message: err.message }`
     - `download-progress` (progress) → channel `'updater:progress'`, payload `{ percent: progress.percent, bytesPerSecond: progress.bytesPerSecond, total: progress.total, transferred: progress.transferred }`
     - `update-downloaded` → channel `'updater:downloaded'`, no payload
-  - [ ] In `src/main/updater.ts` (or `src/main/index.ts` if IPC handlers are centralized there), add two `ipcMain.handle` (or `ipcMain.on`) handlers:
+  - [x] In `src/main/updater.ts` (or `src/main/index.ts` if IPC handlers are centralized there), add two `ipcMain.handle` (or `ipcMain.on`) handlers:
     - `'updater:start-download'` → calls `autoUpdater.downloadUpdate()`
     - `'updater:restart'` → calls `autoUpdater.quitAndInstall(false, true)`
-  - [ ] In `src/preload/index.ts`, add an `updater` namespace to `contextBridge.exposeInMainWorld`. It must expose:
+  - [x] In `src/preload/index.ts`, add an `updater` namespace to `contextBridge.exposeInMainWorld`. It must expose:
     - `onChecking(cb: () => void)` — `ipcRenderer.on('updater:checking', cb)`
     - `onAvailable(cb: (info: { version: string; releaseNotes: string }) => void)` — `ipcRenderer.on('updater:available', (_, data) => cb(data))`
     - `onNotAvailable(cb: () => void)` — `ipcRenderer.on('updater:not-available', cb)`
@@ -94,15 +94,15 @@ Replace the current native dialog-based updater with a fully automatic SweetAler
     - `onDownloaded(cb: () => void)` — `ipcRenderer.on('updater:downloaded', cb)`
     - `startDownload()` — `ipcRenderer.invoke('updater:start-download')`
     - `restart()` — `ipcRenderer.invoke('updater:restart')`
-  - [ ] In `src/renderer/src/types/electron.d.ts`, add an `updater` property to the `Window` interface (or the existing `ElectronAPI` type) with the full typed signature matching all eight methods exposed in the preload bridge above.
-  - [ ] Run `npm install sweetalert2` in the project root to add `sweetalert2` as a runtime dependency. Verify it appears in `package.json` under `dependencies`.
-  - [ ] Create `src/renderer/src/hooks/useAutoUpdater.ts` as a React hook (`export function useAutoUpdater(): void`). The hook must:
+  - [x] In `src/renderer/src/types/electron.d.ts`, add an `updater` property to the `Window` interface (or the existing `ElectronAPI` type) with the full typed signature matching all eight methods exposed in the preload bridge above.
+  - [x] Run `npm install sweetalert2` in the project root to add `sweetalert2` as a runtime dependency. Verify it appears in `package.json` under `dependencies`.
+  - [x] Create `src/renderer/src/hooks/useAutoUpdater.ts` as a React hook (`export function useAutoUpdater(): void`). The hook must:
     - On mount, register all `window.updater.on*` listeners via `useEffect`.
     - `onAvailable({ version })`: call `Swal.fire({ title: 'Update Available', text: \`Version ${version} is available. Update now?\`, icon: 'info', showCancelButton: true, confirmButtonText: 'Update', cancelButtonText: 'Later' })`. If `result.isConfirmed`, call `window.updater.startDownload()` and immediately open a non-dismissible progress modal: `Swal.fire({ title: 'Downloading...', html: '0%', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() })`.
     - `onProgress({ percent })`: if the progress Swal is open, call `Swal.update({ html: \`${Math.round(percent)}%\` })` to update the displayed percentage in real time.
     - `onDownloaded()`: close any open Swal, then call `Swal.fire({ title: 'Ready to Install', text: 'The update has been downloaded. Restart now?', icon: 'success', confirmButtonText: 'Restart', showCancelButton: true, cancelButtonText: 'Later' })`. If `result.isConfirmed`, call `window.updater.restart()`.
     - `onError({ message })`: close any open Swal, then call `Swal.fire({ title: 'Update Error', text: message, icon: 'error' })`.
     - On unmount cleanup, call `ipcRenderer.removeAllListeners` for each `updater:*` channel (or store the listener refs returned by each `on*` call and remove them individually if the preload exposes a way to do so — otherwise document the limitation).
-  - [ ] In `src/renderer/src/App.tsx`, import `useAutoUpdater` from `../hooks/useAutoUpdater` and call `useAutoUpdater()` at the top level of the `App` component so it runs for the entire app lifetime.
-  - [ ] Build and syntax check — run `npm run build` and verify no errors
-  - [ ] Commit — commit all changes for this feature
+  - [x] In `src/renderer/src/App.tsx`, import `useAutoUpdater` from `../hooks/useAutoUpdater` and call `useAutoUpdater()` at the top level of the `App` component so it runs for the entire app lifetime.
+  - [x] Build and syntax check — run `npm run build` and verify no errors
+  - [x] Commit — commit all changes for this feature

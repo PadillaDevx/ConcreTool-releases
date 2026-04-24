@@ -116,5 +116,27 @@ contextBridge.exposeInMainWorld('electronAPI', {
         confirmClose: () => ipcRenderer.send('app:close-confirmed'),
         showContextMenu: (x: number, y: number, isEditable: boolean) =>
             ipcRenderer.send('system:showContextMenu', x, y, isEditable)
+    },
+
+    // ── Auto-Updater ───────────────────────────────────────────────────────────
+    updater: {
+        onChecking: (cb: () => void) =>
+            ipcRenderer.on('updater:checking', () => cb()),
+        onAvailable: (cb: (info: { version: string; releaseNotes?: unknown }) => void) =>
+            ipcRenderer.on('updater:available', (_e, info) => cb(info)),
+        onNotAvailable: (cb: () => void) =>
+            ipcRenderer.on('updater:not-available', () => cb()),
+        onError: (cb: (err: { message: string }) => void) =>
+            ipcRenderer.on('updater:error', (_e, err) => cb(err)),
+        onProgress: (cb: (p: { percent: number; bytesPerSecond: number; total: number; transferred: number }) => void) =>
+            ipcRenderer.on('updater:progress', (_e, p) => cb(p)),
+        onDownloaded: (cb: (info: { version: string }) => void) =>
+            ipcRenderer.on('updater:downloaded', (_e, info) => cb(info)),
+        startDownload: () =>
+            ipcRenderer.invoke('updater:start-download'),
+        restart: () =>
+            ipcRenderer.invoke('updater:restart'),
+        removeAllListeners: (channel: string) =>
+            ipcRenderer.removeAllListeners(channel)
     }
 })

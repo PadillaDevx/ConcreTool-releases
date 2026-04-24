@@ -117,7 +117,7 @@ if (!gotTheLock) {
             createWindow()
 
             // Setup auto-updater (production only)
-            setupAutoUpdater()
+            if (mainWindow) setupAutoUpdater(mainWindow)
 
             app.on('activate', () => {
                 if (BrowserWindow.getAllWindows().length === 0) createWindow()
