@@ -7,7 +7,7 @@ import {
     StyleSheet,
     Image
 } from '@react-pdf/renderer'
-import type { Estimate, ServiceArea } from '../types/estimate'
+import type { Estimate, EstimateMeta, ServiceArea } from '../types/estimate'
 import type { AppSettings } from '../types/settings'
 import {
     lengthToDisplay,
@@ -73,6 +73,15 @@ const s = StyleSheet.create({
 })
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
+function formatClientAddress(meta: EstimateMeta): string {
+    const lines: string[] = []
+    if (meta.clientAddress) lines.push(meta.clientAddress)
+    const cityLine = [meta.clientCity, meta.clientState, meta.clientZip].filter(Boolean).join(', ')
+    if (cityLine) lines.push(cityLine)
+    if (meta.clientCountry) lines.push(meta.clientCountry)
+    return lines.join('\n')
+}
+
 function makeFmt(currency: string, rate: number) {
     return (usd: number): string => formatCurrency(usd, currency as 'USD' | 'MXN', rate)
 }
@@ -442,8 +451,8 @@ export function EstimatePDF({ estimate, settings, mode = 'contractor' }: Estimat
                     <View style={s.infoBox}>
                         <Text style={s.infoLabel}>{isES ? 'Cliente' : 'Client'}</Text>
                         <Text style={s.infoValue}>{estimate.meta.clientName}</Text>
-                        {estimate.meta.clientAddress && (
-                            <Text style={s.infoValueSmall}>{estimate.meta.clientAddress}</Text>
+                        {formatClientAddress(estimate.meta) && (
+                            <Text style={s.infoValueSmall}>{formatClientAddress(estimate.meta)}</Text>
                         )}
                     </View>
                 </View>

@@ -58,14 +58,14 @@ Add a save icon button to the `NewEstimate` page toolbar so the user can manuall
 
 The estimate PDF and contract PDF do not show the full client address (city, state, zip, country). Add all address fields.
 
-  - [ ] Read `src/renderer/src/types/estimate.ts` (or `src/renderer/src/types/worker.ts` — whichever defines the `Client` type) to list all address-related fields (e.g., `clientAddress`, `clientCity`, `clientState`, `clientZip`, `clientCountry`).
-  - [ ] Read `src/renderer/src/utils/pdfTemplate.tsx` in full to locate the client info section (where `client.name` or `client.clientName` is rendered) and understand the existing layout (react-pdf `<View>`, `<Text>` structure).
-  - [ ] Read `src/renderer/src/utils/contractTemplate.tsx` in full to locate the equivalent client info section.
-  - [ ] In `src/renderer/src/utils/pdfTemplate.tsx`, add a pure helper function `formatClientAddress(client: Client): string` that filters and joins non-empty fields in order: `clientAddress`, then `[clientCity, clientState, clientZip].filter(Boolean).join(', ')`, then `clientCountry` — each group on a new line (`\n`). Return the resulting trimmed string (empty string if all fields are blank).
-  - [ ] In `pdfTemplate.tsx`, within the client info block, add a `<Text>` element that renders `formatClientAddress(client)` below the client name. Apply the same text style used for other secondary client fields (e.g., phone, email). Only render the `<Text>` if `formatClientAddress(client)` is non-empty.
-  - [ ] In `src/renderer/src/utils/contractTemplate.tsx`, import (or duplicate) the same `formatClientAddress` logic. Add the formatted address below the client name in the contract header with the same conditional rendering guard.
-  - [ ] Build and syntax check — run `npm run build` and verify no errors
-  - [ ] Commit — commit all changes for this feature
+  - [x] Read `src/renderer/src/types/estimate.ts` (or `src/renderer/src/types/worker.ts` — whichever defines the `Client` type) to list all address-related fields (e.g., `clientAddress`, `clientCity`, `clientState`, `clientZip`, `clientCountry`).
+  - [x] Read `src/renderer/src/utils/pdfTemplate.tsx` in full to locate the client info section (where `client.name` or `client.clientName` is rendered) and understand the existing layout (react-pdf `<View>`, `<Text>` structure).
+  - [x] Read `src/renderer/src/utils/contractTemplate.tsx` in full to locate the equivalent client info section.
+  - [x] In `src/renderer/src/utils/pdfTemplate.tsx`, add a pure helper function `formatClientAddress(client: Client): string` that filters and joins non-empty fields in order: `clientAddress`, then `[clientCity, clientState, clientZip].filter(Boolean).join(', ')`, then `clientCountry` — each group on a new line (`\n`). Return the resulting trimmed string (empty string if all fields are blank).
+  - [x] In `pdfTemplate.tsx`, within the client info block, add a `<Text>` element that renders `formatClientAddress(client)` below the client name. Apply the same text style used for other secondary client fields (e.g., phone, email). Only render the `<Text>` if `formatClientAddress(client)` is non-empty.
+  - [x] In `src/renderer/src/utils/contractTemplate.tsx`, import (or duplicate) the same `formatClientAddress` logic. Add the formatted address below the client name in the contract header with the same conditional rendering guard.
+  - [x] Build and syntax check — run `npm run build` and verify no errors
+  - [x] Commit — commit all changes for this feature
 
 ---
 

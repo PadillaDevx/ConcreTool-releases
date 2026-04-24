@@ -221,15 +221,24 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
                 {/* Contract Info */}
                 <View style={s.section}>
                     <Text style={s.sectionTitle}>{ct('contractInfo')}</Text>
-                    {([
-                        [ct('contractNo'), estimate.estimateNumber],
-                        [ct('date'), contractDate],
-                        [ct('clientName'), estimate.meta.clientName],
-                        [ct('projectAddress'), estimate.meta.clientAddress],
-                        [ct('projectType'), estimate.meta.projectType.toUpperCase()]
-                    ] as const).map(([label, value], i) => (
+                    {((): [string, string][] => {
+                        const rows: [string, string][] = [
+                            [ct('contractNo'), estimate.estimateNumber],
+                            [ct('date'), contractDate],
+                            [ct('clientName'), estimate.meta.clientName],
+                            [ct('projectAddress'), estimate.meta.clientAddress],
+                        ]
+                        const cityLine = [estimate.meta.clientCity, estimate.meta.clientState, estimate.meta.clientZip].filter(Boolean).join(', ')
+                        if (cityLine) rows.push(['', cityLine])
+                        if (estimate.meta.clientCountry) rows.push(['', estimate.meta.clientCountry])
+                        rows.push([ct('projectType'), estimate.meta.projectType.toUpperCase()])
+                        return rows
+                    })().map(([label, value], i) => (
                         <View key={i} style={s.infoRow}>
-                            <Text style={s.infoLabel}>{label}:</Text>
+                            {label
+                                ? <Text style={s.infoLabel}>{label}:</Text>
+                                : <View style={{ width: 130 }} />
+                            }
                             <Text style={s.infoValue}>{value}</Text>
                         </View>
                     ))}
