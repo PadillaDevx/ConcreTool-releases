@@ -81,6 +81,6 @@ export const SHAPE_FIELD_LABELS: Record<ShapeType, Record<string, string>> = {
     rectangular: { length: 'Length', width: 'Width', thickness: 'Thickness' },
     circular: { diameter: 'Diameter', height: 'Height / Depth' },
     tube: { outerDiameter: 'Outer Ø', innerDiameter: 'Inner Ø', height: 'Height' },
-    stairs: { steps: 'Steps', run: 'Run', rise: 'Rise', width: 'Width' },
-    curb: { length: 'Length', curbHeight: 'Curb H', curbWidth: 'Curb W', gutterWidth: 'Gutter W', gutterDepth: 'Gutter D' },
+    stairs: { numberOfSteps: 'Steps', run: 'Run', rise: 'Rise', width: 'Width', platformDepth: 'Platform Depth' },
+    curb: { length: 'Length', curbDepth: 'Curb Depth', curbHeight: 'Curb Height', gutterWidth: 'Gutter Width', flagThickness: 'Flag Thickness' },
 }

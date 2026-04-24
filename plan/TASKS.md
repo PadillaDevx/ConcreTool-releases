@@ -2,157 +2,107 @@
 
 ## Problem
 
-The current concrete calculation system is hard-coded to a single geometry: **rectangular slabs** (length × width × thickness). The `ConcreteSubSection` type has fixed `length`, `width`, and `thickness` fields, and all volume calculations use those three values exclusively. This makes it impossible to calculate concrete for circular footings, hollow cylinders (tube/pier), staircases, or curb-and-gutter pours without manual workarounds.
+ConcreTool-app has several outstanding correctness and UX issues:
 
-The `ConcreteSection` component renders a static row layout with fixed column headers ("Length / Width / Thickness / SqFt") that cannot adapt to other shapes. The `recalcArea()` function in `estimateStore.ts` hard-codes the rectangular formula for every sub-section and applies a non-configurable static 20% waste factor (`yardsPlus20`) invisibly inside the `concretePrice` block — the user has no control over it. There is no `DimensionInput` concept: every measurement is stored as a raw number in a global unit system, making per-input unit selection impossible.
-
-Additionally, the codebase has accumulated dead code: unused imports, inline math duplicated between the store and `calculations.ts`, helper functions defined but never called (`areaFromInput`), and `console.log` statements left in production paths. The `calcDemolition` function is defined but bypassed with inlined arithmetic in the store.
-
----
+1. **Shape Type Fixes** — The `CurbInputs` interface uses wrong field names (`curbWidth`, `gutterDepth`) that do not match the calculator.net reference formula. `StairsInputs` is missing a `platformDepth` field and uses `steps` instead of the more explicit `numberOfSteps`. This causes incorrect volume calculations for curb and stairs shapes.
+2. **Manual Save Button** — The `NewEstimate` page has no way for the user to explicitly trigger a save. Auto-save is the only mechanism, which can be confusing.
+3. **Client Address in PDFs** — The estimate PDF and contract PDF omit the client's full address (city, state, zip, country), making documents unprofessional and incomplete.
+4. **Auto-Updater** — The current updater uses native OS dialogs, has no download progress feedback, and is not wired to a GitHub Releases publish target. Users cannot update from within the app in a friendly way.
 
 ## Solution
 
-Refactor the concrete calculation model to support five geometry types — **rectangular, circular, tube, stairs, curb** — using a discriminated-union approach. Each `ConcreteSubSection` carries a `shapeType` field and a typed `inputs` bag specific to that shape. Every dimension field becomes a `DimensionInput { value, unit }` object so the user can specify measurement units independently per field (`ft`, `in`, `m`, `cm`).
+Implement four independent, sequential features that address each problem:
 
-A `wastePercent` field is added to `ConcreteSection`, replacing the hidden static 20% factor. Volume is accumulated as `totalVolumeFt3` (sum of all sub-sections), converted to `yd³`, then inflated by `wastePercent` to produce `totalYards`. Legacy saved estimates are migrated in-place inside `recalcArea()` the first time they load, preserving backward compatibility with no data loss.
-
-New pure calculation functions (`calcVolumeByShape`, `calcVolumeRectangular`, `calcVolumeCircular`, `calcVolumeTube`, `calcVolumeStairs`, `calcVolumeCurb`, `ft3ToYd3`, `applyWaste`) are added to `calculations.ts`. Unit converters (`convertToFeet`, `convertFromFeet`) are added to `units.ts`. Two new UI sub-components (`DimensionField.tsx`, `ShapeInputRow.tsx`) handle the dynamic, shape-aware input rendering. A full project-wide refactor removes all dead code, consolidates duplicated patterns, and updates the README.
-
----
-
-### Feature 1: TypeScript Types
-
-Add new geometry-related types and update the existing estimate type model to support multi-shape concrete sections. This feature is the foundation for all subsequent features — no functional code runs yet, only type definitions and default factories change.
-
-- [x] In `src/renderer/src/types/estimate.ts`, add `export type ShapeType = 'rectangular' | 'circular' | 'tube' | 'stairs' | 'curb'`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export type MeasureUnit = 'ft' | 'in' | 'm' | 'cm'`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export interface DimensionInput { value: number; unit: MeasureUnit }`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export interface RectangularInputs` with fields `length`, `width`, `thickness` all typed as `DimensionInput`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export interface CircularInputs` with fields `diameter: DimensionInput` and `height: DimensionInput`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export interface TubeInputs` with fields `outerDiameter: DimensionInput`, `innerDiameter: DimensionInput`, `height: DimensionInput`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export interface StairsInputs` with fields `steps: number` (integer, no unit), `run: DimensionInput`, `rise: DimensionInput`, `width: DimensionInput`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export interface CurbInputs` with fields `length`, `curbHeight`, `curbWidth`, `gutterWidth`, `gutterDepth` all typed as `DimensionInput`
-- [x] In `src/renderer/src/types/estimate.ts`, add `export type AnyShapeInputs = RectangularInputs | CircularInputs | TubeInputs | StairsInputs | CurbInputs`
-- [x] Update `ConcreteSubSection` interface: add `shapeType: ShapeType`, `inputs: AnyShapeInputs`, `quantity: number`, `volumeFt3: number`; make legacy fields optional (`length?: number`, `width?: number`, `thickness?: number`, `sqFt?: number`)
-- [x] Update `ConcreteSection` interface: add `wastePercent: number` and `totalVolumeFt3: number`; make legacy top-level fields optional (`length?: number`, `width?: number`, `thickness?: number`)
-- [x] Add `export const defaultDimensionInput = (value = 0, unit: MeasureUnit = 'ft'): DimensionInput => ({ value, unit })`
-- [x] Add `export const defaultRectangularInputs = (): RectangularInputs` returning `{ length: defaultDimensionInput(0,'ft'), width: defaultDimensionInput(0,'ft'), thickness: defaultDimensionInput(4,'in') }`
-- [x] Add `export const defaultInputsForShape = (shape: ShapeType): AnyShapeInputs` as a switch dispatcher returning the correct default inputs bag for each of the five shapes
-- [x] Update `defaultConcreteSubSection(n = 1)` to return an object with `shapeType: 'rectangular'`, `inputs: defaultRectangularInputs()`, `quantity: 1`, `volumeFt3: 0`, `yards: 0`
-- [x] Update `defaultConcreteSection()` to include `wastePercent: 0` and `totalVolumeFt3: 0`; use `defaultConcreteSubSection(1)` for the initial sub-section
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
+1. Rename and extend the `CurbInputs` and `StairsInputs` interfaces across types, calculations, constants, store migration, and i18n so that field names match the correct formula and all existing data migrates safely.
+2. Add a `SaveOutlined` toolbar button to `NewEstimate.tsx` that calls the existing save function and reflects `isSaving` / dirty state via Ant Design `Button` props.
+3. Add a `formatClientAddress` helper to both `pdfTemplate.tsx` and `contractTemplate.tsx` that concatenates all non-empty address fields and renders them below the client name.
+4. Wire `electron-updater` to a GitHub Releases publish target, push all updater lifecycle events to the renderer via IPC, expose them through a typed `window.updater` bridge, install `sweetalert2`, and implement a `useAutoUpdater` hook that shows SweetAlert2 modals for availability, download progress, completion, and errors.
 
 ---
 
-### Feature 2: Unit Conversion Helpers
+### Feature 1: Shape Type Fixes (Curb & Stairs)
 
-Extend `units.ts` with two new exported conversion functions that normalize any per-input unit to internal feet and back. These functions will be imported by `calculations.ts` and the store.
+The current `CurbInputs` interface has wrong fields compared to the calculator.net reference. `CurbInputs` should have: `curbDepth`, `gutterWidth`, `curbHeight`, `flagThickness`, `length` (not `curbWidth`/`gutterDepth`). `StairsInputs` needs a `platformDepth` field added and `steps` renamed to `numberOfSteps`.
 
-- [x] In `src/renderer/src/utils/units.ts`, confirm the `FT_TO_M` constant exists with value `0.3048`; add it if missing
-- [x] In `src/renderer/src/utils/units.ts`, add `export const convertToFeet = (value: number, unit: MeasureUnit): number` with a switch over `'ft' | 'in' | 'm' | 'cm'`; `'ft'` returns value as-is, `'in'` divides by 12, `'m'` divides by `FT_TO_M`, `'cm'` divides by `(FT_TO_M * 100)`
-- [x] In `src/renderer/src/utils/units.ts`, add `export const convertFromFeet = (feet: number, unit: MeasureUnit): number` with the inverse operations
-- [x] Import `MeasureUnit` from `../types/estimate` in `units.ts` so the functions are strongly typed (or re-export `MeasureUnit` from `units.ts` if it becomes the single source of truth — align with the decision made in Feature 1)
-- [x] Verify that `convertToFeet(4, 'in')` returns `0.3333...` (4 in = 1/3 ft), `convertToFeet(1, 'm')` returns `≈3.2808`, `convertToFeet(1, 'cm')` returns `≈0.03281`, and `convertToFeet(5, 'ft')` returns `5` — manually trace through the logic
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
-
----
-
-### Feature 3: Shape Volume Calculations
-
-Add all shape-specific volume functions and helper converters to `calculations.ts`. All new functions are pure (no side effects) and operate on already-typed inputs from `types/estimate.ts`.
-
-- [x] In `src/renderer/src/utils/calculations.ts`, import `convertToFeet` from `../utils/units` and import the five shape input bag types (`RectangularInputs`, `CircularInputs`, `TubeInputs`, `StairsInputs`, `CurbInputs`) plus `ConcreteSubSection` from `../types/estimate`
-- [x] Add private helper `const toFt = (d: DimensionInput): number => convertToFeet(d.value, d.unit)` at the top of the new section
-- [x] Add `export const calcVolumeRectangular = (inputs: RectangularInputs): number` — computes `toFt(length) * toFt(width) * toFt(thickness)`, wrapped in `round2`
-- [x] Add `export const calcVolumeCircular = (inputs: CircularInputs): number` — computes `Math.PI * (toFt(diameter) / 2)^2 * toFt(height)`, wrapped in `round2`
-- [x] Add `export const calcVolumeTube = (inputs: TubeInputs): number` — computes `Math.PI * ((toFt(outerDiameter)/2)^2 - (toFt(innerDiameter)/2)^2) * toFt(height)`, wrapped in `round2`
-- [x] Add `export const calcVolumeStairs = (inputs: StairsInputs): number` — computes `inputs.steps * toFt(run) * toFt(rise) * toFt(width)`, wrapped in `round2`
-- [x] Add `export const calcVolumeCurb = (inputs: CurbInputs): number` — computes `curbVol + gutterVol` where `curbVol = toFt(length) * toFt(curbWidth) * toFt(curbHeight)` and `gutterVol = toFt(length) * toFt(gutterWidth) * toFt(gutterDepth)`, wrapped in `round2`
-- [x] Add `export const calcVolumeByShape = (sub: ConcreteSubSection): number` — switch dispatcher over `sub.shapeType` calling the corresponding calc function, then multiplies by `sub.quantity ?? 1` and wraps in `round2`
-- [x] Add `export const ft3ToYd3 = (ft3: number): number => round2(ft3 / 27)`
-- [x] Add `export const applyWaste = (yd3: number, wastePercent: number): number => round2(yd3 * (1 + (wastePercent || 0) / 100))`
-- [x] Verify `calcTotalSqFt` and `calcTotalYards` are **not removed** — they are still used for demolition and labor calculations
-- [x] Confirm `round2` is defined once at the top of `calculations.ts` and not duplicated elsewhere
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
+  - [x] In `src/renderer/src/types/estimate.ts`, update the `CurbInputs` interface: rename field `curbWidth` to `curbDepth` and rename field `gutterDepth` to `flagThickness`. Ensure the interface has exactly: `length: DimensionInput`, `curbDepth: DimensionInput`, `curbHeight: DimensionInput`, `gutterWidth: DimensionInput`, `flagThickness: DimensionInput`.
+  - [x] In `src/renderer/src/types/estimate.ts`, update the `defaultInputsForShape('curb')` factory to use the new field names with correct defaults: `curbDepth: defaultDimensionInput(6, 'in')`, `flagThickness: defaultDimensionInput(4, 'in')`. Remove any references to `curbWidth` or `gutterDepth`.
+  - [x] In `src/renderer/src/types/estimate.ts`, update the `StairsInputs` interface: rename field `steps` to `numberOfSteps: DimensionInput` (or `number` — keep the same type as the old field), and add field `platformDepth: DimensionInput`.
+  - [x] In `src/renderer/src/types/estimate.ts`, update the `defaultInputsForShape('stairs')` factory: use `numberOfSteps` instead of `steps`, and add `platformDepth: defaultDimensionInput(0, 'in')`.
+  - [x] In `src/renderer/src/utils/calculations.ts`, update `calcVolumeCurb`: replace `inputs.curbWidth` with `inputs.curbDepth` and `inputs.gutterDepth` with `inputs.flagThickness`. Apply the corrected formula: `curbVol = toIn(length) * toIn(curbDepth) * toIn(curbHeight)` and `gutterVol = toIn(length) * toIn(gutterWidth) * toIn(flagThickness)`. Total = `(curbVol + gutterVol) / 1728` (ft³) or whatever unit conversion the function already uses.
+  - [x] In `src/renderer/src/utils/calculations.ts`, update `calcVolumeStairs`: replace `inputs.steps` with `inputs.numberOfSteps`. Add platform landing volume: `platformVol = toIn(run) * toIn(platformDepth) * toIn(width)`. Final formula: `totalVol = (numberOfSteps * toIn(run) * toIn(rise) * toIn(width) + platformVol) / 1728`. Preserve existing unit-conversion helpers.
+  - [x] In `src/renderer/src/utils/constants.ts`, update `SHAPE_FIELD_LABELS` (or equivalent label map) for the `curb` shape entry: `{ length: 'Length', curbDepth: 'Curb Depth', curbHeight: 'Curb Height', gutterWidth: 'Gutter Width', flagThickness: 'Flag Thickness' }`. Update the `stairs` entry: `{ numberOfSteps: 'Steps', run: 'Run', rise: 'Rise', width: 'Width', platformDepth: 'Platform Depth' }`. Remove old `curbWidth`, `gutterDepth`, and `steps` keys.
+  - [x] In `src/renderer/src/store/estimateStore.ts`, inside `recalcArea()` (or whichever migration/hydration function is called on load), add a legacy-migration guard: if a saved curb area has `curbWidth` but not `curbDepth`, copy `curbWidth → curbDepth` and `gutterDepth → flagThickness`, then delete the old keys. Similarly, if a stairs area has `steps` but not `numberOfSteps`, copy `steps → numberOfSteps` and add `platformDepth: { value: 0, unit: 'in' }`.
+  - [x] In `src/renderer/src/i18n/en.json`: add keys `"curbDepth": "Curb Depth"`, `"flagThickness": "Flag Thickness"`, `"numberOfSteps": "Steps"`, `"platformDepth": "Platform Depth"`. Remove old keys `"curbWidth"` and `"gutterDepth"` if present.
+  - [x] In `src/renderer/src/i18n/es.json`: add keys `"curbDepth": "Profundidad de Bordillo"`, `"flagThickness": "Grosor de Banqueta"`, `"numberOfSteps": "Escalones"`, `"platformDepth": "Profundidad de Plataforma"`. Remove old keys `"curbWidth"` and `"gutterDepth"` if present.
+  - [x] Build and syntax check — run `npm run build` and verify no errors
+  - [x] Commit — commit all changes for this feature
 
 ---
 
-### Feature 4: Store Updates
+### Feature 2: Manual Save Button
 
-Update `recalcArea()` in `estimateStore.ts` to dispatch volume calculations by shape type, apply the user-controlled `wastePercent`, migrate legacy records on load, and remove the hidden static 20% waste factor.
+Add a save icon button to the `NewEstimate` page toolbar so the user can manually trigger a save of the current estimate.
 
-- [x] In `src/renderer/src/store/estimateStore.ts`, add imports for `calcVolumeByShape`, `ft3ToYd3`, `applyWaste` from `../utils/calculations`
-- [x] Add import for `convertToFeet` from `../utils/units`
-- [x] Add imports for `RectangularInputs`, `defaultConcreteSubSection`, `defaultInputsForShape` from `../types/estimate`
-- [x] In `recalcArea()`, replace the existing rectangular-only concrete sub-section loop with a new loop that: (a) checks `if (!sub.shapeType)` and migrates legacy records in-place by setting `sub.shapeType = 'rectangular'`, building `sub.inputs` from the legacy `sub.length`, `sub.width`, `sub.thickness` optional fields, and setting `sub.quantity = 1`; (b) calls `sub.volumeFt3 = calcVolumeByShape(sub)`; (c) sets `sub.yards = ft3ToYd3(sub.volumeFt3)`; (d) accumulates `totalVolumeFt3`
-- [x] In the same loop, accumulate `totalSqFt` only for `shapeType === 'rectangular'` sub-sections using `calcTotalSqFt(convertToFeet(...), convertToFeet(...))` on the rectangular inputs — needed for labor cost
-- [x] After the loop, compute `totalCalcYards = applyWaste(ft3ToYd3(totalVolumeFt3), area.concrete.wastePercent ?? 0)`
-- [x] Assign `area.concrete.totalVolumeFt3`, `area.concrete.totalSqFt`, and `area.concrete.totalYards` (using `manualYards` override if `useManualYards` is true)
-- [x] Remove the `yardsPlus20 = Math.ceil(yards * 1.2 * 100) / 100` line and update `area.concretePrice.concreteTotal` to use `area.concrete.totalYards` directly via `calcConcretePrice(area.concrete.totalYards, area.concretePrice.pricePerYard)`
-- [x] Update `addConcreteSubSection` action to call `defaultConcreteSubSection(n)` instead of manually constructing the object inline
-- [x] Update `updateConcreteSubSection` action: when `data.shapeType` is provided and differs from the current `sub.shapeType`, set `sub.shapeType = data.shapeType` and reset `sub.inputs = defaultInputsForShape(data.shapeType)` before applying any other changes; otherwise apply `Object.assign(sub, data)` as before
-- [x] Remove any now-unused imports from `estimateStore.ts` (e.g., `calcTotalYards` if no longer called directly in the store)
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
+  - [ ] Read `src/renderer/src/pages/NewEstimate.tsx` in full to locate the toolbar area (the `Space` or `Flex` row that holds action buttons like PDF, etc.) and identify which save-related function and state values are already available from `useEstimateActions`.
+  - [ ] Read `src/renderer/src/hooks/useEstimateActions.ts` in full to identify: (a) the manual save function (e.g., `saveEstimate()` or `triggerSave()`), (b) the `isSaving` boolean, and (c) any `isDirty` or equivalent boolean that indicates unsaved changes.
+  - [ ] In `NewEstimate.tsx`, import `SaveOutlined` from `@ant-design/icons` and `Tooltip` from `antd` if not already imported. Import the i18n `t` function if not already in scope.
+  - [ ] In `NewEstimate.tsx`, add an Ant Design `<Button>` with `icon={<SaveOutlined />}` to the toolbar. Wire `onClick` to the manual save function identified in `useEstimateActions`. Set `loading={isSaving}` and `disabled={!isDirty || isSaving}` (or `disabled={!clientName}` — whichever accurately reflects "nothing to save"). Wrap the button in a `<Tooltip title={t('save')}>`.
+  - [ ] In `src/renderer/src/i18n/en.json`, add `"save": "Save"` if not already present.
+  - [ ] In `src/renderer/src/i18n/es.json`, add `"save": "Guardar"` if not already present.
+  - [ ] Build and syntax check — run `npm run build` and verify no errors
+  - [ ] Commit — commit all changes for this feature
 
 ---
 
-### Feature 5: UI — New Components and ConcreteSection Refactor
+### Feature 3: Client Address in PDFs
 
-Create two new UI sub-components and refactor `ConcreteSection.tsx` to use dynamic, shape-aware rows. Add the required label constants to `constants.ts`.
+The estimate PDF and contract PDF do not show the full client address (city, state, zip, country). Add all address fields.
 
-- [x] In `src/renderer/src/utils/constants.ts`, add `export const SHAPE_LABELS: Record<ShapeType, string>` mapping each of the five shape keys to their display names (`'Rectangular'`, `'Circular'`, `'Tube / Pier'`, `'Stairs'`, `'Curb & Gutter'`)
-- [x] In `src/renderer/src/utils/constants.ts`, add `export const SHAPE_FIELD_LABELS: Record<ShapeType, Record<string, string>>` mapping each shape's input field keys to their display labels (e.g., `rectangular: { length: 'Length', width: 'Width', thickness: 'Thickness' }`)
-- [x] Import `ShapeType` from `../types/estimate` in `constants.ts`
-- [x] Create `src/renderer/src/components/estimate/DimensionField.tsx`: define `interface DimensionFieldProps { label: string; dimension: DimensionInput; onChange: (d: Partial<DimensionInput>) => void; allowedUnits?: MeasureUnit[] }` and render a compact group with a `CalcInput` for the numeric value and an Ant Design `Select` for the unit, defaulting `allowedUnits` to `['ft', 'in', 'm', 'cm']`
-- [x] In `DimensionField.tsx`, call `onChange({ value: v })` on `CalcInput` change and `onChange({ unit: u })` on `Select` change
-- [x] Create `src/renderer/src/components/estimate/ShapeInputRow.tsx`: accepts props for `areaId: string`, `sub: ConcreteSubSection`, the store's `updateConcreteSubSection` and `removeConcreteSubSection` actions
-- [x] In `ShapeInputRow.tsx`, render a label text input that calls `updateConcreteSubSection(areaId, sub.id, { label: v })`
-- [x] In `ShapeInputRow.tsx`, render an Ant Design `Select` for `sub.shapeType` populated from `SHAPE_LABELS`; on change, call `updateConcreteSubSection(areaId, sub.id, { shapeType: newType })`
-- [x] In `ShapeInputRow.tsx`, render one `DimensionField` per key in `sub.inputs` using `SHAPE_FIELD_LABELS[sub.shapeType]` for labels; for the `steps` field of `StairsInputs` (plain number, no unit), render a plain integer `InputNumber` instead of a `DimensionField`; on change, call `updateConcreteSubSection(areaId, sub.id, { inputs: { ...sub.inputs, [key]: { ...currentDim, ...partial } } })`
-- [x] In `ShapeInputRow.tsx`, render a quantity `InputNumber` (integer, min 1) that calls `updateConcreteSubSection(areaId, sub.id, { quantity: v })`
-- [x] In `ShapeInputRow.tsx`, render a read-only `CalcInput` displaying `sub.yards` (volume in yd³) and a delete button that calls `removeConcreteSubSection(areaId, sub.id)`
-- [x] In `src/renderer/src/components/estimate/ConcreteSection.tsx`, remove all static column headers (`Length / Width / Thickness / Total SqFt`) and the fixed `<CalcInput>` bindings for the top-level `length`, `width`, `thickness` fields
-- [x] In `ConcreteSection.tsx`, replace the sub-section map with `subSections.map(sub => <ShapeInputRow key={sub.id} areaId={areaId} sub={sub} ... />)`
-- [x] In `ConcreteSection.tsx`, add a `wastePercent` `CalcInput` in the totals row bound to `concrete.wastePercent`, calling `setConcrete(areaId, { wastePercent: v })` on change, with `min=0`, `max=50`, `step=1`, `precision=0`, and a `%` suffix
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
+  - [ ] Read `src/renderer/src/types/estimate.ts` (or `src/renderer/src/types/worker.ts` — whichever defines the `Client` type) to list all address-related fields (e.g., `clientAddress`, `clientCity`, `clientState`, `clientZip`, `clientCountry`).
+  - [ ] Read `src/renderer/src/utils/pdfTemplate.tsx` in full to locate the client info section (where `client.name` or `client.clientName` is rendered) and understand the existing layout (react-pdf `<View>`, `<Text>` structure).
+  - [ ] Read `src/renderer/src/utils/contractTemplate.tsx` in full to locate the equivalent client info section.
+  - [ ] In `src/renderer/src/utils/pdfTemplate.tsx`, add a pure helper function `formatClientAddress(client: Client): string` that filters and joins non-empty fields in order: `clientAddress`, then `[clientCity, clientState, clientZip].filter(Boolean).join(', ')`, then `clientCountry` — each group on a new line (`\n`). Return the resulting trimmed string (empty string if all fields are blank).
+  - [ ] In `pdfTemplate.tsx`, within the client info block, add a `<Text>` element that renders `formatClientAddress(client)` below the client name. Apply the same text style used for other secondary client fields (e.g., phone, email). Only render the `<Text>` if `formatClientAddress(client)` is non-empty.
+  - [ ] In `src/renderer/src/utils/contractTemplate.tsx`, import (or duplicate) the same `formatClientAddress` logic. Add the formatted address below the client name in the contract header with the same conditional rendering guard.
+  - [ ] Build and syntax check — run `npm run build` and verify no errors
+  - [ ] Commit — commit all changes for this feature
 
 ---
 
-### Feature 6: i18n Updates
+### Feature 4: Auto-Updater with electron-updater + GitHub Releases + SweetAlert2
 
-Add all translation keys required by the new shape types, field labels, and UI controls to both locale files.
+Replace the current native dialog-based updater with a fully automatic SweetAlert2-based update flow that works with GitHub Releases.
 
-- [x] In `src/renderer/src/i18n/en.json`, under the `"concrete"` key, add `"shapeType": "Shape"`, `"quantity": "Qty"`, `"wastePercent": "Waste %"`, `"volumeYd3": "Volume (yd³)"`
-- [x] In `src/renderer/src/i18n/en.json`, add a `"concrete.shapes"` object with keys `"rectangular"`, `"circular"`, `"tube"`, `"stairs"`, `"curb"` mapped to their English display labels
-- [x] In `src/renderer/src/i18n/en.json`, add a `"concrete.fields"` object with keys `"length"`, `"width"`, `"thickness"`, `"diameter"`, `"height"`, `"outerDiameter"`, `"innerDiameter"`, `"steps"`, `"run"`, `"rise"`, `"curbHeight"`, `"curbWidth"`, `"gutterWidth"`, `"gutterDepth"` mapped to their English labels
-- [x] In `src/renderer/src/i18n/es.json`, replicate the same structure with Spanish translations for all keys added in the previous three tasks
-- [x] Verify that the i18n key paths used in `DimensionField.tsx` and `ShapeInputRow.tsx` match exactly the keys added here (no typos, no missing keys)
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
-
----
-
-### Feature 7: General Refactor
-
-Full project-wide cleanup of all modified files: remove dead code, consolidate duplicated patterns, ensure single source of truth, and update the README.
-
-- [x] In `src/renderer/src/components/estimate/ConcreteSection.tsx`, remove unused imports of `lengthFromInput`, `thicknessFromInput` from `utils/units` — these are now handled inside `DimensionField.tsx`
-- [x] In `ConcreteSection.tsx`, remove the `onSubField` helper function if it still exists — replaced by `DimensionField` callbacks
-- [x] In `ConcreteSection.tsx`, remove any destructured values from `useUnits()` that are no longer referenced in the JSX after the refactor
-- [x] In `src/renderer/src/utils/units.ts`, check if `areaFromInput` is referenced anywhere in the codebase using a project-wide search; if unused, delete it
-- [x] In `src/renderer/src/utils/units.ts`, ensure `MeasureUnit` is the single source of truth — if it is defined in `types/estimate.ts` and re-exported from `units.ts`, keep one canonical definition and have the other file re-export it; remove the duplicate declaration
-- [x] In `src/renderer/src/utils/calculations.ts`, verify that `calcDemolition` is called consistently — if the store or any component inlines the same math (`sqFt * pricePerSqFt`), replace with a call to `calcDemolition`; if `calcDemolition` is the duplicate, remove the inline and use it
-- [x] In `src/renderer/src/utils/calculations.ts`, confirm `round2` is declared exactly once at the top of the file; search for any duplicate `round2` declarations or redefinitions in other files and remove them
-- [x] In `src/renderer/src/store/estimateStore.ts`, remove any imports no longer used after the Feature 4 refactor (e.g., `calcTotalYards` if the store no longer calls it directly)
-- [x] In `src/renderer/src/store/estimateStore.ts`, remove any remaining `console.log` or `console.error` calls not wrapped in a dev-only guard
-- [x] Search all modified files for unused variables and remove them; pay attention to destructured store state that was consumed only by the old static inputs
-- [x] In `src/renderer/src/utils/constants.ts`, remove any imports that became unused after adding `SHAPE_LABELS` and `SHAPE_FIELD_LABELS`
-- [x] In `src/renderer/src/components/estimate/DimensionField.tsx` and `ShapeInputRow.tsx`, remove any imports or variables that are declared but not referenced
-- [x] Update `README.md`: add a section documenting the multi-geometry concrete calculation system, describing: (a) the five supported shape types and their input fields; (b) the `DimensionInput` model with per-field unit selection; (c) the `wastePercent` field and how it affects `totalYards`; (d) the migration path for legacy estimates without `shapeType`
-- [x] Build and syntax check — run `npm run build` and verify no errors
-- [x] Commit — commit all changes for this feature
+  - [ ] Read `src/main/updater.ts`, `src/preload/index.ts`, `src/main/index.ts`, `src/renderer/src/types/electron.d.ts`, `electron-builder.config.ts`, and `package.json` to understand the current updater implementation, IPC channel names, and build configuration.
+  - [ ] In `electron-builder.config.ts`, add a `publish` configuration entry: `publish: [{ provider: 'github', owner: 'padilladevx', repo: 'ConcreTool-releases' }]`. Place it at the top level of the config object (alongside `appId`, `directories`, etc.).
+  - [ ] In `src/main/updater.ts`, set `autoUpdater.autoDownload = false` so downloads only start on explicit user confirmation. Remove any `dialog.showMessageBox` / `dialog.showErrorBox` calls. For each `autoUpdater` event, call `win.webContents.send(channel, payload)` with the following channels and payloads:
+    - `checking-for-update` → channel `'updater:checking'`, no payload
+    - `update-available` (info) → channel `'updater:available'`, payload `{ version: info.version, releaseNotes: info.releaseNotes }`
+    - `update-not-available` → channel `'updater:not-available'`, no payload
+    - `error` (err) → channel `'updater:error'`, payload `{ message: err.message }`
+    - `download-progress` (progress) → channel `'updater:progress'`, payload `{ percent: progress.percent, bytesPerSecond: progress.bytesPerSecond, total: progress.total, transferred: progress.transferred }`
+    - `update-downloaded` → channel `'updater:downloaded'`, no payload
+  - [ ] In `src/main/updater.ts` (or `src/main/index.ts` if IPC handlers are centralized there), add two `ipcMain.handle` (or `ipcMain.on`) handlers:
+    - `'updater:start-download'` → calls `autoUpdater.downloadUpdate()`
+    - `'updater:restart'` → calls `autoUpdater.quitAndInstall(false, true)`
+  - [ ] In `src/preload/index.ts`, add an `updater` namespace to `contextBridge.exposeInMainWorld`. It must expose:
+    - `onChecking(cb: () => void)` — `ipcRenderer.on('updater:checking', cb)`
+    - `onAvailable(cb: (info: { version: string; releaseNotes: string }) => void)` — `ipcRenderer.on('updater:available', (_, data) => cb(data))`
+    - `onNotAvailable(cb: () => void)` — `ipcRenderer.on('updater:not-available', cb)`
+    - `onError(cb: (err: { message: string }) => void)` — `ipcRenderer.on('updater:error', (_, data) => cb(data))`
+    - `onProgress(cb: (progress: { percent: number; bytesPerSecond: number; total: number; transferred: number }) => void)` — `ipcRenderer.on('updater:progress', (_, data) => cb(data))`
+    - `onDownloaded(cb: () => void)` — `ipcRenderer.on('updater:downloaded', cb)`
+    - `startDownload()` — `ipcRenderer.invoke('updater:start-download')`
+    - `restart()` — `ipcRenderer.invoke('updater:restart')`
+  - [ ] In `src/renderer/src/types/electron.d.ts`, add an `updater` property to the `Window` interface (or the existing `ElectronAPI` type) with the full typed signature matching all eight methods exposed in the preload bridge above.
+  - [ ] Run `npm install sweetalert2` in the project root to add `sweetalert2` as a runtime dependency. Verify it appears in `package.json` under `dependencies`.
+  - [ ] Create `src/renderer/src/hooks/useAutoUpdater.ts` as a React hook (`export function useAutoUpdater(): void`). The hook must:
+    - On mount, register all `window.updater.on*` listeners via `useEffect`.
+    - `onAvailable({ version })`: call `Swal.fire({ title: 'Update Available', text: \`Version ${version} is available. Update now?\`, icon: 'info', showCancelButton: true, confirmButtonText: 'Update', cancelButtonText: 'Later' })`. If `result.isConfirmed`, call `window.updater.startDownload()` and immediately open a non-dismissible progress modal: `Swal.fire({ title: 'Downloading...', html: '0%', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() })`.
+    - `onProgress({ percent })`: if the progress Swal is open, call `Swal.update({ html: \`${Math.round(percent)}%\` })` to update the displayed percentage in real time.
+    - `onDownloaded()`: close any open Swal, then call `Swal.fire({ title: 'Ready to Install', text: 'The update has been downloaded. Restart now?', icon: 'success', confirmButtonText: 'Restart', showCancelButton: true, cancelButtonText: 'Later' })`. If `result.isConfirmed`, call `window.updater.restart()`.
+    - `onError({ message })`: close any open Swal, then call `Swal.fire({ title: 'Update Error', text: message, icon: 'error' })`.
+    - On unmount cleanup, call `ipcRenderer.removeAllListeners` for each `updater:*` channel (or store the listener refs returned by each `on*` call and remove them individually if the preload exposes a way to do so — otherwise document the limitation).
+  - [ ] In `src/renderer/src/App.tsx`, import `useAutoUpdater` from `../hooks/useAutoUpdater` and call `useAutoUpdater()` at the top level of the `App` component so it runs for the entire app lifetime.
+  - [ ] Build and syntax check — run `npm run build` and verify no errors
+  - [ ] Commit — commit all changes for this feature

@@ -48,7 +48,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
     const handleStepsChange = (val: number | null) => {
         const newInputs = {
             ...sub.inputs,
-            steps: val ?? 1
+            numberOfSteps: val ?? 1
         } as AnyShapeInputs
         updateConcreteSubSection(areaId, sub.id, { inputs: newInputs })
     }
@@ -119,7 +119,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
                 {fieldEntries.map(([fieldKey, fieldLabel]) => {
                     const val = (sub.inputs as Record<string, unknown>)[fieldKey]
 
-                    if (fieldKey === 'steps') {
+                    if (fieldKey === 'numberOfSteps') {
                         return (
                             <Col key={fieldKey} span={colSpan}>
                                 <div className="text-xs text-gray-400 mb-1">{fieldLabel}</div>

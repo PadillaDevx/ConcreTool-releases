@@ -205,13 +205,14 @@
             "height": "Altura / Profundidad",
             "outerDiameter": "Ø Exterior",
             "innerDiameter": "Ø Interior",
-            "steps": "Escalones",
+            "numberOfSteps": "Escalones",
             "run": "Huella",
             "rise": "Contrahuella",
+            "platformDepth": "Prof. Plataforma",
             "curbHeight": "Alt. Bordillo",
-            "curbWidth": "Ancho Bordillo",
+            "curbDepth": "Profundidad Bordillo",
             "gutterWidth": "Ancho Cuneta",
-            "gutterDepth": "Prof. Cuneta"
+            "flagThickness": "Grosor Losa"
         }
     },
     "demolition": {

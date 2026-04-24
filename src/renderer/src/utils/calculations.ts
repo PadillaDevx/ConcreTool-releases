@@ -37,14 +37,16 @@ export const calcVolumeTube = (inputs: TubeInputs): number => {
 }
 
 /** Returns volume in cubic feet (ft³) */
-export const calcVolumeStairs = (inputs: StairsInputs): number =>
-    inputs.steps * toFt(inputs.run) * toFt(inputs.rise) * toFt(inputs.width)
+export const calcVolumeStairs = (inputs: StairsInputs): number => {
+    const platformVol = toFt(inputs.run) * toFt(inputs.platformDepth) * toFt(inputs.width)
+    return inputs.numberOfSteps * toFt(inputs.run) * toFt(inputs.rise) * toFt(inputs.width) + platformVol
+}
 
 /** Returns volume in cubic feet (ft³) */
 export const calcVolumeCurb = (inputs: CurbInputs): number => {
     const length = toFt(inputs.length)
-    const curbVol = length * toFt(inputs.curbHeight) * toFt(inputs.curbWidth)
-    const gutterVol = length * toFt(inputs.gutterWidth) * toFt(inputs.gutterDepth)
+    const curbVol = length * toFt(inputs.curbDepth) * toFt(inputs.curbHeight)
+    const gutterVol = length * toFt(inputs.gutterWidth) * toFt(inputs.flagThickness)
     return curbVol + gutterVol
 }
 

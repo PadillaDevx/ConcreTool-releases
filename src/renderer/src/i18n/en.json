@@ -205,13 +205,14 @@
             "height": "Height / Depth",
             "outerDiameter": "Outer Ø",
             "innerDiameter": "Inner Ø",
-            "steps": "Steps",
+            "numberOfSteps": "Steps",
             "run": "Run",
             "rise": "Rise",
+            "platformDepth": "Platform Depth",
             "curbHeight": "Curb Height",
-            "curbWidth": "Curb Width",
+            "curbDepth": "Curb Depth",
             "gutterWidth": "Gutter Width",
-            "gutterDepth": "Gutter Depth"
+            "flagThickness": "Flag Thickness"
         }
     },
     "demolition": {

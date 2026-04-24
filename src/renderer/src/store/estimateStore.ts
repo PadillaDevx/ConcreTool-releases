@@ -116,6 +116,18 @@ function recalcArea(area: ServiceArea): ServiceArea {
             }
             sub.quantity = 1
         }
+        // Migrate legacy curb field names
+        if (sub.shapeType === 'curb') {
+            const inp = sub.inputs as Record<string, unknown>
+            if ('curbWidth' in inp) { inp.curbDepth = inp.curbWidth; delete inp.curbWidth }
+            if ('gutterDepth' in inp) { inp.flagThickness = inp.gutterDepth; delete inp.gutterDepth }
+        }
+        // Migrate legacy stairs field names
+        if (sub.shapeType === 'stairs') {
+            const inp = sub.inputs as Record<string, unknown>
+            if ('steps' in inp && typeof inp.steps === 'number') { inp.numberOfSteps = inp.steps; delete inp.steps }
+            if (!('platformDepth' in inp)) { inp.platformDepth = { value: 0, unit: 'in' } }
+        }
         sub.volumeFt3 = calcVolumeByShape(sub)
         sub.yards     = ft3ToYd3(sub.volumeFt3)
         totalVolumeFt3 += sub.volumeFt3

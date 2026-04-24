@@ -39,18 +39,19 @@ export interface TubeInputs {
 }
 
 export interface StairsInputs {
-    steps: number             // integer count (no unit)
+    numberOfSteps: number     // integer count (no unit)
     run: DimensionInput       // horizontal depth per step
     rise: DimensionInput      // vertical height per step
     width: DimensionInput     // staircase width
+    platformDepth: DimensionInput
 }
 
 export interface CurbInputs {
     length: DimensionInput
     curbHeight: DimensionInput
-    curbWidth: DimensionInput
+    curbDepth: DimensionInput
     gutterWidth: DimensionInput
-    gutterDepth: DimensionInput
+    flagThickness: DimensionInput
 }
 
 export type AnyShapeInputs =
@@ -247,8 +248,8 @@ export const defaultInputsForShape = (shape: ShapeType): AnyShapeInputs => {
         case 'rectangular': return defaultRectangularInputs()
         case 'circular': return { diameter: defaultDimensionInput(0, 'ft'), height: defaultDimensionInput(4, 'in') }
         case 'tube': return { outerDiameter: defaultDimensionInput(0, 'ft'), innerDiameter: defaultDimensionInput(0, 'ft'), height: defaultDimensionInput(0, 'ft') }
-        case 'stairs': return { steps: 1, run: defaultDimensionInput(1, 'ft'), rise: defaultDimensionInput(7, 'in'), width: defaultDimensionInput(3, 'ft') }
-        case 'curb': return { length: defaultDimensionInput(0, 'ft'), curbHeight: defaultDimensionInput(6, 'in'), curbWidth: defaultDimensionInput(6, 'in'), gutterWidth: defaultDimensionInput(12, 'in'), gutterDepth: defaultDimensionInput(4, 'in') }
+        case 'stairs': return { numberOfSteps: 1, run: defaultDimensionInput(1, 'ft'), rise: defaultDimensionInput(7, 'in'), width: defaultDimensionInput(3, 'ft'), platformDepth: defaultDimensionInput(0, 'in') }
+        case 'curb': return { length: defaultDimensionInput(0, 'ft'), curbHeight: defaultDimensionInput(6, 'in'), curbDepth: defaultDimensionInput(6, 'in'), gutterWidth: defaultDimensionInput(12, 'in'), flagThickness: defaultDimensionInput(4, 'in') }
     }
 }
 
