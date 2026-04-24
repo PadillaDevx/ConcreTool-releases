@@ -43,14 +43,14 @@ The current `CurbInputs` interface has wrong fields compared to the calculator.n
 
 Add a save icon button to the `NewEstimate` page toolbar so the user can manually trigger a save of the current estimate.
 
-  - [ ] Read `src/renderer/src/pages/NewEstimate.tsx` in full to locate the toolbar area (the `Space` or `Flex` row that holds action buttons like PDF, etc.) and identify which save-related function and state values are already available from `useEstimateActions`.
-  - [ ] Read `src/renderer/src/hooks/useEstimateActions.ts` in full to identify: (a) the manual save function (e.g., `saveEstimate()` or `triggerSave()`), (b) the `isSaving` boolean, and (c) any `isDirty` or equivalent boolean that indicates unsaved changes.
-  - [ ] In `NewEstimate.tsx`, import `SaveOutlined` from `@ant-design/icons` and `Tooltip` from `antd` if not already imported. Import the i18n `t` function if not already in scope.
-  - [ ] In `NewEstimate.tsx`, add an Ant Design `<Button>` with `icon={<SaveOutlined />}` to the toolbar. Wire `onClick` to the manual save function identified in `useEstimateActions`. Set `loading={isSaving}` and `disabled={!isDirty || isSaving}` (or `disabled={!clientName}` — whichever accurately reflects "nothing to save"). Wrap the button in a `<Tooltip title={t('save')}>`.
-  - [ ] In `src/renderer/src/i18n/en.json`, add `"save": "Save"` if not already present.
-  - [ ] In `src/renderer/src/i18n/es.json`, add `"save": "Guardar"` if not already present.
-  - [ ] Build and syntax check — run `npm run build` and verify no errors
-  - [ ] Commit — commit all changes for this feature
+  - [x] Read `src/renderer/src/pages/NewEstimate.tsx` in full to locate the toolbar area (the `Space` or `Flex` row that holds action buttons like PDF, etc.) and identify which save-related function and state values are already available from `useEstimateActions`.
+  - [x] Read `src/renderer/src/hooks/useEstimateActions.ts` in full to identify: (a) the manual save function (e.g., `saveEstimate()` or `triggerSave()`), (b) the `isSaving` boolean, and (c) any `isDirty` or equivalent boolean that indicates unsaved changes.
+  - [x] In `NewEstimate.tsx`, import `SaveOutlined` from `@ant-design/icons` and `Tooltip` from `antd` if not already imported. Import the i18n `t` function if not already in scope.
+  - [x] In `NewEstimate.tsx`, add an Ant Design `<Button>` with `icon={<SaveOutlined />}` to the toolbar. Wire `onClick` to the manual save function identified in `useEstimateActions`. Set `loading={isSaving}` and `disabled={!isDirty || isSaving}` (or `disabled={!clientName}` — whichever accurately reflects "nothing to save"). Wrap the button in a `<Tooltip title={t('save')}>`.
+  - [x] In `src/renderer/src/i18n/en.json`, add `"save": "Save"` if not already present.
+  - [x] In `src/renderer/src/i18n/es.json`, add `"save": "Guardar"` if not already present.
+  - [x] Build and syntax check — run `npm run build` and verify no errors
+  - [x] Commit — commit all changes for this feature
 
 ---
 

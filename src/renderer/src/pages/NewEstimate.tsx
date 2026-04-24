@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Row, Col, Typography, Button, Tooltip, Tag, Segmented } from 'antd'
-import { ArrowLeftOutlined, ClearOutlined, AppstoreAddOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, ClearOutlined, AppstoreAddOutlined, SaveOutlined } from '@ant-design/icons'
 import { confirmWarning, confirmSaveTemplate, notifySuccess, notifyError } from '../utils/appModals'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
@@ -29,6 +29,7 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
     const setUnitSystem = useSettingsStore((s) => s.setUnitSystem)
     const estimateNumber = useEstimateStore((s) => s.current.estimateNumber)
     const isDirty = useEstimateStore((s) => s.isDirty)
+    const isSaving = useEstimateStore((s) => s.isSaving)
     const currentId = useEstimateStore((s) => s.current.id)
     const unitSystem = useEstimateStore((s) => s.current.unitSystem)
     const currentEstimateData = useEstimateStore((s) => s.current)
@@ -113,6 +114,11 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
         })
     }
 
+    const handleManualSave = async () => {
+        const ok = await autoSave()
+        if (ok) setLastSavedAt(new Date())
+    }
+
     const handleClear = () => {
         const fresh = defaultEstimate()
         fresh.currency = settings.currency
@@ -165,6 +171,18 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
                 {isDirty && (
                     <Tag color="warning" className="text-xs">{t('common.unsavedChanges')}</Tag>
                 )}
+
+                {/* Manual save */}
+                <Tooltip title={t('common.save')}>
+                    <Button
+                        type="text"
+                        icon={<SaveOutlined />}
+                        size="small"
+                        loading={isSaving}
+                        disabled={!isDirty || isSaving}
+                        onClick={handleManualSave}
+                    />
+                </Tooltip>
 
                 {/* Save as Template */}
                 <Tooltip title={t('templates.saveAs')}>
