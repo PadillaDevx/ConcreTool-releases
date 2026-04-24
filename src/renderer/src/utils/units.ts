@@ -45,7 +45,7 @@ export const convertToFeet = (value: number, unit: MeasureUnit): number => {
     switch (unit) {
         case 'ft': return value
         case 'in': return value / 12
-        case 'm':  return value / FT_TO_M
+        case 'm': return value / FT_TO_M
         case 'cm': return value / (FT_TO_M * 100)
     }
 }
@@ -55,7 +55,7 @@ export const convertFromFeet = (feet: number, unit: MeasureUnit): number => {
     switch (unit) {
         case 'ft': return feet
         case 'in': return feet * 12
-        case 'm':  return feet * FT_TO_M
+        case 'm': return feet * FT_TO_M
         case 'cm': return feet * (FT_TO_M * 100)
     }
 }

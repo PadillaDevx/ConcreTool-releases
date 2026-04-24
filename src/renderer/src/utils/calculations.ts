@@ -55,11 +55,11 @@ export const calcVolumeByShape = (sub: ConcreteSubSection): number => {
     const qty = sub.quantity ?? 1
     switch (sub.shapeType) {
         case 'rectangular': return calcVolumeRectangular(sub.inputs as RectangularInputs) * qty
-        case 'circular':    return calcVolumeCircular(sub.inputs as CircularInputs) * qty
-        case 'tube':        return calcVolumeTube(sub.inputs as TubeInputs) * qty
-        case 'stairs':      return calcVolumeStairs(sub.inputs as StairsInputs) * qty
-        case 'curb':        return calcVolumeCurb(sub.inputs as CurbInputs) * qty
-        default:            return 0
+        case 'circular': return calcVolumeCircular(sub.inputs as CircularInputs) * qty
+        case 'tube': return calcVolumeTube(sub.inputs as TubeInputs) * qty
+        case 'stairs': return calcVolumeStairs(sub.inputs as StairsInputs) * qty
+        case 'curb': return calcVolumeCurb(sub.inputs as CurbInputs) * qty
+        default: return 0
     }
 }
 

@@ -92,8 +92,8 @@ function recalcArea(area: ServiceArea): ServiceArea {
             label: 'Section 1',
             shapeType: 'rectangular',
             inputs: {
-                length:    { value: area.concrete.length ?? 0, unit: 'ft' },
-                width:     { value: area.concrete.width  ?? 0, unit: 'ft' },
+                length: { value: area.concrete.length ?? 0, unit: 'ft' },
+                width: { value: area.concrete.width ?? 0, unit: 'ft' },
                 thickness: { value: area.concrete.thickness ?? 4, unit: 'in' },
             },
             quantity: 1,
@@ -110,8 +110,8 @@ function recalcArea(area: ServiceArea): ServiceArea {
         if (!sub.shapeType) {
             sub.shapeType = 'rectangular'
             sub.inputs = {
-                length:    { value: sub.length ?? 0, unit: 'ft' },
-                width:     { value: sub.width  ?? 0, unit: 'ft' },
+                length: { value: sub.length ?? 0, unit: 'ft' },
+                width: { value: sub.width ?? 0, unit: 'ft' },
                 thickness: { value: sub.thickness ?? 4, unit: 'in' },
             }
             sub.quantity = 1
@@ -129,14 +129,14 @@ function recalcArea(area: ServiceArea): ServiceArea {
             if (!('platformDepth' in inp)) { inp.platformDepth = { value: 0, unit: 'in' } }
         }
         sub.volumeFt3 = calcVolumeByShape(sub)
-        sub.yards     = ft3ToYd3(sub.volumeFt3)
+        sub.yards = ft3ToYd3(sub.volumeFt3)
         totalVolumeFt3 += sub.volumeFt3
         // Accumulate sqFt only for rectangular subs (for labor)
         if (sub.shapeType === 'rectangular') {
             const inp = sub.inputs as RectangularInputs
             totalSqFt += calcTotalSqFt(
                 convertToFeet(inp.length.value, inp.length.unit),
-                convertToFeet(inp.width.value,  inp.width.unit)
+                convertToFeet(inp.width.value, inp.width.unit)
             )
         }
     }
