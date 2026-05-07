@@ -65,14 +65,15 @@ export function useAutoUpdater(): void {
 
         // ── Cleanup listeners on unmount ──────────────────────────────────
         return () => {
-            ;[
+            const channels = [
                 'updater:checking',
                 'updater:available',
                 'updater:not-available',
                 'updater:error',
                 'updater:progress',
                 'updater:downloaded',
-            ].forEach((ch) => upd.removeAllListeners(ch))
+            ]
+            channels.forEach((ch) => upd.removeAllListeners(ch))
         }
     }, [])
 }
