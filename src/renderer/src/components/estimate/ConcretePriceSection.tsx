@@ -25,9 +25,11 @@ export function ConcretePriceSection({ areaId }: ConcretePriceSectionProps) {
     if (!area) return null
     const { concretePrice } = area
 
-    // +20% calculations for preview
-    const yardsPlus20 = Math.ceil(concretePrice.totalYards * 1.2 * 100) / 100
-    const totalPlus20 = yardsPlus20 * concretePrice.pricePerYard
+    // Waste calculations using the configurable wastePercent from ConcreteSection
+    const wastePercent = area.concrete.wastePercent ?? 0
+    const wasteFactor = 1 + wastePercent / 100
+    const yardsWithWaste = Math.ceil(concretePrice.totalYards * wasteFactor * 100) / 100
+    const totalWithWaste = yardsWithWaste * concretePrice.pricePerYard
 
     return (
         <SectionCard step={8} title={t('estimate.step8')} subtotal={concretePrice.concreteTotal} defaultOpen={false}>
@@ -54,9 +56,9 @@ export function ConcretePriceSection({ areaId }: ConcretePriceSectionProps) {
                                 readOnly
                                 suffix={<UnitLabel type="volume" />}
                             />
-                            {concretePrice.totalYards > 0 && concretePrice.pricePerYard > 0 && (
+                            {concretePrice.totalYards > 0 && concretePrice.pricePerYard > 0 && wastePercent > 0 && (
                                 <Text type="success" style={{ fontSize: 11, display: 'block', marginTop: 2 }}>
-                                    +20%: {displayVolume(yardsPlus20).toFixed(2)} {volumeLabel()}
+                                    +{wastePercent}%: {displayVolume(yardsWithWaste).toFixed(2)} {volumeLabel()}
                                 </Text>
                             )}
                         </Form.Item>
@@ -64,9 +66,9 @@ export function ConcretePriceSection({ areaId }: ConcretePriceSectionProps) {
                     <Col span={8}>
                         <Form.Item label={t('concretePrice.total')}>
                             <CalcInput value={priceDisplay(concretePrice.concreteTotal)} readOnly prefix={currSymbol} precision={2} />
-                            {concretePrice.totalYards > 0 && concretePrice.pricePerYard > 0 && (
+                            {concretePrice.totalYards > 0 && concretePrice.pricePerYard > 0 && wastePercent > 0 && (
                                 <Text type="success" style={{ fontSize: 11, display: 'block', marginTop: 2 }}>
-                                    +20%: {currSymbol}{priceDisplay(totalPlus20).toFixed(2)}
+                                    +{wastePercent}%: {currSymbol}{priceDisplay(totalWithWaste).toFixed(2)}
                                 </Text>
                             )}
                         </Form.Item>

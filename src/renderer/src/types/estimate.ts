@@ -270,7 +270,7 @@ export const defaultConcreteSection = (): ConcreteSection => ({
     pricePerSqFt: 0,
     useManualYards: false,
     manualYards: 0,
-    wastePercent: 0,
+    wastePercent: 20,
     subSections: [defaultConcreteSubSection(1)],
     totalVolumeFt3: 0,
     totalSqFt: 0,
