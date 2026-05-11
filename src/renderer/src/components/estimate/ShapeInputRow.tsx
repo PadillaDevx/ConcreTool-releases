@@ -30,7 +30,19 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
 
     const fieldLabels = SHAPE_FIELD_LABELS[sub.shapeType]
     const fieldEntries = Object.entries(fieldLabels)
-    const colSpan = fieldEntries.length <= 2 ? 12 : fieldEntries.length === 3 ? 8 : fieldEntries.length === 4 ? 6 : 4
+
+    const getColSpan = (fieldKey: string, fieldIndex: number): number => {
+        const n = fieldEntries.length
+        if (n <= 2) return 12
+        if (n === 3) return 8
+        if (n === 4) return 6
+        // 5 fields (stairs or curb)
+        if (fieldKey === 'numberOfSteps') return 4
+        const hasStepsField = fieldEntries.some(([k]) => k === 'numberOfSteps')
+        if (hasStepsField) return 5  // stairs: 4 + 4×5 = 24
+        // All DimensionFields (curb): 4×5 + 4 = 24
+        return fieldIndex < 4 ? 5 : 4
+    }
 
     const handleShapeChange = (newType: ShapeType) => {
         updateConcreteSubSection(areaId, sub.id, { shapeType: newType })
@@ -116,12 +128,13 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
 
             {/* Row 2: dynamic dimension fields */}
             <Row gutter={[8, 8]}>
-                {fieldEntries.map(([fieldKey, fieldLabel]) => {
+                {fieldEntries.map(([fieldKey, fieldLabel], fieldIndex) => {
                     const val = (sub.inputs as Record<string, unknown>)[fieldKey]
+                    const span = getColSpan(fieldKey, fieldIndex)
 
                     if (fieldKey === 'numberOfSteps') {
                         return (
-                            <Col key={fieldKey} span={colSpan}>
+                            <Col key={fieldKey} span={span}>
                                 <div className="text-xs text-gray-400 mb-1">{fieldLabel}</div>
                                 <InputNumber
                                     value={val as number}
@@ -138,7 +151,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
 
                     if (isDimensionInput(val)) {
                         return (
-                            <Col key={fieldKey} span={colSpan}>
+                            <Col key={fieldKey} span={span}>
                                 <DimensionField
                                     label={fieldLabel}
                                     dimension={val}

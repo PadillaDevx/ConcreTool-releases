@@ -25,7 +25,7 @@ export function usePDF() {
         }
 
         const hasArea = estimate.serviceAreas.some(
-            (a) => a.concrete.subSections?.some((s) => s.length > 0 && s.width > 0)
+            (a) => a.concrete.subSections?.some((s) => s.volumeFt3 > 0)
         )
         if (!hasArea) {
             errors.push(t('pdf.missingDimensions'))
