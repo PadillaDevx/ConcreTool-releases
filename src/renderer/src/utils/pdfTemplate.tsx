@@ -7,14 +7,15 @@ import {
     StyleSheet,
     Image
 } from '@react-pdf/renderer'
-import type { Estimate, EstimateMeta, ServiceArea } from '../types/estimate'
+import type { Estimate, EstimateMeta, ServiceArea, ConcreteSubSection, RectangularInputs, CircularInputs, TubeInputs, StairsInputs, CurbInputs } from '../types/estimate'
 import type { AppSettings } from '../types/settings'
 import {
     lengthToDisplay,
     areaToDisplay,
     volumeToDisplay,
     thicknessToDisplay,
-    getUnitLabel
+    getUnitLabel,
+    convertToFeet
 } from './units'
 import { formatCurrency } from './currency'
 import { BRAND_COLOR, DARK, GRAY, LIGHT, WHITE } from './pdfColors'
@@ -87,7 +88,93 @@ function makeFmt(currency: string, rate: number) {
 }
 
 function fmtNum(val: number, decimals = 2): string {
+    if (!Number.isFinite(val)) return '—'
     return val.toFixed(decimals)
+}
+
+// Derive per-shape display dimensions from the sub-section inputs.
+// Falls back to any legacy flat fields if `inputs` is missing.
+function getSubDisplay(sub: ConcreteSubSection): {
+    dimsFt: string | null   // raw text like "10 × 20" in feet; converted later by dispLen
+    lengthFt: number | null
+    widthFt: number | null
+    thicknessIn: number | null
+    areaSqFt: number | null
+    summary: string | null  // free-form summary for non-rectangular shapes
+} {
+    const inputs = sub.inputs as Partial<RectangularInputs & CircularInputs & TubeInputs & StairsInputs & CurbInputs> | undefined
+    const toFt = (d?: { value: number; unit: 'ft' | 'in' | 'm' | 'cm' }): number =>
+        d ? convertToFeet(d.value, d.unit) : 0
+
+    switch (sub.shapeType) {
+        case 'rectangular': {
+            const l = inputs?.length ? toFt(inputs.length) : (sub.length ?? 0)
+            const w = inputs?.width ? toFt(inputs.width) : (sub.width ?? 0)
+            const thFt = inputs?.thickness ? toFt(inputs.thickness) : ((sub.thickness ?? 0) / 12)
+            return {
+                dimsFt: null,
+                lengthFt: l,
+                widthFt: w,
+                thicknessIn: thFt * 12,
+                areaSqFt: l * w * (sub.quantity ?? 1),
+                summary: null
+            }
+        }
+        case 'circular': {
+            const d = inputs?.diameter ? toFt(inputs.diameter) : 0
+            const hFt = inputs?.height ? toFt(inputs.height) : 0
+            return {
+                dimsFt: null,
+                lengthFt: null,
+                widthFt: null,
+                thicknessIn: hFt * 12,
+                areaSqFt: Math.PI * (d / 2) * (d / 2) * (sub.quantity ?? 1),
+                summary: `Ø ${d.toFixed(2)} ft`
+            }
+        }
+        case 'tube': {
+            const od = inputs?.outerDiameter ? toFt(inputs.outerDiameter) : 0
+            const id = inputs?.innerDiameter ? toFt(inputs.innerDiameter) : 0
+            const hFt = inputs?.height ? toFt(inputs.height) : 0
+            return {
+                dimsFt: null,
+                lengthFt: null,
+                widthFt: null,
+                thicknessIn: hFt * 12,
+                areaSqFt: Math.PI * ((od / 2) ** 2 - (id / 2) ** 2) * (sub.quantity ?? 1),
+                summary: `Ø ${od.toFixed(2)} / ${id.toFixed(2)} ft`
+            }
+        }
+        case 'stairs': {
+            const steps = inputs?.numberOfSteps ?? 1
+            const run = inputs?.run ? toFt(inputs.run) : 0
+            const rise = inputs?.rise ? toFt(inputs.rise) : 0
+            const wFt = inputs?.width ? toFt(inputs.width) : 0
+            return {
+                dimsFt: null,
+                lengthFt: null,
+                widthFt: null,
+                thicknessIn: null,
+                areaSqFt: null,
+                summary: `${steps} steps · run ${run.toFixed(2)} · rise ${(rise * 12).toFixed(1)}" · w ${wFt.toFixed(2)} ft`
+            }
+        }
+        case 'curb': {
+            const lFt = inputs?.length ? toFt(inputs.length) : 0
+            const ch = inputs?.curbHeight ? toFt(inputs.curbHeight) * 12 : 0
+            const cd = inputs?.curbDepth ? toFt(inputs.curbDepth) * 12 : 0
+            return {
+                dimsFt: null,
+                lengthFt: null,
+                widthFt: null,
+                thicknessIn: null,
+                areaSqFt: null,
+                summary: `L ${lFt.toFixed(2)} ft · curb ${cd.toFixed(1)}"×${ch.toFixed(1)}"`
+            }
+        }
+        default:
+            return { dimsFt: null, lengthFt: null, widthFt: null, thicknessIn: null, areaSqFt: null, summary: null }
+    }
 }
 
 // ─── Area Section ─────────────────────────────────────────────────────────────
@@ -144,15 +231,24 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
                                     <Text style={[s.colHeaderText, s.w20, s.colRight]}>{isES ? `Área (${areaLabel})` : `Area (${areaLabel})`}</Text>
                                     <Text style={[s.colHeaderText, s.w15, s.colRight]}>{isES ? 'yd³' : 'yd³'}</Text>
                                 </View>
-                                {c.subSections.map((sub, i) => (
-                                    <View key={i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
-                                        <Text style={[s.colText, s.w25]}>{sub.label}</Text>
-                                        <Text style={[s.colText, s.w20]}>{dispLen(sub.length)} × {dispLen(sub.width)}</Text>
-                                        <Text style={[s.colText, s.w20]}>{dispThk(sub.thickness)}</Text>
-                                        <Text style={[s.colText, s.w20, s.colRight]}>{dispArea(sub.sqFt)}</Text>
-                                        <Text style={[s.colText, s.w15, s.colRight]}>{dispVol(sub.yards)}</Text>
-                                    </View>
-                                ))}
+                                {c.subSections.map((sub, i) => {
+                                    const disp = getSubDisplay(sub)
+                                    const dimsText = disp.summary
+                                        ?? (disp.lengthFt != null && disp.widthFt != null
+                                            ? `${dispLen(disp.lengthFt)} × ${dispLen(disp.widthFt)}`
+                                            : '—')
+                                    const thkText = disp.thicknessIn != null ? dispThk(disp.thicknessIn) : '—'
+                                    const areaText = disp.areaSqFt != null ? dispArea(disp.areaSqFt) : '—'
+                                    return (
+                                        <View key={sub.id ?? i} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt}>
+                                            <Text style={[s.colText, s.w25]}>{sub.label}</Text>
+                                            <Text style={[s.colText, s.w20]}>{dimsText}</Text>
+                                            <Text style={[s.colText, s.w20]}>{thkText}</Text>
+                                            <Text style={[s.colText, s.w20, s.colRight]}>{areaText}</Text>
+                                            <Text style={[s.colText, s.w15, s.colRight]}>{dispVol(sub.yards)}</Text>
+                                        </View>
+                                    )
+                                })}
                             </>
                         )}
                         {/* Totals row */}

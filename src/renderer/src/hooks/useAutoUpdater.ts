@@ -55,12 +55,12 @@ export function useAutoUpdater(): void {
         })
 
         // ── Error ─────────────────────────────────────────────────────────
+        // Auto-update checks run silently on startup; failures (no network,
+        // missing release manifest, etc.) should not interrupt the user with
+        // a modal. Just log to the console.
         upd.onError((err) => {
-            Swal.fire({
-                title: 'Update Error',
-                text: err.message || 'An error occurred while updating.',
-                icon: 'error',
-            })
+            // eslint-disable-next-line no-console
+            console.warn('Auto-update error:', err?.message || err)
         })
 
         // ── Cleanup listeners on unmount ──────────────────────────────────
