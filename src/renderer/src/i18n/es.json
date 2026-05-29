@@ -309,7 +309,6 @@
         "totalYards": "Total yarda³"
     },
     "pdf": {
-        "validFor": "Este estimado es válido por 30 días",
         "preparedBy": "Preparado por",
         "estimateFor": "Estimado para",
         "saved": "PDF guardado exitosamente",

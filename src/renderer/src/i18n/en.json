@@ -309,7 +309,6 @@
         "totalYards": "Total cu yd"
     },
     "pdf": {
-        "validFor": "This estimate is valid for 30 days",
         "preparedBy": "Prepared by",
         "estimateFor": "Estimate for",
         "saved": "PDF saved successfully",

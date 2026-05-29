@@ -234,6 +234,7 @@ describe('validateStatus', () => {
     it('returns valid status values', () => {
         expect(validateStatus('draft')).toBe('draft')
         expect(validateStatus('approved')).toBe('approved')
+        expect(validateStatus('expired')).toBe('expired')
         expect(validateStatus('pending_response')).toBe('pending_response')
     })
 

@@ -8,15 +8,11 @@ export const PROJECT_TYPES: ProjectType[] = [
 /** All statuses available for filtering */
 export const STATUS_OPTIONS: EstimateStatus[] = ['draft', 'sent', 'pending', 'approved', 'rejected', 'expired']
 
-/** Statuses a user can manually change to (expired is automatic, not user-set) */
-export const STATUS_CHANGE_OPTIONS: EstimateStatus[] = ['draft', 'pending', 'sent', 'approved', 'rejected']
+/** Statuses a user can manually change to */
+export const STATUS_CHANGE_OPTIONS: EstimateStatus[] = ['draft', 'pending', 'sent', 'approved', 'rejected', 'expired']
 
-/** Derive effective status — auto-expire draft/pending estimates older than 30 days */
+/** Derive effective status for display and filtering */
 export function getEffectiveStatus(row: { status: string; created_at: string }): EstimateStatus {
-    if (row.status === 'draft' || row.status === 'pending') {
-        const days = (Date.now() - new Date(row.created_at).getTime()) / 86_400_000
-        if (days > 30) return 'expired'
-    }
     return row.status as EstimateStatus
 }
 

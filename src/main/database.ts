@@ -46,7 +46,8 @@ function runMigrations(database: Database.Database): void {
     const migrations: Record<string, () => void> = {
         '001_initial': () => migration001(database),
         '002_clients': () => migration002(database),
-        '003_workers': () => migration003(database)
+        '003_workers': () => migration003(database),
+        '004_estimate_expired_status': () => migration004(database)
     }
 
     for (const [name, fn] of Object.entries(migrations)) {
@@ -66,7 +67,7 @@ function migration001(database: Database.Database): void {
       client_address  TEXT     NOT NULL DEFAULT '',
       project_type    TEXT     NOT NULL DEFAULT 'regular',
       status          TEXT     NOT NULL DEFAULT 'draft'
-                               CHECK(status IN ('draft','pending','sent','approved','rejected','pending_response')),  
+                               CHECK(status IN ('draft','pending','sent','approved','rejected','expired','pending_response')),  
       currency        TEXT     NOT NULL DEFAULT 'USD'
                                CHECK(currency IN ('USD','MXN')),
       unit_system     TEXT     NOT NULL DEFAULT 'imperial'
@@ -227,6 +228,54 @@ function migration003(database: Database.Database): void {
     );
     CREATE INDEX IF NOT EXISTS idx_work_entries_worker ON work_entries(worker_id);
     CREATE INDEX IF NOT EXISTS idx_work_entries_date   ON work_entries(entry_date);
+  `)
+}
+
+function migration004(database: Database.Database): void {
+    database.exec(`
+    DROP TRIGGER IF EXISTS estimates_updated_at;
+
+    CREATE TABLE estimates_new (
+      id              INTEGER  PRIMARY KEY AUTOINCREMENT,
+      estimate_number TEXT     NOT NULL UNIQUE,
+      client_name     TEXT     NOT NULL DEFAULT '',
+      client_address  TEXT     NOT NULL DEFAULT '',
+      project_type    TEXT     NOT NULL DEFAULT 'regular',
+      status          TEXT     NOT NULL DEFAULT 'draft'
+                               CHECK(status IN ('draft','pending','sent','approved','rejected','expired','pending_response')),
+      currency        TEXT     NOT NULL DEFAULT 'USD'
+                               CHECK(currency IN ('USD','MXN')),
+      unit_system     TEXT     NOT NULL DEFAULT 'imperial'
+                               CHECK(unit_system IN ('imperial','metric')),
+      total_amount    REAL     NOT NULL DEFAULT 0,
+      data_json       TEXT     NOT NULL DEFAULT '{}',
+      notes           TEXT     NOT NULL DEFAULT '',
+      created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    INSERT INTO estimates_new (
+      id, estimate_number, client_name, client_address, project_type, status,
+      currency, unit_system, total_amount, data_json, notes, created_at, updated_at
+    )
+    SELECT
+      id, estimate_number, client_name, client_address, project_type, status,
+      currency, unit_system, total_amount, data_json, notes, created_at, updated_at
+    FROM estimates;
+
+    DROP TABLE estimates;
+    ALTER TABLE estimates_new RENAME TO estimates;
+
+    CREATE INDEX IF NOT EXISTS idx_estimates_number     ON estimates(estimate_number);
+    CREATE INDEX IF NOT EXISTS idx_estimates_client     ON estimates(client_name);
+    CREATE INDEX IF NOT EXISTS idx_estimates_status     ON estimates(status);
+    CREATE INDEX IF NOT EXISTS idx_estimates_created_at ON estimates(created_at);
+
+    CREATE TRIGGER IF NOT EXISTS estimates_updated_at
+      AFTER UPDATE ON estimates
+    BEGIN
+      UPDATE estimates SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
+    END;
   `)
 }
 

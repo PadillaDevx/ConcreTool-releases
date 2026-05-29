@@ -500,10 +500,6 @@ export function EstimatePDF({ estimate, settings, mode = 'contractor' }: Estimat
 
     const fmt = makeFmt(currency, exchangeRate)
 
-    const validityText = isES
-        ? 'Este estimado es válido por 30 días a partir de la fecha de emisión.'
-        : 'This estimate is valid for 30 days from the date of issue.'
-
     return (
         <Document
             title={`${estimate.estimateNumber} — ${estimate.meta.clientName}`}
@@ -597,7 +593,6 @@ export function EstimatePDF({ estimate, settings, mode = 'contractor' }: Estimat
 
                 {/* Footer */}
                 <View style={s.footer} fixed>
-                    <Text style={s.footerText}>{validityText}</Text>
                     <Text
                         style={s.pageNum}
                         render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}

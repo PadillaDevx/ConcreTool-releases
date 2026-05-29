@@ -98,7 +98,6 @@ export function History() {
                     return (
                         <Dropdown
                             trigger={['click']}
-                            disabled={effective === 'expired'}
                             menu={{
                                 items: STATUS_CHANGE_OPTIONS.map((s) => ({
                                     key: s,
@@ -117,7 +116,7 @@ export function History() {
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <StatusBadge status={effective} />
-                                {effective !== 'expired' && <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />}
+                                <DownOutlined style={{ fontSize: 10, opacity: 0.5 }} />
                             </span>
                         </Dropdown>
                     )

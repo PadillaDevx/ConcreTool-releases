@@ -65,11 +65,15 @@ describe('getEffectiveStatus', () => {
         expect(getEffectiveStatus({ status: 'pending', created_at: freshDate })).toBe('pending')
     })
 
-    it('auto-expires draft older than 30 days', () => {
-        expect(getEffectiveStatus({ status: 'draft', created_at: oldDate })).toBe('expired')
+    it('returns draft unchanged regardless of age', () => {
+        expect(getEffectiveStatus({ status: 'draft', created_at: oldDate })).toBe('draft')
     })
 
-    it('auto-expires pending older than 30 days', () => {
-        expect(getEffectiveStatus({ status: 'pending', created_at: oldDate })).toBe('expired')
+    it('returns pending unchanged regardless of age', () => {
+        expect(getEffectiveStatus({ status: 'pending', created_at: oldDate })).toBe('pending')
+    })
+
+    it('returns expired only when stored as expired', () => {
+        expect(getEffectiveStatus({ status: 'expired', created_at: freshDate })).toBe('expired')
     })
 })

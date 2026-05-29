@@ -1,6 +1,6 @@
 // ─── Allowed values (source of truth: DB constraints + TypeScript types) ──────
 
-const VALID_STATUSES = ['draft', 'pending', 'sent', 'approved', 'rejected', 'pending_response'] as const
+const VALID_STATUSES = ['draft', 'pending', 'sent', 'approved', 'rejected', 'expired', 'pending_response'] as const
 const VALID_PROJECT_TYPES = ['regular', 'stamped', 'demolition', 'driveway', 'patio', 'sidewalk', 'steps', 'custom'] as const
 const VALID_CURRENCIES = ['USD', 'MXN'] as const
 const VALID_UNIT_SYSTEMS = ['imperial', 'metric'] as const
