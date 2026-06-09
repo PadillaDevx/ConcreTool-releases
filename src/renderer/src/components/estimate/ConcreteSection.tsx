@@ -82,6 +82,7 @@ export function ConcreteSection({ areaId }: ConcreteSectionProps) {
                                 step={1}
                                 precision={0}
                                 suffix="%"
+                                disabled={concrete.useManualYards}
                             />
                         </Form.Item>
                     </Col>

@@ -118,13 +118,13 @@ function recalcArea(area: ServiceArea): ServiceArea {
         }
         // Migrate legacy curb field names
         if (sub.shapeType === 'curb') {
-            const inp = sub.inputs as Record<string, unknown>
+            const inp = sub.inputs as unknown as Record<string, unknown>
             if ('curbWidth' in inp) { inp.curbDepth = inp.curbWidth; delete inp.curbWidth }
             if ('gutterDepth' in inp) { inp.flagThickness = inp.gutterDepth; delete inp.gutterDepth }
         }
         // Migrate legacy stairs field names
         if (sub.shapeType === 'stairs') {
-            const inp = sub.inputs as Record<string, unknown>
+            const inp = sub.inputs as unknown as Record<string, unknown>
             if ('steps' in inp && typeof inp.steps === 'number') { inp.numberOfSteps = inp.steps; delete inp.steps }
             if (!('platformDepth' in inp)) { inp.platformDepth = { value: 0, unit: 'in' } }
         }
@@ -140,15 +140,21 @@ function recalcArea(area: ServiceArea): ServiceArea {
             )
         }
     }
-    const totalCalcYards = applyWaste(ft3ToYd3(totalVolumeFt3), area.concrete.wastePercent ?? 0)
+    const baseYards = ft3ToYd3(totalVolumeFt3)
 
-    const yards = area.concrete.useManualYards && area.concrete.manualYards > 0
-        ? area.concrete.manualYards
-        : totalCalcYards
+    // Modo Manual (useManualYards = true): usar manualYards directamente, sin waste
+    // Modo Automático (useManualYards = false): calcular con waste
+    let effectiveYards: number
+    if (area.concrete.useManualYards && area.concrete.manualYards > 0) {
+        effectiveYards = area.concrete.manualYards
+    } else {
+        effectiveYards = applyWaste(baseYards, area.concrete.wastePercent ?? 0)
+    }
+
     const labor = calcLaborConcrete(area.concrete.pricePerSqFt, totalSqFt)
     area.concrete.totalVolumeFt3 = Math.round(totalVolumeFt3 * 100) / 100
     area.concrete.totalSqFt = Math.round(totalSqFt * 100) / 100
-    area.concrete.totalYards = yards
+    area.concrete.totalYards = Math.round(effectiveYards * 100) / 100
     area.concrete.laborTotal = labor
 
     // Demolition — migrate legacy records that have no subSections yet
