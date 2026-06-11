@@ -1,4 +1,3 @@
-import React from 'react'
 import { Form, Row, Col, Select } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
@@ -53,7 +52,7 @@ export function RebarSection({ areaId }: RebarSectionProps) {
                         <Form.Item label={t('rebar.costPerPiece')}>
                             <CalcInput
                                 value={toDisplay(rebar.costPerPiece)}
-                                onChange={(v) => onField('costPerPiece', toStore(v ?? 0))}
+                                onChange={(v) => onField('costPerPiece', toStore(Number(v ?? 0)))}
                                 min={0}
                                 step={0.5}
                                 precision={2}

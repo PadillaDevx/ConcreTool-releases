@@ -5,7 +5,13 @@ import type { AppSettings } from '../types/settings'
 import { formatCurrency } from './currency'
 import { formatDate } from './dates'
 import { EXCEL } from './colors'
-import { t } from '../i18n'
+import i18n from '../i18n'
+
+function buildT(lang: string) {
+    const previous = i18n.language
+    if (previous !== lang) i18n.changeLanguage(lang)
+    return (key: string) => i18n.t(key) as string
+}
 
 export async function generateClientExcel(
     client: ClientRow,
@@ -13,6 +19,7 @@ export async function generateClientExcel(
     settings: AppSettings
 ): Promise<Uint8Array> {
     const lang = settings.language
+    const t = buildT(lang)
     const curr = settings.currency
     const rate = settings.exchangeRate
 

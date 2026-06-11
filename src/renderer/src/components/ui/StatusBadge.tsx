@@ -1,10 +1,11 @@
-import React from 'react'
 import { Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { EstimateStatus } from '../../types/estimate'
 import { C } from '../../utils/colors'
 
-const colorMap: Record<EstimateStatus, string> = {
+// H-27: `satisfies` ensures all EstimateStatus members are listed; if a new
+// status is added to the type union, TS will complain here.
+const colorMap = {
     draft: 'default',
     pending: C.statusPending,
     sent: C.statusSent,
@@ -12,7 +13,7 @@ const colorMap: Record<EstimateStatus, string> = {
     approved: C.statusApproved,
     rejected: C.statusRejected,
     expired: C.expired
-}
+} as const satisfies Record<EstimateStatus, string>
 
 interface StatusBadgeProps {
     status: EstimateStatus
@@ -21,7 +22,7 @@ interface StatusBadgeProps {
 export function StatusBadge({ status }: StatusBadgeProps) {
     const { t } = useTranslation()
     return (
-        <Tag color={colorMap[status] ?? 'default'} style={{ borderRadius: 12, fontSize: 12 }}>
+        <Tag color={colorMap[status]} style={{ borderRadius: 12, fontSize: 12 }}>
             {t(`status.${status}`)}
         </Tag>
     )

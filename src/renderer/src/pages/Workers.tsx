@@ -261,7 +261,8 @@ export function Workers() {
         if (payrollEntries.length === 0) { notifyError(t('workers.noPayrollData')); return }
         setExporting(true)
         try {
-            const doc = PayrollPDF({ entries: payrollEntries, workers, settings, dateFrom: from, dateTo: to })
+            const logoDataUrl = await window.electronAPI.system.readFileAsDataUrl(settings.company.logoPath).catch(() => undefined)
+            const doc = PayrollPDF({ entries: payrollEntries, workers, settings, dateFrom: from, dateTo: to, logoDataUrl })
             const result = await savePdfFile(doc, `Payroll_${from}_${to}.pdf`)
             if (result.canceled) return
             if (!result.success) { notifyError(t('workers.exportFailed')); return }

@@ -1,4 +1,3 @@
-import React from 'react'
 import { Document, Page, View, Text, StyleSheet, Image } from '@react-pdf/renderer'
 import type { WorkEntry, Worker } from '../types/worker'
 import type { AppSettings } from '../types/settings'
@@ -99,9 +98,10 @@ interface PayrollPDFProps {
     settings: AppSettings
     dateFrom: string
     dateTo: string
+    logoDataUrl?: string
 }
 
-export function PayrollPDF({ entries, workers, settings, dateFrom, dateTo }: PayrollPDFProps) {
+export function PayrollPDF({ entries, workers, settings, dateFrom, dateTo, logoDataUrl }: PayrollPDFProps) {
     const lang = settings.language
     const curr = settings.currency
     const rate = settings.exchangeRate
@@ -135,8 +135,8 @@ export function PayrollPDF({ entries, workers, settings, dateFrom, dateTo }: Pay
                 {/* Header */}
                 <View style={s.header}>
                     <View>
-                        {company.logoPath ? (
-                            <Image src={company.logoPath} style={s.logo} />
+                        {(logoDataUrl ?? (company.logoPath?.startsWith('data:') ? company.logoPath : undefined)) ? (
+                            <Image src={(logoDataUrl ?? company.logoPath) as string} style={s.logo} />
                         ) : (
                             <Text style={{ ...s.companyName, fontSize: 20 }}>C</Text>
                         )}

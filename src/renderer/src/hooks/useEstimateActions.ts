@@ -5,33 +5,13 @@ import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../store/estimateStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { confirmDuplicate } from '../utils/appModals'
+import { rowToEstimate } from '../utils/rowMapping'
 
 
 import type { Estimate, EstimateRow } from '../types/estimate'
 import { defaultEstimate } from '../types/estimate'
 
-export function rowToEstimate(row: EstimateRow): Estimate {
-    const data = JSON.parse(row.data_json || '{}') as Partial<Estimate>
-    return {
-        id: row.id,
-        estimateNumber: row.estimate_number,
-        meta: data.meta ?? {
-            clientName: row.client_name,
-            clientAddress: row.client_address,
-            projectType: row.project_type as Estimate['meta']['projectType'],
-            date: row.created_at.split('T')[0],
-            notes: row.notes
-        },
-        serviceAreas: data.serviceAreas ?? [],
-        status: row.status as Estimate['status'],
-        currency: row.currency as Estimate['currency'],
-        unitSystem: row.unit_system as Estimate['unitSystem'],
-        taxPercent: data.taxPercent ?? 0,
-        grandTotal: row.total_amount,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at
-    }
-}
+export { rowToEstimate }
 
 export function useEstimateActions() {
     const { t } = useTranslation()
@@ -96,11 +76,16 @@ export function useEstimateActions() {
                 data: current
             }
 
-            let row: EstimateRow
+            let row: EstimateRow | null
             if (current.id) {
-                row = (await window.electronAPI.estimates.update(current.id, payload)) as unknown as EstimateRow
+                row = (await window.electronAPI.estimates.update(current.id, payload)) as unknown as EstimateRow | null
             } else {
                 row = (await window.electronAPI.estimates.create(payload)) as unknown as EstimateRow
+            }
+            // H-15: guard against DB returning a row without id (would cause
+            // a duplicate insert on the next save).
+            if (!row || typeof row.id !== 'number') {
+                throw new Error('Save returned no row id')
             }
             setEstimate(rowToEstimate(row))
             return row.id
@@ -185,9 +170,10 @@ export function useEstimateActions() {
 
             return true
         } catch {
+            message.error(t('estimate.statusUpdateFailed') ?? t('estimate.saveFailed'))
             return false
         }
-    }, [persistEstimate, resetEstimate, navigate, t])
+    }, [persistEstimate, resetEstimate, navigate, t, message])
 
     /** Silent auto-save — persists without navigating or showing a success toast */
     const autoSave = useCallback(async (): Promise<boolean> => {

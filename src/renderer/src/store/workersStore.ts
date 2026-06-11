@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { Worker, WorkEntry, WorkerRow, WorkEntryRow, rowToWorker, rowToWorkEntry } from '../types/worker'
+import { Worker, WorkEntry, WorkerRow, WorkEntryRow } from '../types/worker'
+import { rowToWorkerSafe, rowToWorkEntrySafe } from '../utils/rowMapping'
 
 export interface EntryFilters {
     workerId?: number
@@ -37,23 +38,24 @@ export const useWorkersStore = create<WorkersState & WorkersActions>()((set, get
     loadWorkers: async (query) => {
         set({ isLoadingWorkers: true })
         try {
-            const rows = (await window.electronAPI.workers.list(query || undefined)) as unknown as WorkerRow[]
-            set({ workers: rows.map(rowToWorker), isLoadingWorkers: false })
+            const raw = await window.electronAPI.workers.list(query || undefined)
+            const rows: Worker[] = Array.isArray(raw) ? raw.map(rowToWorkerSafe) : []
+            set({ workers: rows, isLoadingWorkers: false })
         } catch {
             set({ isLoadingWorkers: false })
         }
     },
 
     saveWorker: async (payload) => {
-        const row = (await window.electronAPI.workers.save(toWorkerPayload(payload))) as unknown as WorkerRow
-        const worker = rowToWorker(row)
+        const raw = await window.electronAPI.workers.save(toWorkerPayload(payload))
+        const worker = rowToWorkerSafe(raw)
         set((s) => ({ workers: [...s.workers, worker].sort((a, b) => a.name.localeCompare(b.name)) }))
         return worker
     },
 
     updateWorker: async (id, payload) => {
-        const row = (await window.electronAPI.workers.update(id, toWorkerPayload(payload))) as unknown as WorkerRow
-        const worker = rowToWorker(row)
+        const raw = await window.electronAPI.workers.update(id, toWorkerPayload(payload))
+        const worker = rowToWorkerSafe(raw)
         set((s) => ({
             workers: s.workers.map((w) => (w.id === id ? worker : w)).sort((a, b) => a.name.localeCompare(b.name))
         }))
@@ -69,23 +71,24 @@ export const useWorkersStore = create<WorkersState & WorkersActions>()((set, get
         const f = filters ?? get().entryFilters
         set({ isLoadingEntries: true, entryFilters: f })
         try {
-            const rows = (await window.electronAPI.workEntries.list(f as never)) as unknown as WorkEntryRow[]
-            set({ entries: rows.map(rowToWorkEntry), isLoadingEntries: false })
+            const raw = await window.electronAPI.workEntries.list(f as never)
+            const rows: WorkEntry[] = Array.isArray(raw) ? raw.map(rowToWorkEntrySafe) : []
+            set({ entries: rows, isLoadingEntries: false })
         } catch {
             set({ isLoadingEntries: false })
         }
     },
 
     saveEntry: async (payload) => {
-        const row = (await window.electronAPI.workEntries.save(toEntryPayload(payload))) as unknown as WorkEntryRow
-        const entry = rowToWorkEntry(row)
+        const raw = await window.electronAPI.workEntries.save(toEntryPayload(payload))
+        const entry = rowToWorkEntrySafe(raw)
         set((s) => ({ entries: [entry, ...s.entries] }))
         return entry
     },
 
     updateEntry: async (id, payload) => {
-        const row = (await window.electronAPI.workEntries.update(id, toEntryPayload(payload))) as unknown as WorkEntryRow
-        const entry = rowToWorkEntry(row)
+        const raw = await window.electronAPI.workEntries.update(id, toEntryPayload(payload))
+        const entry = rowToWorkEntrySafe(raw)
         set((s) => ({ entries: s.entries.map((e) => (e.id === id ? entry : e)) }))
         return entry
     },

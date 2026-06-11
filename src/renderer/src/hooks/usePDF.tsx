@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import { useCallback, type CSSProperties } from 'react'
 import { App } from 'antd'
 import { FileTextOutlined, TeamOutlined, CopyOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +10,7 @@ import { toSlug } from '../utils/constants'
 import { C } from '../utils/colors'
 import { getModal } from '../utils/appHolder'
 import { savePdfFile } from '../utils/exportFile'
+import { resolveLogoDataUrl } from '../hooks/useLogoDataUrl'
 
 export function usePDF() {
     const { t } = useTranslation()
@@ -45,7 +46,8 @@ export function usePDF() {
     const savePdf = useCallback(async (mode: PdfMode): Promise<boolean> => {
         const hide = message.loading(t('pdf.saving'), 0)
         try {
-            const doc = EstimatePDF({ estimate, settings, mode })
+            const logoDataUrl = await resolveLogoDataUrl(settings.company.logoPath)
+            const doc = EstimatePDF({ estimate, settings, mode, logoDataUrl })
             const clientSlug = toSlug(estimate.meta.clientName)
             const companySlug = toSlug(settings.company.name || 'Estimate', 20)
             const suffix = mode === 'client' ? '_client' : '_contractor'
@@ -129,7 +131,7 @@ export function usePDF() {
     return { generateAndSave }
 }
 
-function btnStyle(color: string): React.CSSProperties {
+function btnStyle(color: string): CSSProperties {
     return {
         display: 'flex',
         alignItems: 'center',

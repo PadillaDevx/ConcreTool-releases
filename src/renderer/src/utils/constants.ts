@@ -6,13 +6,29 @@ export const PROJECT_TYPES: ProjectType[] = [
 ]
 
 /** All statuses available for filtering */
-export const STATUS_OPTIONS: EstimateStatus[] = ['draft', 'sent', 'pending', 'approved', 'rejected', 'expired']
+export const STATUS_OPTIONS: EstimateStatus[] = ['draft', 'sent', 'pending', 'approved', 'rejected', 'expired', 'pending_response']
 
 /** Statuses a user can manually change to */
-export const STATUS_CHANGE_OPTIONS: EstimateStatus[] = ['draft', 'pending', 'sent', 'approved', 'rejected', 'expired']
+export const STATUS_CHANGE_OPTIONS: EstimateStatus[] = ['draft', 'pending', 'sent', 'approved', 'rejected', 'expired', 'pending_response']
 
-/** Derive effective status for display and filtering */
+/** An estimate is considered expired after this many days in 'sent' or 'pending' state. */
+const EXPIRY_DAYS = 30
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+/**
+ * Derive the effective status for display and filtering.
+ *
+ * Estimates that have been sitting in 'sent' or 'pending' for more than
+ * `EXPIRY_DAYS` are treated as 'expired' so the dashboard count is
+ * meaningful and the UI can prompt the contractor to follow up.
+ */
 export function getEffectiveStatus(row: { status: string; created_at: string }): EstimateStatus {
+    if (row.status === 'sent' || row.status === 'pending') {
+        const created = new Date(row.created_at).getTime()
+        if (!Number.isNaN(created) && Date.now() - created > EXPIRY_DAYS * MS_PER_DAY) {
+            return 'expired'
+        }
+    }
     return row.status as EstimateStatus
 }
 

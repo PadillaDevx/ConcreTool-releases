@@ -3,7 +3,13 @@ import type { WorkEntry, Worker } from '../types/worker'
 import type { AppSettings } from '../types/settings'
 import { formatCurrency } from './currency'
 import { EXCEL } from './colors'
-import { t } from '../i18n'
+import i18n from '../i18n'
+
+function buildT(lang: string) {
+    const previous = i18n.language
+    if (previous !== lang) i18n.changeLanguage(lang)
+    return (key: string) => i18n.t(key) as string
+}
 
 export async function generatePayrollExcel(
     entries: WorkEntry[],
@@ -15,6 +21,7 @@ export async function generatePayrollExcel(
     const lang = settings.language
     const curr = settings.currency
     const locale = lang === 'es' ? 'es-MX' : 'en-US'
+    const t = buildT(lang)
 
     const { BRAND, DARK_BG, WORKER_BG, LIGHT_BG, WHITE_FG } = EXCEL
 

@@ -8,39 +8,39 @@ interface ElectronAPI {
         get: (id: number) => Promise<AnyRecord | null>
         update: (id: number, payload: AnyRecord) => Promise<AnyRecord | null>
         updateStatus: (id: number, status: string) => Promise<AnyRecord | null>
-        delete: (id: number) => Promise<{ success: boolean }>
+        delete: (id: number) => Promise<void>
         list: (opts?: AnyRecord) => Promise<AnyRecord[]>
         search: (query: string) => Promise<AnyRecord[]>
     }
     templates: {
         list: () => Promise<AnyRecord[]>
         save: (payload: AnyRecord) => Promise<AnyRecord>
-        delete: (id: number) => Promise<{ success: boolean }>
+        delete: (id: number) => Promise<void>
     }
     clients: {
         list: (query?: string) => Promise<AnyRecord[]>
         save: (payload: AnyRecord) => Promise<AnyRecord>
         update: (id: number, payload: AnyRecord) => Promise<AnyRecord>
-        delete: (id: number) => Promise<{ success: boolean }>
+        delete: (id: number) => Promise<void>
     }
     workers: {
         list: (query?: string) => Promise<AnyRecord[]>
         save: (payload: AnyRecord) => Promise<AnyRecord>
         update: (id: number, payload: AnyRecord) => Promise<AnyRecord>
-        delete: (id: number) => Promise<{ success: boolean }>
+        delete: (id: number) => Promise<void>
     }
     workEntries: {
         list: (opts?: AnyRecord) => Promise<AnyRecord[]>
         save: (payload: AnyRecord) => Promise<AnyRecord>
         update: (id: number, payload: AnyRecord) => Promise<AnyRecord>
-        delete: (id: number) => Promise<{ success: boolean }>
+        delete: (id: number) => Promise<void>
     }
     settings: {
         get: (key: string) => Promise<string | null>
         getAll: () => Promise<Record<string, string>>
-        set: (key: string, value: string) => Promise<{ success: boolean }>
-        setMany: (entries: Record<string, string>) => Promise<{ success: boolean }>
-        delete: (key: string) => Promise<{ success: boolean }>
+        set: (key: string, value: string) => Promise<void>
+        setMany: (entries: Record<string, string>) => Promise<void>
+        delete: (key: string) => Promise<void>
     }
     pdf: {
         save: (buffer: ArrayBuffer | Uint8Array, suggestedName: string) => Promise<{
@@ -50,7 +50,6 @@ interface ElectronAPI {
             canceled?: boolean
             error?: string
         }>
-        print: (buffer: ArrayBuffer | Uint8Array) => Promise<{ success: boolean; error?: string }>
     }
     xlsx: {
         save: (buffer: ArrayBuffer | Uint8Array, suggestedName: string) => Promise<{
@@ -72,15 +71,14 @@ interface ElectronAPI {
         showContextMenu: (x: number, y: number, isEditable: boolean) => void
     }
     updater: {
-        onChecking: (cb: () => void) => void
-        onAvailable: (cb: (info: { version: string; releaseNotes?: unknown }) => void) => void
-        onNotAvailable: (cb: () => void) => void
-        onError: (cb: (err: { message: string }) => void) => void
-        onProgress: (cb: (p: { percent: number; bytesPerSecond: number; total: number; transferred: number }) => void) => void
-        onDownloaded: (cb: (info: { version: string }) => void) => void
+        onChecking: (cb: () => void) => () => void
+        onAvailable: (cb: (info: { version: string; releaseNotes?: unknown }) => void) => () => void
+        onNotAvailable: (cb: () => void) => () => void
+        onError: (cb: (err: { message: string }) => void) => () => void
+        onProgress: (cb: (p: { percent: number; bytesPerSecond: number; total: number; transferred: number }) => void) => () => void
+        onDownloaded: (cb: (info: { version: string }) => void) => () => void
         startDownload: () => Promise<void>
         restart: () => Promise<void>
-        removeAllListeners: (channel: string) => void
     }
 }
 

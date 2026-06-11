@@ -70,6 +70,26 @@ export const ft3ToYd3 = (ft3: number): number => round2(ft3 / 27)
 export const applyWaste = (yd3: number, wastePercent: number): number =>
     round2(yd3 * (1 + (wastePercent || 0) / 100))
 
+/**
+ * Resolve which "yards" value the rest of the calculation should use for a
+ * `ConcreteSection`. Centralised so the UI (`ConcreteSection.tsx`) and the
+ * store (`estimateStore.ts` `recalcArea`) read the same number.
+ *
+ * - When `useManualYards` is on and the user has typed a value, that wins.
+ * - Otherwise we apply the configured `wastePercent` to the computed yards.
+ */
+export function getEffectiveYards(concrete: {
+    useManualYards?: boolean
+    manualYards?: number
+    totalYards?: number
+    wastePercent?: number
+}): number {
+    if (concrete.useManualYards && (concrete.manualYards ?? 0) > 0) {
+        return concrete.manualYards ?? 0
+    }
+    return applyWaste(concrete.totalYards ?? 0, concrete.wastePercent ?? 0)
+}
+
 // ─── Concrete ─────────────────────────────────────────────────────────────────
 
 /** Returns square feet */
@@ -123,7 +143,20 @@ export const calcHelpersTotal = (
     gas: number
 ): number => {
     const payTotal = helpers.reduce((sum, h) => {
-        const qty = h.payMode === 'hour' ? (h.hours ?? 1) : h.days
+        let qty: number
+        if (h.payMode === 'hour') {
+            qty = h.hours && h.hours > 0 ? h.hours : 1
+        } else {
+            // day mode: prefer days, otherwise derive from hours/8 so legacy
+            // or corrupted rows still contribute to the total.
+            if (h.days && h.days > 0) {
+                qty = h.days
+            } else if (h.hours && h.hours > 0) {
+                qty = h.hours / 8
+            } else {
+                qty = 0
+            }
+        }
         return sum + h.pay * qty
     }, 0)
     return round2(payTotal + gas)

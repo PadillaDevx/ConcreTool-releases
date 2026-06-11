@@ -1,4 +1,3 @@
-import React from 'react'
 import {
     Document,
     Page,
@@ -416,7 +415,7 @@ function AreaSection({ area, currency, lang, unitSystem, exchangeRate, mode = 'c
                                     <Text style={[s.colHeaderText, s.w25, s.colRight]}>{isES ? 'Total' : 'Total'}</Text>
                                 </View>
                                 {h.helpers.map((worker, i) => {
-                                    const isHour = (worker.payMode ?? 'day') === 'hour'
+                                    const isHour = worker.payMode === 'hour'
                                     const qty = isHour ? (worker.hours ?? 8) : worker.days
                                     const qtyLabel = isHour
                                         ? `${qty} ${isES ? 'hr' : 'hr'}`
@@ -480,9 +479,11 @@ interface EstimatePDFProps {
     estimate: Estimate
     settings: AppSettings
     mode?: PdfMode
+    /** Resolved data URL for the company logo (optional). */
+    logoDataUrl?: string
 }
 
-export function EstimatePDF({ estimate, settings, mode = 'contractor' }: EstimatePDFProps) {
+export function EstimatePDF({ estimate, settings, mode = 'contractor', logoDataUrl }: EstimatePDFProps) {
     const isES = settings.language === 'es'
     // Use the currency/unitSystem stored in the estimate itself (not current settings)
     const currency = estimate.currency ?? settings.currency
@@ -491,6 +492,7 @@ export function EstimatePDF({ estimate, settings, mode = 'contractor' }: Estimat
     const company = settings.company
 
     const fmt = makeFmt(currency, exchangeRate)
+    const resolvedLogo = logoDataUrl ?? (company.logoPath?.startsWith('data:') ? company.logoPath : undefined)
 
     return (
         <Document
@@ -501,8 +503,8 @@ export function EstimatePDF({ estimate, settings, mode = 'contractor' }: Estimat
             <Page size="LETTER" style={s.page} wrap>
                 {/* Header */}
                 <View style={s.header} fixed>
-                    {company.logoPath ? (
-                        <Image src={company.logoPath} style={{ ...s.logo, width: 80 * (company.logoScale ?? 1), height: 60 * (company.logoScale ?? 1) }} />
+                    {resolvedLogo ? (
+                        <Image src={resolvedLogo} style={{ ...s.logo, width: 80 * (company.logoScale ?? 1), height: 60 * (company.logoScale ?? 1) }} />
                     ) : (
                         <View style={{ width: 80 }}>
                             <Text style={{ fontSize: 14, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR }}>

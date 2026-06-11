@@ -232,7 +232,13 @@ function migration003(database: Database.Database): void {
 }
 
 function migration004(database: Database.Database): void {
-    database.exec(`
+    // H-16: the original migration was a sequence of DDL+DML statements
+    // executed one-by-one. If the process died mid-way (power loss, crash)
+    // the DB could end up with the trigger dropped but the table not yet
+    // renamed, leaving the schema inconsistent. Wrap the whole sequence in
+    // a single transaction so SQLite rolls back on any error.
+    const tx = database.transaction(() => {
+        database.exec(`
     DROP TRIGGER IF EXISTS estimates_updated_at;
 
     CREATE TABLE estimates_new (
@@ -277,15 +283,20 @@ function migration004(database: Database.Database): void {
       UPDATE estimates SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.id;
     END;
   `)
+    })
+    tx()
 }
 
 export function getNextEstimateNumber(database: Database.Database): string {
     const year = new Date().getFullYear()
+    // H-41: order by the numeric suffix rather than by row id. If a row
+    // with a higher suffix is ever inserted with a smaller id (e.g. data
+    // import), the next number still collides safely.
     const row = database
         .prepare(
             `SELECT estimate_number FROM estimates
        WHERE estimate_number LIKE ?
-       ORDER BY id DESC LIMIT 1`
+       ORDER BY CAST(SUBSTR(estimate_number, 10) AS INTEGER) DESC LIMIT 1`
         )
         .get(`EST-${year}-%`) as { estimate_number: string } | undefined
 

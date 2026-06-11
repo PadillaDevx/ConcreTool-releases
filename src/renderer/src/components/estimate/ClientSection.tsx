@@ -109,12 +109,16 @@ export function ClientSection() {
             if (globalDefaults.gravelPricePerTrailer > 0) setGravel(area.id, { pricePerTrailer: globalDefaults.gravelPricePerTrailer })
         })
 
-        // Auto-enable demolition for demolition project type
-        if (newType === 'demolition') {
-            serviceAreas.forEach((area) => {
-                setDemolition(area.id, { enabled: true })
-            })
-        }
+        // H-04: keep the demolition toggle in sync with the project type.
+        // Demolition-only project types enable it; all others disable it
+        // so the user does not bill a separate demolition line on, say, a
+        // stamped patio estimate.
+        const requiresDemolition = newType === 'demolition'
+        serviceAreas.forEach((area) => {
+            if (area.demolition.enabled !== requiresDemolition) {
+                setDemolition(area.id, { enabled: requiresDemolition })
+            }
+        })
     }
 
     const sectionStatus = meta.clientName && meta.projectType ? 'complete' : 'idle'

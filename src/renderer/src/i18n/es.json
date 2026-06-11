@@ -64,7 +64,8 @@
         "sent": "Enviado",
         "approved": "Aprobado",
         "rejected": "Rechazado",
-        "expired": "Vencido"
+        "expired": "Vencido",
+        "pending_response": "Pendiente de respuesta"
     },
     "dashboard": {
         "title": "Inicio",
@@ -95,6 +96,7 @@
         "deleteFailed": "Error al eliminar el estimado",
         "notFound": "Estimado no encontrado",
         "statusUpdated": "Estado actualizado",
+        "statusUpdateFailed": "Error al actualizar el estado",
         "addArea": "Agregar Área",
         "area": "Área",
         "removeArea": "¿Eliminar \"{{name}}\"?",

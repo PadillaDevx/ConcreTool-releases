@@ -1,6 +1,6 @@
 {
     "name": "concretool",
-    "version": "2.2.0",
+    "version": "3.0.0",
     "description": "Professional concrete estimation desktop app for Padilla's Concrete L.L.C.",
     "main": "./out/main/index.js",
     "license": "MIT",
@@ -66,7 +66,6 @@
         "autoprefixer": "^10.4.19",
         "electron": "^30.0.1",
         "electron-builder": "^24.13.3",
-        "electron-rebuild": "^3.2.9",
         "electron-vite": "^2.1.0",
         "eslint": "^8.57.0",
         "postcss": "^8.4.38",

@@ -1,4 +1,3 @@
-import React from 'react'
 import { Layout, Menu, Badge, Tooltip } from 'antd'
 import {
     AppstoreOutlined,
@@ -11,14 +10,16 @@ import {
     TeamOutlined,
     ToolOutlined
 } from '@ant-design/icons'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation, useMatch } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useEstimatesListStore } from '../../store/estimatesListStore'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { defaultEstimate } from '../../types/estimate'
 import type { ProjectType } from '../../types/estimate'
+import { PROJECT_TYPES } from '../../utils/constants'
 import { C } from '../../utils/colors'
+import { useLogoDataUrl } from '../../hooks/useLogoDataUrl'
 
 const { Sider } = Layout
 
@@ -26,10 +27,12 @@ export function Sidebar() {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const location = useLocation()
-    const { rows } = useEstimatesListStore()
+    const settingsMatch = useMatch('/settings/*')
+    const rowsCount = useEstimatesListStore((s) => s.count)
     const setEstimate = useEstimateStore((s) => s.setEstimate)
     const priceList = useSettingsStore((s) => s.settings.priceList)
     const company = useSettingsStore((s) => s.settings.company)
+    const logoDataUrl = useLogoDataUrl(company.logoPath)
 
     const TEMPLATE_TYPES = ['stamped', 'regular', 'demolition', 'driveway'] as const
 
@@ -55,9 +58,9 @@ export function Sidebar() {
                     label: (
                         <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             {t('nav.history')}
-                            {rows.length > 0 && (
+                            {rowsCount > 0 && (
                                 <Badge
-                                    count={rows.length}
+                                    count={rowsCount}
                                     size="small"
                                     style={{ backgroundColor: C.brand, fontSize: 10 }}
                                 />
@@ -119,7 +122,10 @@ export function Sidebar() {
 
     const handleClick = ({ key }: { key: string }) => {
         if (key.startsWith('tpl-')) {
+            // H-03: only allow known project types so a typo / future item
+            // can't sneak an invalid `projectType` into the store.
             const projectType = key.replace('tpl-', '') as ProjectType
+            if (!PROJECT_TYPES.includes(projectType)) return
             const fresh = defaultEstimate()
             fresh.meta.projectType = projectType
             if (projectType === 'demolition') {
@@ -157,7 +163,7 @@ export function Sidebar() {
             ? '/'
             : location.pathname.startsWith('/estimate')
                 ? '/estimate/new'
-                : location.pathname.startsWith('/settings')
+                : settingsMatch
                     ? location.pathname + location.search
                     : location.pathname
 
@@ -168,10 +174,10 @@ export function Sidebar() {
                 onClick={() => navigate('/')}
                 title="Go to Dashboard"
             >
-                {company.logoPath ? (
+                {logoDataUrl ? (
                     <>
                         <img
-                            src={company.logoPath}
+                            src={logoDataUrl}
                             alt={company.name}
                             className="sidebar-logo-img"
                         />

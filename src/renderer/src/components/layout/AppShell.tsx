@@ -1,4 +1,4 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { Layout } from 'antd'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -6,7 +6,7 @@ import { Topbar } from './Topbar'
 const { Content } = Layout
 
 interface AppShellProps {
-    children: React.ReactNode
+    children: ReactNode
 }
 
 export function AppShell({ children }: AppShellProps) {

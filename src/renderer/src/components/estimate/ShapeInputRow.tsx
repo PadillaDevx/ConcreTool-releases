@@ -1,4 +1,3 @@
-import React from 'react'
 import { Row, Col, Input, Select, InputNumber, Button } from 'antd'
 import { DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -49,7 +48,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
     }
 
     const handleDimensionChange = (field: string, partial: Partial<DimensionInput>) => {
-        const currentVal = (sub.inputs as Record<string, unknown>)[field]
+        const currentVal = (sub.inputs as unknown as Record<string, unknown>)[field]
         const newInputs = {
             ...sub.inputs,
             [field]: { ...(currentVal as DimensionInput), ...partial }
@@ -129,7 +128,7 @@ export function ShapeInputRow({ areaId, sub, index, canRemove }: ShapeInputRowPr
             {/* Row 2: dynamic dimension fields */}
             <Row gutter={[8, 8]}>
                 {fieldEntries.map(([fieldKey, fieldLabel], fieldIndex) => {
-                    const val = (sub.inputs as Record<string, unknown>)[fieldKey]
+                    const val = (sub.inputs as unknown as Record<string, unknown>)[fieldKey]
                     const span = getColSpan(fieldKey, fieldIndex)
 
                     if (fieldKey === 'numberOfSteps') {

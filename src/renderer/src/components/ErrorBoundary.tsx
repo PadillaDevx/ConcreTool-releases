@@ -1,9 +1,9 @@
-import React, { Component } from 'react'
+import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Button, Result } from 'antd'
 import i18n from '../i18n'
 
 interface Props {
-    children: React.ReactNode
+    children: ReactNode
 }
 
 interface State {
@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
         return { hasError: true, error }
     }
 
-    componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    componentDidCatch(error: Error, info: ErrorInfo): void {
         console.error('ErrorBoundary caught:', error, info.componentStack)
     }
 
@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
         window.location.reload()
     }
 
-    render(): React.ReactNode {
+    render(): ReactNode {
         if (this.state.hasError) {
             return (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>

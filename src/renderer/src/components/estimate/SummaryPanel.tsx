@@ -1,6 +1,6 @@
-import React from 'react'
 import { Card, Divider, Button, Space, Typography, Spin, InputNumber } from 'antd'
 import { FilePdfOutlined, SaveOutlined, SendOutlined } from '@ant-design/icons'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
 import { useCalculations } from '../../hooks/useCalculations'
@@ -38,25 +38,32 @@ export function SummaryPanel() {
     const { saveEstimate, markSent } = useEstimateActions()
     const { generateAndSave } = usePDF()
 
-    const subtotal = allSubtotals.labor + allSubtotals.demolition + allSubtotals.materials +
-        allSubtotals.rebar + allSubtotals.gravel + allSubtotals.helpers + allSubtotals.concrete
-    const taxAmount = Math.round(subtotal * (taxPercent / 100) * 100) / 100
+    // H-42: defer the heavy subtotal/tax/grandTotal calculation so keystrokes
+    // in inputs (e.g. `setMaterialsItem.qty`) keep their snappy feel. The
+    // computed value updates within one or two paint frames, which is well
+    // below human perception for a number.
+    const deferredTax = useDeferredValue(taxPercent)
+    const deferredSubtotals = useDeferredValue(allSubtotals)
+    const subtotal = deferredSubtotals.labor + deferredSubtotals.demolition + deferredSubtotals.materials +
+        deferredSubtotals.rebar + deferredSubtotals.gravel + deferredSubtotals.helpers + deferredSubtotals.concrete
+    const taxAmount = Math.round(subtotal * (deferredTax / 100) * 100) / 100
+    const deferredGrandTotal = useDeferredValue(grandTotal)
 
     const rows = [
-        { key: 'labor', label: t('summary.labor'), amount: allSubtotals.labor },
-        { key: 'demolition', label: t('summary.demolition'), amount: allSubtotals.demolition },
-        { key: 'materials', label: t('summary.materials'), amount: allSubtotals.materials },
-        { key: 'rebar', label: t('summary.rebar'), amount: allSubtotals.rebar },
-        { key: 'gravel', label: t('summary.gravel'), amount: allSubtotals.gravel },
-        { key: 'helpers', label: t('summary.helpers'), amount: allSubtotals.helpers },
-        { key: 'concrete', label: t('summary.concrete'), amount: allSubtotals.concrete }
+        { key: 'labor', label: t('summary.labor'), amount: deferredSubtotals.labor },
+        { key: 'demolition', label: t('summary.demolition'), amount: deferredSubtotals.demolition },
+        { key: 'materials', label: t('summary.materials'), amount: deferredSubtotals.materials },
+        { key: 'rebar', label: t('summary.rebar'), amount: deferredSubtotals.rebar },
+        { key: 'gravel', label: t('summary.gravel'), amount: deferredSubtotals.gravel },
+        { key: 'helpers', label: t('summary.helpers'), amount: deferredSubtotals.helpers },
+        { key: 'concrete', label: t('summary.concrete'), amount: deferredSubtotals.concrete }
     ]
 
     return (
         <Card
             className="sticky top-4 shadow-md"
             style={{
-                borderTop: `3px solid ${grandTotal > 0 ? C.success : 'transparent'}`,
+                borderTop: `3px solid ${deferredGrandTotal > 0 ? C.success : 'transparent'}`,
                 transition: 'border-top-color 0.4s ease'
             }}
             title={
@@ -70,17 +77,17 @@ export function SummaryPanel() {
         >
             <Spin spinning={isSaving}>
                 {/* Dimension metrics */}
-                {(allSubtotals.totalSqFt > 0 || allSubtotals.totalYards > 0) && (
+                {(deferredSubtotals.totalSqFt > 0 || deferredSubtotals.totalYards > 0) && (
                     <div className="flex gap-4 mb-3 pb-3 border-b border-gray-200 dark:border-gray-700">
-                        {allSubtotals.totalSqFt > 0 && (
+                        {deferredSubtotals.totalSqFt > 0 && (
                             <div className="flex-1 text-center">
-                                <div className="text-lg font-bold leading-none">{allSubtotals.totalSqFt.toLocaleString(undefined, { maximumFractionDigits: 1 })}</div>
+                                <div className="text-lg font-bold leading-none">{deferredSubtotals.totalSqFt.toLocaleString(undefined, { maximumFractionDigits: 1 })}</div>
                                 <div className="text-xs text-gray-500 mt-0.5">{t('summary.totalSqFt')}</div>
                             </div>
                         )}
-                        {allSubtotals.totalYards > 0 && (
+                        {deferredSubtotals.totalYards > 0 && (
                             <div className="flex-1 text-center">
-                                <div className="text-lg font-bold leading-none">{allSubtotals.totalYards.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+                                <div className="text-lg font-bold leading-none">{deferredSubtotals.totalYards.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
                                 <div className="text-xs text-gray-500 mt-0.5">{t('summary.totalYards')}</div>
                             </div>
                         )}
@@ -131,7 +138,7 @@ export function SummaryPanel() {
                     <Title level={5} className="!mb-0">
                         {t('estimate.grandTotal')}
                     </Title>
-                    <MoneyDisplay amountUSD={grandTotal} size="xl" className="!text-emerald-400 dark:!text-emerald-400" />
+                    <MoneyDisplay amountUSD={deferredGrandTotal} size="xl" className="!text-emerald-400 dark:!text-emerald-400" />
                 </div>
 
                 <Divider className="my-4" />

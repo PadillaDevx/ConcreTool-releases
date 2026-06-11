@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Collapse, Badge, Typography } from 'antd'
 import { CaretRightOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { MoneyDisplay } from './MoneyDisplay'
@@ -17,8 +17,8 @@ interface SectionCardProps {
     onToggle?: (open: boolean) => void
     /** Visual completion indicator shown in the header. */
     status?: 'complete' | 'error' | 'idle'
-    children: React.ReactNode
-    extra?: React.ReactNode
+    children: ReactNode
+    extra?: ReactNode
 }
 
 /**

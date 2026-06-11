@@ -11,6 +11,7 @@ import { useEstimateActions } from '../hooks/useEstimateActions'
 import { useEstimateStore } from '../store/estimateStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { defaultEstimate } from '../types/estimate'
+import type { Estimate } from '../types/estimate'
 
 const { Title } = Typography
 
@@ -35,13 +36,17 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
     const currentEstimateData = useEstimateStore((s) => s.current)
     const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null)
     const autoSaveTimer = useRef<ReturnType<typeof setInterval> | null>(null)
+    const loadedRef = useRef<boolean>(modeProp === 'new' && !id)
 
     // Auto-detect edit mode when an id is present in the URL
     const mode = id ? 'edit' : modeProp
 
-    // Autosave every 30s when dirty and client name is filled
+    // Autosave every 30s when dirty and client name is filled.
+    // `loadedRef` blocks autosave until the existing estimate has finished loading,
+    // preventing a duplicate insert before the loader overwrites the store.
     useEffect(() => {
         autoSaveTimer.current = setInterval(async () => {
+            if (!loadedRef.current) return
             const { isDirty: dirty, current } = useEstimateStore.getState()
             if (dirty && current.meta.clientName) {
                 const ok = await autoSave()
@@ -67,7 +72,10 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
 
     useEffect(() => {
         if (mode === 'edit' && id) {
-            loadEstimate(parseInt(id, 10))
+            loadedRef.current = false
+            loadEstimate(parseInt(id, 10)).finally(() => {
+                loadedRef.current = true
+            })
         } else if (mode === 'new') {
             // Read reactive values directly from the store to avoid stale closures
             // without causing unwanted re-runs when these values change.
@@ -76,11 +84,12 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
             // Only reset if there is no in-progress estimate (id === undefined means unsaved/fresh)
             // This preserves work when the user navigates away and comes back
             if (!storeDirty && !currentEstimate.id) {
-                const fresh = defaultEstimate()
+                const fresh: Estimate = defaultEstimate()
                 fresh.currency = storeSettings.currency
                 fresh.unitSystem = storeSettings.unitSystem
                 setEstimate(fresh)
             }
+            loadedRef.current = true
         }
     }, [mode, id, loadEstimate, setEstimate])
 
@@ -100,10 +109,9 @@ export function NewEstimate({ mode: modeProp = 'new' }: NewEstimateProps) {
                         type: currentEstimateData.meta.projectType || 'custom',
                         data: {
                             projectType: currentEstimateData.meta.projectType,
-                            sections: {
-                                demolition: { enabled: currentEstimateData.serviceAreas[0]?.demolition.enabled },
-                                materials: { items: currentEstimateData.serviceAreas[0]?.materials.items }
-                            }
+                            currency: currentEstimateData.currency,
+                            unitSystem: currentEstimateData.unitSystem,
+                            serviceAreas: currentEstimateData.serviceAreas
                         }
                     })
                     notifySuccess(t('templates.saved'))

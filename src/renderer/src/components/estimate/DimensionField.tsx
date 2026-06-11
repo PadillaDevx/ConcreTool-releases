@@ -1,4 +1,3 @@
-import React from 'react'
 import { Select } from 'antd'
 import type { MeasureUnit, DimensionInput } from '../../types/estimate'
 import { CalcInput } from '../ui/CalcInput'

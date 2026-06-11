@@ -5,19 +5,43 @@ import {
 } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useSettingsStore } from '../store/settingsStore'
 import { notifySuccess, notifyError } from '../utils/appModals'
 import { C } from '../utils/colors'
 import { getUnitLabel } from '../utils/units'
+import { useLogoDataUrl } from '../hooks/useLogoDataUrl'
 import type { PriceListItem } from '../types/settings'
 import type { ProjectType } from '../types/estimate'
+
+const SETTINGS_TABS = ['appearance', 'units', 'company', 'priceList', 'about'] as const
+type SettingsTab = typeof SETTINGS_TABS[number]
+
+function LogoPreview({ path }: { path: string }) {
+    const dataUrl = useLogoDataUrl(path)
+    if (!dataUrl) return null
+    return (
+        <img
+            src={dataUrl}
+            alt="Logo"
+            style={{
+                maxWidth: 240,
+                maxHeight: 120,
+                width: 'auto',
+                height: 'auto',
+                objectFit: 'contain',
+                borderRadius: 6,
+                border: `1px solid ${C.antBorder}`
+            }}
+        />
+    )
+}
 
 const { Title, Text } = Typography
 
 export function Settings() {
     const { t } = useTranslation()
-    const location = useLocation()
+    const [searchParams, setSearchParams] = useSearchParams()
     const { settings, setLanguage, setTheme, setUnitSystem, setCurrency, setExchangeRate, setCompany, setPriceList, setGlobalDefaults } = useSettingsStore()
     const [appVersion, setAppVersion] = useState('')
     const [editablePrices, setEditablePrices] = useState<PriceListItem[]>([])
@@ -35,17 +59,38 @@ export function Settings() {
         }, 800)
     }, [setPriceList])
 
-    // Read tab from query params (e.g. /settings?tab=priceList)
-    const searchParams = new URLSearchParams(location.search)
-    const initialTab = searchParams.get('tab') || 'appearance'
-    const [activeTab, setActiveTab] = useState(initialTab)
+    // H-32: use react-router's useSearchParams (memoised internally) instead
+    // of re-parsing `location.search` on every render. H-49: whitelist the
+    // tab key to avoid an unknown `?tab=…` from polluting UI state.
+    const rawTab = searchParams.get('tab')
+    const initialTab: SettingsTab = (SETTINGS_TABS as readonly string[]).includes(rawTab ?? '')
+        ? (rawTab as SettingsTab)
+        : 'appearance'
+    const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab)
 
-    // Sync tab when URL changes (e.g. clicking sidebar priceList link)
+    // H-44: flush the pending debounce when leaving the page.
     useEffect(() => {
-        const params = new URLSearchParams(location.search)
-        const tab = params.get('tab')
-        if (tab) setActiveTab(tab)
-    }, [location.search])
+        const flush = () => {
+            if (pricesSaveTimer.current) {
+                clearTimeout(pricesSaveTimer.current)
+                pricesSaveTimer.current = null
+                setPriceList(editablePrices)
+            }
+        }
+        window.addEventListener('beforeunload', flush)
+        return () => {
+            flush()
+            window.removeEventListener('beforeunload', flush)
+        }
+    }, [editablePrices, setPriceList])
+
+    // Keep the URL in sync when the user changes tab inside the page so the
+    // sidebar selection stays correct and a refresh re-opens the right tab.
+    useEffect(() => {
+        if (activeTab !== (searchParams.get('tab') ?? 'appearance')) {
+            setSearchParams(activeTab === 'appearance' ? {} : { tab: activeTab }, { replace: true })
+        }
+    }, [activeTab, searchParams, setSearchParams])
 
     useEffect(() => {
         window.electronAPI.system.getAppVersion().then(setAppVersion)
@@ -157,18 +202,18 @@ export function Settings() {
                                     icon={<UploadOutlined />}
                                     onClick={async () => {
                                         const result = await window.electronAPI.system.showOpenDialog({
-                                            filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'svg'] }],
+                                            filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg'] }],
                                             properties: ['openFile']
                                         })
                                         if (!result.canceled && result.filePaths[0]) {
-                                            const dataUrl = await window.electronAPI.system.readFileAsDataUrl(result.filePaths[0])
-                                            // Validate size (~2 MB base64 limit)
-                                            if (dataUrl.length > 2_800_000) {
-                                                notifyError(t('settings.logoTooLarge'))
-                                                return
+                                            try {
+                                                // H-02: keep absolute path in settings; preview via the data URL only.
+                                                await window.electronAPI.system.readFileAsDataUrl(result.filePaths[0])
+                                                setCompany({ logoPath: result.filePaths[0] })
+                                                notifySuccess(t('settings.logoUpdated'))
+                                            } catch (err) {
+                                                notifyError(err instanceof Error ? err.message : t('settings.logoTooLarge'))
                                             }
-                                            setCompany({ logoPath: dataUrl })
-                                            notifySuccess(t('settings.logoUpdated'))
                                         }
                                     }}
                                 >
@@ -189,19 +234,7 @@ export function Settings() {
                                 )}
                             </Space>
                             {settings.company.logoPath && (
-                                <img
-                                    src={settings.company.logoPath}
-                                    alt="Logo"
-                                    style={{
-                                        maxWidth: 240,
-                                        maxHeight: 120,
-                                        width: 'auto',
-                                        height: 'auto',
-                                        objectFit: 'contain',
-                                        borderRadius: 6,
-                                        border: `1px solid ${C.antBorder}`
-                                    }}
-                                />
+                                <LogoPreview path={settings.company.logoPath} />
                             )}
                         </Space>
                     </Form.Item>
@@ -406,7 +439,7 @@ export function Settings() {
                 tabPosition="left"
                 items={tabItems}
                 activeKey={activeTab}
-                onChange={setActiveTab}
+                onChange={(k) => setActiveTab(k as SettingsTab)}
                 style={{ minHeight: 400 }}
             />
         </div>

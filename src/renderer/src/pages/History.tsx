@@ -232,8 +232,8 @@ export function History() {
                         pageSize,
                         total,
                         showSizeChanger: true,
-                        pageSizeOptions: ['10', '20', '50'],
-                        onChange: (p, ps) => { setPage(p); setPageSize(ps) }
+                        pageSizeOptions: ['20', '50', '100'],
+                        onChange: (p, ps) => { setPage(p); setPageSize(ps); load() }
                     }}
                     locale={{
                         emptyText: hasActiveFilters ? (

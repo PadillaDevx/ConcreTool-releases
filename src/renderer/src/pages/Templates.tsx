@@ -3,7 +3,7 @@ import { Row, Col, Card, Button, Typography, Spin, Empty } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useEstimateStore } from '../store/estimateStore'
-import { defaultEstimate } from '../types/estimate'
+import { defaultEstimate, type ServiceArea } from '../types/estimate'
 import { notifyError } from '../utils/appModals'
 
 const { Title, Text } = Typography
@@ -48,21 +48,25 @@ export function Templates() {
             // Use empty data if JSON is corrupt
         }
         const fresh = defaultEstimate()
-        fresh.meta.projectType = (data.projectType as string) ?? 'custom'
+        const rawType = data.projectType as string | undefined
+        const validTypes = ['regular', 'stamped', 'demolition', 'driveway', 'patio', 'sidewalk', 'steps', 'custom'] as const
+        fresh.meta.projectType = (validTypes as readonly string[]).includes(rawType ?? '')
+            ? (rawType as typeof fresh.meta.projectType)
+            : 'custom'
 
-        // Apply pre-filled sections from template data
-        const sections = data.sections as Record<string, unknown> | undefined
-        if (sections?.materials) {
-            const materials = sections.materials as Record<string, unknown>
-            if (Array.isArray(materials.items) && materials.items.length > 0) {
-                fresh.serviceAreas[0].materials.items = materials.items
-            }
+        // Restore unit/currency from the template if present (otherwise keep app defaults)
+        if (typeof data.currency === 'string') {
+            fresh.currency = data.currency as typeof fresh.currency
         }
-        if (sections?.demolition) {
-            const demolition = sections.demolition as Record<string, unknown>
-            if (demolition.enabled) {
-                fresh.serviceAreas[0].demolition.enabled = true
-            }
+        if (typeof data.unitSystem === 'string') {
+            fresh.unitSystem = data.unitSystem as typeof fresh.unitSystem
+        }
+
+        // Restore full service areas (H-46) — fall back to the default first area
+        // only if the template doesn't include any.
+        const areas = data.serviceAreas as ServiceArea[] | undefined
+        if (Array.isArray(areas) && areas.length > 0) {
+            fresh.serviceAreas = areas
         }
 
         setEstimate(fresh)

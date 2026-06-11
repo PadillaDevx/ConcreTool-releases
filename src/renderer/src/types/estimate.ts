@@ -9,7 +9,7 @@ export type ProjectType =
     | 'steps'
     | 'custom'
 
-export type EstimateStatus = 'draft' | 'pending' | 'sent' | 'approved' | 'rejected' | 'expired'
+export type EstimateStatus = 'draft' | 'pending' | 'sent' | 'approved' | 'rejected' | 'expired' | 'pending_response'
 export type Currency = 'USD' | 'MXN'
 export type UnitSystem = 'imperial' | 'metric'
 export type ShapeType = 'rectangular' | 'circular' | 'tube' | 'stairs' | 'curb'

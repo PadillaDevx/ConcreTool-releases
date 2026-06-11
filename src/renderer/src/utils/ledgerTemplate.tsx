@@ -1,4 +1,3 @@
-import React from 'react'
 import {
     Document,
     Page,
@@ -142,9 +141,10 @@ interface LedgerPDFProps {
     settings: AppSettings
     dateFrom: string
     dateTo: string
+    logoDataUrl?: string
 }
 
-export function LedgerPDF({ rows, settings, dateFrom, dateTo }: LedgerPDFProps) {
+export function LedgerPDF({ rows, settings, dateFrom, dateTo, logoDataUrl }: LedgerPDFProps) {
     const lang = settings.language
     const curr = settings.currency
     const rate = settings.exchangeRate
@@ -180,8 +180,8 @@ export function LedgerPDF({ rows, settings, dateFrom, dateTo }: LedgerPDFProps) 
                 {/* Header */}
                 <View style={s.header} fixed>
                     <View>
-                        {company.logoPath ? (
-                            <Image src={company.logoPath} style={s.logo} />
+                        {(logoDataUrl ?? (company.logoPath?.startsWith('data:') ? company.logoPath : undefined)) ? (
+                            <Image src={(logoDataUrl ?? company.logoPath) as string} style={s.logo} />
                         ) : (
                             <View style={{ width: 60 }}>
                                 <Text style={{ fontSize: 12, fontFamily: 'Helvetica-Bold', color: BRAND_COLOR }}>

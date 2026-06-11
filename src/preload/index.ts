@@ -1,7 +1,18 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 
 // ─── Type helpers ────────────────────────────────────────────────────────────
+// H-26: payloads that travel through the bridge keep `unknown` for raw DB
+// rows and only narrow where the renderer really knows the shape.
 type AnyRecord = Record<string, unknown>
+
+/** Wrapper that normalises the IpcRendererEvent to `unknown` for the bridge. */
+type Listener<T> = (payload: T) => void
+
+function on<T>(channel: string, listener: Listener<T>): () => void {
+    const handler = (_e: IpcRendererEvent, payload: T) => listener(payload)
+    ipcRenderer.on(channel, handler)
+    return () => ipcRenderer.removeListener(channel, handler)
+}
 
 // ─── Expose safe API to renderer ─────────────────────────────────────────────
 contextBridge.exposeInMainWorld('electronAPI', {
@@ -85,10 +96,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
     // ── PDF ────────────────────────────────────────────────────────────────────
     pdf: {
-        save: (buffer: ArrayBuffer, suggestedName: string) =>
-            ipcRenderer.invoke('pdf:save', buffer, suggestedName),
-        print: (buffer: ArrayBuffer) =>
-            ipcRenderer.invoke('pdf:print', buffer)
+        save: (buffer: ArrayBuffer | Uint8Array, suggestedName: string) =>
+            ipcRenderer.invoke('pdf:save', buffer, suggestedName)
     },
 
     // ── Excel ──────────────────────────────────────────────────────────────────
@@ -109,10 +118,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.invoke('system:getUserDataPath'),
         readFileAsDataUrl: (filePath: string) =>
             ipcRenderer.invoke('system:readFileAsDataUrl', filePath),
-        onCloseRequested: (callback: () => void) => {
-            ipcRenderer.on('app:close-requested', callback)
-            return () => { ipcRenderer.removeListener('app:close-requested', callback) }
-        },
+        onCloseRequested: (cb: () => void) =>
+            on<void>('app:close-requested', () => cb()),
         confirmClose: () => ipcRenderer.send('app:close-confirmed'),
         showContextMenu: (x: number, y: number, isEditable: boolean) =>
             ipcRenderer.send('system:showContextMenu', x, y, isEditable)
@@ -120,23 +127,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
     // ── Auto-Updater ───────────────────────────────────────────────────────────
     updater: {
-        onChecking: (cb: () => void) =>
-            ipcRenderer.on('updater:checking', () => cb()),
+        onChecking: (cb: () => void) => on<void>('updater:checking', () => cb()),
         onAvailable: (cb: (info: { version: string; releaseNotes?: unknown }) => void) =>
-            ipcRenderer.on('updater:available', (_e, info) => cb(info)),
-        onNotAvailable: (cb: () => void) =>
-            ipcRenderer.on('updater:not-available', () => cb()),
+            on<{ version: string; releaseNotes?: unknown }>('updater:available', (info) => cb(info)),
+        onNotAvailable: (cb: () => void) => on<void>('updater:not-available', () => cb()),
         onError: (cb: (err: { message: string }) => void) =>
-            ipcRenderer.on('updater:error', (_e, err) => cb(err)),
+            on<{ message: string }>('updater:error', (err) => cb(err)),
         onProgress: (cb: (p: { percent: number; bytesPerSecond: number; total: number; transferred: number }) => void) =>
-            ipcRenderer.on('updater:progress', (_e, p) => cb(p)),
+            on<{ percent: number; bytesPerSecond: number; total: number; transferred: number }>('updater:progress', (p) => cb(p)),
         onDownloaded: (cb: (info: { version: string }) => void) =>
-            ipcRenderer.on('updater:downloaded', (_e, info) => cb(info)),
+            on<{ version: string }>('updater:downloaded', (info) => cb(info)),
         startDownload: () =>
             ipcRenderer.invoke('updater:start-download'),
         restart: () =>
-            ipcRenderer.invoke('updater:restart'),
-        removeAllListeners: (channel: string) =>
-            ipcRenderer.removeAllListeners(channel)
+            ipcRenderer.invoke('updater:restart')
     }
 })

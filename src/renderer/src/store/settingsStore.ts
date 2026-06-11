@@ -78,9 +78,10 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
 
             set({ settings, isLoading: false })
 
-            // Sync i18n
-            if (i18n.language !== settings.language) {
-                await i18n.changeLanguage(settings.language)
+            // Sync i18n (H-45: only call changeLanguage for supported values)
+            const lang: Language = settings.language === 'es' ? 'es' : 'en'
+            if (i18n.language !== lang) {
+                await i18n.changeLanguage(lang)
             }
 
             // Sync dark mode class on <html>
@@ -91,10 +92,12 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()((set, 
     },
 
     setLanguage: (lang) => {
+        // H-45: only accept known languages; anything else falls back to 'en'.
+        const safe: Language = lang === 'es' ? 'es' : 'en'
         set((s) => ({
-            settings: { ...s.settings, language: lang }
+            settings: { ...s.settings, language: safe }
         }))
-        i18n.changeLanguage(lang)
+        void i18n.changeLanguage(safe)
         void get().saveSettings()
     },
 

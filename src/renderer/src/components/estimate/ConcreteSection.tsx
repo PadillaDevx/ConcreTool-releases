@@ -1,4 +1,3 @@
-import React from 'react'
 import { Form, Row, Col, Button, Divider, Switch, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'

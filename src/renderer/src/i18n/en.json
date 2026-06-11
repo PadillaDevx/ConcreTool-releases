@@ -64,7 +64,8 @@
         "sent": "Sent",
         "approved": "Approved",
         "rejected": "Rejected",
-        "expired": "Expired"
+        "expired": "Expired",
+        "pending_response": "Pending Response"
     },
     "dashboard": {
         "title": "Dashboard",
@@ -95,6 +96,7 @@
         "deleteFailed": "Failed to delete estimate",
         "notFound": "Estimate not found",
         "statusUpdated": "Status updated",
+        "statusUpdateFailed": "Failed to update status",
         "addArea": "Add Service Area",
         "area": "Area",
         "removeArea": "Remove \"{{name}}\"?",

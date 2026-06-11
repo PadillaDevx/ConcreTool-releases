@@ -1,5 +1,5 @@
-import React from 'react'
-import { Input } from 'antd'
+import React, { useState, useRef } from 'react'
+import { Input, App } from 'antd'
 import { DeleteOutlined, ExclamationCircleOutlined, FileTextOutlined, CopyOutlined, AppstoreAddOutlined } from '@ant-design/icons'
 import { getModal, getNotification } from './appHolder'
 import { C } from './colors'
@@ -78,25 +78,51 @@ export function notifyError(message: string, description?: string) {
 
 /** Modal to name a new template when saving from current estimate */
 export function confirmSaveTemplate({ onOk }: { onOk: (name: string) => void }) {
-    let name = ''
+    // H-24: a small live component keeps the typed value in component state
+    // and exposes the most-recent value to a ref read by the modal's onOk.
+    const latestName = { current: '' }
     getModal().confirm({
         ...BASE_MODAL,
         title: t('common.saveAsTemplate'),
         icon: <AppstoreAddOutlined style={{ color: C.purple, fontSize: 20 }} />,
         content: (
-            <div style={{ paddingTop: 8 }}>
-                <p style={{ marginBottom: 8, opacity: 0.7, fontSize: 13 }}>{t('common.enterTemplateName')}</p>
-                <Input
-                    allowClear
-                    placeholder={t('common.templatePlaceholder')}
-                    onChange={(e) => { name = e.target.value }}
-                />
-            </div>
+            <SaveTemplateForm
+                onChange={(n) => { latestName.current = n }}
+                onSubmit={() => onOk(latestName.current)}
+            />
         ),
         okText: t('common.saveTemplate'),
         cancelText: t('common.cancel'),
-        onOk: () => onOk(name)
+        onOk: () => { onOk(latestName.current) }
     })
+}
+
+function SaveTemplateForm({
+    onChange,
+    onSubmit
+}: {
+    onChange: (name: string) => void
+    onSubmit: () => void
+}) {
+    const [name, setName] = useState('')
+    return (
+        <div style={{ paddingTop: 8 }}>
+            <p style={{ marginBottom: 8, opacity: 0.7, fontSize: 13 }}>{t('common.enterTemplateName')}</p>
+            <Input
+                allowClear
+                autoFocus
+                placeholder={t('common.templatePlaceholder')}
+                value={name}
+                onChange={(e) => {
+                    setName(e.target.value)
+                    onChange(e.target.value)
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' && name.trim()) onSubmit()
+                }}
+            />
+        </div>
+    )
 }
 
 export function confirmDuplicate({

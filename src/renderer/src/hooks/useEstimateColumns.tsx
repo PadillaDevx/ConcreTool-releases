@@ -1,4 +1,3 @@
-import React from 'react'
 import { Button, Space, Tag, Tooltip } from 'antd'
 import { EditOutlined, CopyOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'

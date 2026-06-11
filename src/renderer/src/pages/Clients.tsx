@@ -121,7 +121,8 @@ export function Clients() {
         if (!historyClient) return
         setExporting(true)
         try {
-            const doc = ClientPDF({ client: historyClient, estimates: historyEstimates, settings })
+            const logoDataUrl = await window.electronAPI.system.readFileAsDataUrl(settings.company.logoPath).catch(() => undefined)
+            const doc = ClientPDF({ client: historyClient, estimates: historyEstimates, settings, logoDataUrl })
             const slug = historyClient.name.replace(/\s+/g, '_').slice(0, 30)
             const result = await savePdfFile(doc, `Client_${slug}.pdf`)
             if (result.canceled) return

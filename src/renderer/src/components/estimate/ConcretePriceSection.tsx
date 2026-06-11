@@ -1,4 +1,3 @@
-import React from 'react'
 import { Form, Row, Col, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'

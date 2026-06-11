@@ -13,7 +13,8 @@ import type {
     HelpersSection,
     ConcretePriceSection,
     MaterialItem,
-    RectangularInputs
+    RectangularInputs,
+    AnyShapeInputs
 } from '../types/estimate'
 import {
     defaultEstimate,
@@ -34,7 +35,8 @@ import {
     calcGrandTotal,
     calcVolumeByShape,
     ft3ToYd3,
-    applyWaste
+    applyWaste,
+    getEffectiveYards
 } from '../utils/calculations'
 import { convertToFeet } from '../utils/units'
 
@@ -125,8 +127,21 @@ function recalcArea(area: ServiceArea): ServiceArea {
         // Migrate legacy stairs field names
         if (sub.shapeType === 'stairs') {
             const inp = sub.inputs as unknown as Record<string, unknown>
-            if ('steps' in inp && typeof inp.steps === 'number') { inp.numberOfSteps = inp.steps; delete inp.steps }
-            if (!('platformDepth' in inp)) { inp.platformDepth = { value: 0, unit: 'in' } }
+            if ('steps' in inp && typeof inp.steps === 'number') {
+                // H-25: avoid `delete` on a record to preserve TS inference;
+                // rebuild the inputs object without the legacy keys.
+                const { steps: _steps, ...rest } = inp
+                sub.inputs = {
+                    ...rest,
+                    numberOfSteps: inp.steps
+                } as AnyShapeInputs
+            }
+            if (!('platformDepth' in (sub.inputs as unknown as Record<string, unknown>))) {
+                sub.inputs = {
+                    ...(sub.inputs as unknown as Record<string, unknown>),
+                    platformDepth: { value: 0, unit: 'in' }
+                } as AnyShapeInputs
+            }
         }
         sub.volumeFt3 = calcVolumeByShape(sub)
         sub.yards = ft3ToYd3(sub.volumeFt3)
@@ -142,14 +157,14 @@ function recalcArea(area: ServiceArea): ServiceArea {
     }
     const baseYards = ft3ToYd3(totalVolumeFt3)
 
-    // Modo Manual (useManualYards = true): usar manualYards directamente, sin waste
-    // Modo Automático (useManualYards = false): calcular con waste
-    let effectiveYards: number
-    if (area.concrete.useManualYards && area.concrete.manualYards > 0) {
-        effectiveYards = area.concrete.manualYards
-    } else {
-        effectiveYards = applyWaste(baseYards, area.concrete.wastePercent ?? 0)
-    }
+    // H-10: yards resolution lives in one helper (getEffectiveYards) so the
+    // UI and the store always agree on what number drives the totals.
+    const effectiveYards = getEffectiveYards({
+        useManualYards: area.concrete.useManualYards,
+        manualYards: area.concrete.manualYards,
+        totalYards: baseYards,
+        wastePercent: area.concrete.wastePercent
+    })
 
     const labor = calcLaborConcrete(area.concrete.pricePerSqFt, totalSqFt)
     area.concrete.totalVolumeFt3 = Math.round(totalVolumeFt3 * 100) / 100

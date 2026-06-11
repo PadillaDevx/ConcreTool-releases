@@ -1,4 +1,3 @@
-import React from 'react'
 import {
     Document,
     Page,
@@ -178,6 +177,8 @@ interface ContractPDFProps {
     estimate: Estimate
     settings: AppSettings
     lang?: string
+    /** Resolved data URL for the company logo (optional). */
+    logoDataUrl?: string
 }
 
 /** Shorthand for contract i18n keys with interpolation */
@@ -185,7 +186,7 @@ function ct(key: string, params?: Record<string, string>): string {
     return i18n.t(`contract.${key}`, params ?? {}) as string
 }
 
-export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProps) {
+export function ContractPDF({ estimate, settings, lang = 'en', logoDataUrl }: ContractPDFProps) {
     if (i18n.language !== lang) i18n.changeLanguage(lang)
 
     const formatAmount = (amount: number) => formatCurrency(amount, estimate.currency, settings.exchangeRate)
@@ -200,8 +201,8 @@ export function ContractPDF({ estimate, settings, lang = 'en' }: ContractPDFProp
                 {/* Header */}
                 <View style={s.header}>
                     <View>
-                        {settings.company.logoPath && (
-                            <Image style={s.logo} src={settings.company.logoPath} />
+                        {(logoDataUrl ?? (settings.company.logoPath?.startsWith('data:') ? settings.company.logoPath : undefined)) && (
+                            <Image style={s.logo} src={(logoDataUrl ?? settings.company.logoPath) as string} />
                         )}
                     </View>
                     <View style={s.companyBlock}>

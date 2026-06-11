@@ -1,4 +1,3 @@
-import React from 'react'
 import { Form, Button, Input, Table, Select, Tag, Space } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -96,7 +95,7 @@ export function HelpersSection({ areaId }: HelpersSectionProps) {
             key: 'qty',
             width: 100,
             render: (_: unknown, record: Helper) => {
-                const isHour = (record.payMode ?? 'day') === 'hour'
+                const isHour = record.payMode === 'hour'
                 return (
                     <Space.Compact style={{ width: '100%' }}>
                         <CalcInput

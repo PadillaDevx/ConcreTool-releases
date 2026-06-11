@@ -3,8 +3,9 @@ import { readFile } from 'fs/promises'
 import { extname, resolve, normalize } from 'path'
 import { existsSync } from 'fs'
 
-const ALLOWED_IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.svg'])
-const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
+// H-06: SVG removed (XSS risk); only allow safe raster formats for logos.
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg'])
+const MAX_FILE_SIZE = 2 * 1024 * 1024 // 2 MB (H-02: tighter cap so DB stays small)
 
 function getWindow(): BrowserWindow | null {
     return BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null
@@ -58,32 +59,31 @@ export function registerSystemHandlers(): void {
 
     ipcMain.handle('system:getUserDataPath', () => app.getPath('userData'))
 
+    /**
+     * Reads a logo file from disk and returns a data URL.
+     * Caller should store the absolute path in settings; this is only for preview.
+     */
     ipcMain.handle('system:readFileAsDataUrl', async (_event, filePath: string) => {
-        // Validate file path
         if (!filePath || typeof filePath !== 'string') {
             throw new Error('Invalid file path')
         }
 
-        // Validate extension — only allow image files
         const ext = extname(filePath).toLowerCase()
         if (!ALLOWED_IMAGE_EXTENSIONS.has(ext)) {
-            throw new Error(`File type '${ext}' is not allowed. Only images are supported.`)
+            throw new Error(`File type '${ext}' is not allowed. Only PNG/JPG images are supported.`)
         }
 
-        // Validate path safety (no traversal, no null bytes, file exists)
         if (!isPathSafe(filePath)) {
             throw new Error('Invalid or inaccessible file path')
         }
 
         const buf = await readFile(resolve(normalize(filePath)))
 
-        // Validate file size
         if (buf.length > MAX_FILE_SIZE) {
-            throw new Error('File is too large (max 5 MB)')
+            throw new Error('File is too large (max 2 MB)')
         }
 
         const mimeMap: Record<string, string> = {
-            '.svg': 'image/svg+xml',
             '.png': 'image/png',
             '.jpg': 'image/jpeg',
             '.jpeg': 'image/jpeg'

@@ -6,6 +6,7 @@ import { LedgerPDF } from '../utils/ledgerTemplate'
 import { generateLedgerExcel } from '../utils/ledgerExcel'
 import { toSlug } from '../utils/constants'
 import { savePdfFile, saveExcelFile } from '../utils/exportFile'
+import { resolveLogoDataUrl } from './useLogoDataUrl'
 import type { EstimateRow } from '../types/estimate'
 
 export type LedgerFormat = 'pdf' | 'excel'
@@ -34,7 +35,8 @@ export function useLedgerExport() {
                 const toSlug_ = dateTo.replace(/-/g, '')
 
                 if (format === 'pdf') {
-                    const doc = LedgerPDF({ rows, settings, dateFrom, dateTo })
+                    const logoDataUrl = await resolveLogoDataUrl(settings.company.logoPath)
+                    const doc = LedgerPDF({ rows, settings, dateFrom, dateTo, logoDataUrl })
                     const fileName = `${companySlug}_Ledger_${fromSlug}_${toSlug_}.pdf`
 
                     const result = await savePdfFile(doc, fileName)

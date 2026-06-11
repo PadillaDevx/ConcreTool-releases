@@ -149,9 +149,11 @@ export function validateListOptions(opts: unknown): {
 
     const o = opts as Record<string, unknown>
 
+    // H-31: cap raised to 500 so the paginated UI can request real page
+    // windows instead of being forced to a 100-row ceiling.
     const result: { status?: string; limit: number; offset: number } = {
-        limit: clampInt(o.limit, 1, 100, 50),
-        offset: clampInt(o.offset, 0, 10000, 0)
+        limit: clampInt(o.limit, 1, 500, 50),
+        offset: clampInt(o.offset, 0, 100000, 0)
     }
 
     if (typeof o.status === 'string' && (VALID_STATUSES as readonly string[]).includes(o.status)) {

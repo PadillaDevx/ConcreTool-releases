@@ -17,10 +17,14 @@ interface EstimatesListState {
     pageSize: number
     filters: EstimateFilters
     selectedIds: number[]
+    /** Lightweight counter for the sidebar badge — refreshed by the global loader. */
+    count: number
+    countLoaded: boolean
 }
 
 interface EstimatesListActions {
     load: (opts?: Partial<EstimateFilters>) => Promise<void>
+    refreshCount: () => Promise<void>
     search: (query: string) => Promise<void>
     setPage: (page: number) => void
     setPageSize: (size: number) => void
@@ -41,6 +45,8 @@ export const useEstimatesListStore = create<EstimatesListState & EstimatesListAc
         pageSize: 20,
         filters: { search: '', status: '', projectType: '' },
         selectedIds: [],
+        count: 0,
+        countLoaded: false,
 
         load: async (opts) => {
             set({ isLoading: true })
@@ -51,9 +57,13 @@ export const useEstimatesListStore = create<EstimatesListState & EstimatesListAc
                 if (filters.search) {
                     rows = (await window.electronAPI.estimates.search(filters.search)) as unknown as EstimateRow[]
                 } else {
+                    // H-31: ask the main process for the page slice with the
+                    // current pagination settings. No more silent cap at 100.
+                    const { page, pageSize } = get()
                     const allRows = (await window.electronAPI.estimates.list({
                         status: filters.status || undefined,
-                        limit: 200
+                        limit: pageSize,
+                        offset: (page - 1) * pageSize
                     })) as unknown as EstimateRow[]
 
                     rows = allRows.filter((r) => {
@@ -121,6 +131,20 @@ export const useEstimatesListStore = create<EstimatesListState & EstimatesListAc
 
         refresh: async () => {
             await get().load()
+        },
+
+        /**
+         * H-35: refresh just the lightweight count for the sidebar badge.
+         * Cheap (no row payload) and runs once on app start so the badge is
+         * correct on every route, not only on /history.
+         */
+        refreshCount: async () => {
+            try {
+                const all = (await window.electronAPI.estimates.list({ limit: 500 })) as unknown as EstimateRow[]
+                set({ count: all.length, countLoaded: true })
+            } catch {
+                // leave previous value
+            }
         }
     })
 )

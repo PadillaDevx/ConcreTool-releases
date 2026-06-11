@@ -13,13 +13,40 @@ import type { ModalStaticFunctions } from 'antd/es/modal/confirm'
 
 type ModalType = Omit<ModalStaticFunctions, 'warn'>
 
-let _msg: MessageInstance
-let _notification: NotificationInstance
-let _modal: ModalType
+let _msg: MessageInstance | undefined
+let _notification: NotificationInstance | undefined
+let _modal: ModalType | undefined
 
-export function getMsg(): MessageInstance { return _msg }
-export function getNotification(): NotificationInstance { return _notification }
-export function getModal(): ModalType { return _modal }
+function ensureHolder(): { mounted: boolean } {
+    return { mounted: Boolean(_msg && _notification && _modal) }
+}
+
+export function getMsg(): MessageInstance {
+    if (!_msg) throw new Error('[appHolder] getMsg() called before <AppHolder> mounted')
+    return _msg
+}
+
+export function getNotification(): NotificationInstance {
+    if (!_notification) throw new Error('[appHolder] getNotification() called before <AppHolder> mounted')
+    return _notification
+}
+
+export function getModal(): ModalType {
+    if (!_modal) throw new Error('[appHolder] getModal() called before <AppHolder> mounted')
+    return _modal
+}
+
+/**
+ * Safe variants that no-op if the holder isn't mounted yet.
+ * Use these in flows that may run before React mounts (intervals, async callbacks).
+ */
+export function tryGetMsg(): MessageInstance | undefined { return _msg }
+export function tryGetNotification(): NotificationInstance | undefined { return _notification }
+export function tryGetModal(): ModalType | undefined { return _modal }
+
+export function isAppHolderMounted(): boolean {
+    return ensureHolder().mounted
+}
 
 export function AppHolder() {
     const { message, notification, modal } = App.useApp()
@@ -27,6 +54,11 @@ export function AppHolder() {
         _msg = message
         _notification = notification
         _modal = modal
-    })
+        return () => {
+            _msg = undefined
+            _notification = undefined
+            _modal = undefined
+        }
+    }, [message, notification, modal])
     return null
 }

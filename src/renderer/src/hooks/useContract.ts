@@ -5,6 +5,7 @@ import { ContractPDF } from '../utils/contractTemplate'
 import { getMsg } from '../utils/appHolder'
 import { toSlug } from '../utils/constants'
 import { savePdfFile } from '../utils/exportFile'
+import { resolveLogoDataUrl } from './useLogoDataUrl'
 import type { Estimate } from '../types/estimate'
 
 export function useContract() {
@@ -16,7 +17,8 @@ export function useContract() {
             const msg = getMsg()
             const hide = msg.loading(t('contract.saving'), 0)
             try {
-                const doc = ContractPDF({ estimate, settings, lang: i18n.language })
+                const logoDataUrl = await resolveLogoDataUrl(settings.company.logoPath)
+                const doc = ContractPDF({ estimate, settings, lang: i18n.language, logoDataUrl })
                 const clientSlug = toSlug(estimate.meta.clientName)
                 const fileName = `Contract_${estimate.estimateNumber || 'DRAFT'}_${clientSlug}.pdf`
 

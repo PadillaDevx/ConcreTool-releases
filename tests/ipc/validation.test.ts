@@ -255,8 +255,13 @@ describe('validateListOptions', () => {
 
     it('validates and clamps limit and offset', () => {
         const result = validateListOptions({ limit: 200, offset: -5 })
-        expect(result.limit).toBe(100)
+        expect(result.limit).toBe(200) // within 1..500 cap
         expect(result.offset).toBe(0)
+    })
+
+    it('clamps limit above 500 to 500', () => {
+        const result = validateListOptions({ limit: 9999 })
+        expect(result.limit).toBe(500)
     })
 
     it('accepts valid status filter', () => {

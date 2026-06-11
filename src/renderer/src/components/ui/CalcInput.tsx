@@ -1,10 +1,10 @@
-import React from 'react'
+import type { ReactNode } from 'react'
 import { InputNumber } from 'antd'
 import type { InputNumberProps } from 'antd'
 
 interface CalcInputProps extends Omit<InputNumberProps, 'readOnly'> {
     readOnly?: boolean
-    suffix?: React.ReactNode
+    suffix?: ReactNode
 }
 
 /**

@@ -53,24 +53,28 @@ describe('getEffectiveStatus', () => {
         expect(getEffectiveStatus({ status: 'rejected', created_at: oldDate })).toBe('rejected')
     })
 
-    it('returns sent unchanged regardless of age', () => {
-        expect(getEffectiveStatus({ status: 'sent', created_at: oldDate })).toBe('sent')
+    it('keeps sent when less than 30 days old', () => {
+        expect(getEffectiveStatus({ status: 'sent', created_at: freshDate })).toBe('sent')
+    })
+
+    it('keeps pending when less than 30 days old', () => {
+        expect(getEffectiveStatus({ status: 'pending', created_at: freshDate })).toBe('pending')
     })
 
     it('returns draft when less than 30 days old', () => {
         expect(getEffectiveStatus({ status: 'draft', created_at: freshDate })).toBe('draft')
     })
 
-    it('returns pending when less than 30 days old', () => {
-        expect(getEffectiveStatus({ status: 'pending', created_at: freshDate })).toBe('pending')
-    })
-
-    it('returns draft unchanged regardless of age', () => {
+    it('returns draft unchanged regardless of age (drafts never auto-expire)', () => {
         expect(getEffectiveStatus({ status: 'draft', created_at: oldDate })).toBe('draft')
     })
 
-    it('returns pending unchanged regardless of age', () => {
-        expect(getEffectiveStatus({ status: 'pending', created_at: oldDate })).toBe('pending')
+    it('treats stale sent estimates as expired', () => {
+        expect(getEffectiveStatus({ status: 'sent', created_at: oldDate })).toBe('expired')
+    })
+
+    it('treats stale pending estimates as expired', () => {
+        expect(getEffectiveStatus({ status: 'pending', created_at: oldDate })).toBe('expired')
     })
 
     it('returns expired only when stored as expired', () => {

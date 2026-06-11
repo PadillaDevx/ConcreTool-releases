@@ -1,4 +1,4 @@
-import React from 'react'
+import { useState } from 'react'
 import { Form, Row, Col, Switch } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useEstimateStore } from '../../store/estimateStore'
@@ -16,7 +16,7 @@ export function GravelSection({ areaId }: GravelSectionProps) {
     const area = useArea(areaId)
     const setGravel = useEstimateStore((s) => s.setGravel)
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
-    const [manualOpen, setManualOpen] = React.useState<boolean | null>(null)
+    const [manualOpen, setManualOpen] = useState<boolean | null>(null)
 
     if (!area) return null
     const { gravel } = area

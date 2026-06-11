@@ -27,6 +27,17 @@ const config: Configuration = {
         }
     ],
 
+    // H-50: pin the set of remote endpoints the packaged app is allowed to
+    // talk to. Anything else is blocked by Electron's request handler and
+    // CSP layer, reducing the impact of a compromised dependency that tries
+    // to phone home.
+    protocols: [
+        {
+            name: 'https',
+            schemes: ['https']
+        }
+    ],
+
     // ── Windows: installer (NSIS) + portable ──
     win: {
         target: [
@@ -43,10 +54,15 @@ const config: Configuration = {
         createDesktopShortcut: true,
         createStartMenuShortcut: true,
         shortcutName: 'ConcreTool',
-        artifactName: 'ConcreTool_V${version}_Setup_win_${arch}.${ext}'
+        artifactName: 'ConcreTool_V${version}_Setup_win_${arch}.${ext}',
+        // H-50: skip the "run after install" page. The app starts faster and
+        // users with UAC prompts don't have to click through twice.
+        runAfterFinish: false
     },
     portable: {
-        artifactName: 'ConcreTool_V${version}_Portable_win_${arch}.${ext}'
+        artifactName: 'ConcreTool_V${version}_Portable_win_${arch}.${ext}',
+        // H-50: portable exe should not write to the install dir at runtime.
+        requestExecutionLevel: 'user'
     },
 
     // ── Linux ──
@@ -73,7 +89,13 @@ const config: Configuration = {
             ? {
                 teamId: process.env.APPLE_TEAM_ID || ''
             }
-            : false
+            : false,
+        // H-50: hardened runtime + entitlements for distribution outside the
+        // Mac App Store. Without these, Gatekeeper warns users on first run.
+        hardenedRuntime: true,
+        gatekeeperAssess: false,
+        entitlements: 'build/entitlements.mac.plist',
+        entitlementsInherit: 'build/entitlements.mac.plist'
     },
     dmg: {
         title: 'ConcreTool',

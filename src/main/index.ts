@@ -48,7 +48,11 @@ if (!gotTheLock) {
                 preload: join(__dirname, '../preload/index.js'),
                 contextIsolation: true,
                 nodeIntegration: false,
-                sandbox: false,
+                // H-17: enable sandbox so a compromised renderer (e.g. via a
+                // 3rd-party npm package) cannot use Node APIs to escape the
+                // isolated world. The preload only uses the contextBridge +
+                // ipcRenderer APIs which are available under sandbox.
+                sandbox: true,
                 webSecurity: true,
                 allowRunningInsecureContent: false,
                 experimentalFeatures: false

@@ -1,4 +1,3 @@
-import React from 'react'
 import { useUnits } from '../../hooks/useUnits'
 
 type UnitType = 'area' | 'volume' | 'length' | 'thickness'

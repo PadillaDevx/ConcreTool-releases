@@ -1,4 +1,4 @@
-import React from 'react'
+import { useState } from 'react'
 import { Form, Row, Col, Switch, Button, Input, Divider } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -24,7 +24,7 @@ export function DemolitionSection({ areaId }: DemolitionSectionProps) {
     const area = useArea(areaId)
     const { displayLength, displayArea, lengthLabel, areaLabel, unitSystem } = useUnits()
     const { toDisplay: priceDisplay, toStore: priceStore, symbol: currSymbol } = usePriceInput()
-    const [manualOpen, setManualOpen] = React.useState<boolean | null>(null)
+    const [manualOpen, setManualOpen] = useState<boolean | null>(null)
 
     if (!area) return null
     const { demolition } = area

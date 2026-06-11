@@ -4,13 +4,24 @@ import type { AppSettings } from '../types/settings'
 import { formatCurrency } from './currency'
 import { formatDate } from './dates'
 import { EXCEL } from './colors'
-import { t } from '../i18n'
+import i18n from '../i18n'
 
 interface ExportOptions {
     rows: EstimateRow[]
     settings: AppSettings
     dateFrom: string
     dateTo: string
+}
+
+// H-40: Excel export must honour the settings-stored language, not whatever
+// i18n.language happens to be at the moment of generation. Re-deriving the
+// translator up-front is the safest pattern.
+function buildT(lang: string) {
+    // i18next requires the language to be set globally before t() picks it up
+    // in non-React contexts. We change and restore to avoid side effects.
+    const previous = i18n.language
+    if (previous !== lang) i18n.changeLanguage(lang)
+    return (key: string) => i18n.t(key) as string
 }
 
 /**
@@ -27,6 +38,7 @@ export async function generateLedgerExcel({
     const curr = settings.currency
     const rate = settings.exchangeRate
     const locale = lang === 'es' ? 'es-MX' : 'en-US'
+    const t = buildT(lang)
 
     const fmtRange = (iso: string) => {
         try {

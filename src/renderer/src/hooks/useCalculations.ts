@@ -4,6 +4,11 @@ import { useEstimateStore } from '../store/estimateStore'
 /**
  * Returns computed totals for a single service area (by id)
  * and the overall grand total.
+ *
+ * H-13: only re-derives the area object when its reference actually changes
+ * (it does inside `recalcArea`, which rebuilds the whole `ServiceArea`).
+ * Other `serviceAreas` operations that don't touch the target area won't
+ * invalidate the memo.
  */
 export function useCalculations(areaId?: string) {
     const serviceAreas = useEstimateStore((s) => s.current.serviceAreas)

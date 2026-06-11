@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { rowToClient } from '../utils/rowMapping'
 
 export interface ClientRow {
     id: number
@@ -35,7 +36,10 @@ export const useClientsStore = create<ClientsState & ClientsActions>()((set, get
         set({ isLoading: true })
         try {
             const q = query ?? get().searchQuery
-            const rows = (await window.electronAPI.clients.list(q || undefined)) as unknown as ClientRow[]
+            // H-19: route every DB read through the centralised mapper so
+            // we never have `as unknown as ClientRow` scattered around.
+            const raw = await window.electronAPI.clients.list(q || undefined)
+            const rows: ClientRow[] = Array.isArray(raw) ? raw.map(rowToClient) : []
             set({ clients: rows, isLoading: false })
         } catch {
             set({ isLoading: false })
@@ -43,13 +47,15 @@ export const useClientsStore = create<ClientsState & ClientsActions>()((set, get
     },
 
     saveClient: async (payload) => {
-        const row = (await window.electronAPI.clients.save(payload as never)) as unknown as ClientRow
+        const raw = await window.electronAPI.clients.save(payload as never)
+        const row = rowToClient(raw)
         set((s) => ({ clients: [...s.clients, row].sort((a, b) => a.name.localeCompare(b.name)) }))
         return row
     },
 
     updateClient: async (id, payload) => {
-        const row = (await window.electronAPI.clients.update(id, payload as never)) as unknown as ClientRow
+        const raw = await window.electronAPI.clients.update(id, payload as never)
+        const row = rowToClient(raw)
         set((s) => ({
             clients: s.clients.map((c) => (c.id === id ? row : c)).sort((a, b) => a.name.localeCompare(b.name))
         }))

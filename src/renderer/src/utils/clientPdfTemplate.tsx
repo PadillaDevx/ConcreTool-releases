@@ -1,4 +1,3 @@
-import React from 'react'
 import { Document, Page, View, Text, StyleSheet, Image } from '@react-pdf/renderer'
 import type { EstimateRow } from '../types/estimate'
 import type { ClientRow } from '../store/clientsStore'
@@ -73,9 +72,10 @@ interface ClientPDFProps {
     client: ClientRow
     estimates: EstimateRow[]
     settings: AppSettings
+    logoDataUrl?: string
 }
 
-export function ClientPDF({ client, estimates, settings }: ClientPDFProps) {
+export function ClientPDF({ client, estimates, settings, logoDataUrl }: ClientPDFProps) {
     const lang = settings.language
     const curr = settings.currency
     const rate = settings.exchangeRate
@@ -89,8 +89,8 @@ export function ClientPDF({ client, estimates, settings }: ClientPDFProps) {
                 {/* Header */}
                 <View style={s.header}>
                     <View>
-                        {company.logoPath ? (
-                            <Image src={company.logoPath} style={s.logo} />
+                        {(logoDataUrl ?? (company.logoPath?.startsWith('data:') ? company.logoPath : undefined)) ? (
+                            <Image src={(logoDataUrl ?? company.logoPath) as string} style={s.logo} />
                         ) : (
                             <Text style={{ ...s.companyName, fontSize: 20 }}>C</Text>
                         )}

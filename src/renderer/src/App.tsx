@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { App as AntApp, ConfigProvider, Spin, theme as antdTheme } from 'antd'
 import { AppHolder, getModal } from './utils/appHolder'
@@ -6,6 +6,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from './store/settingsStore'
 import { useEstimateStore } from './store/estimateStore'
+import { useEstimatesListStore } from './store/estimatesListStore'
 import { lightTheme, darkTheme } from './theme'
 import { C } from './utils/colors'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -40,6 +41,11 @@ function useContextMenu() {
 /** Hook: intercept Electron window close when the estimate has unsaved changes */
 function useCloseGuard() {
     const { t } = useTranslation()
+    // H-37: capture the current t() in a ref so the listener doesn't have
+    // to be re-registered every time the active language changes. The
+    // bridge already returns a stable cleanup per call.
+    const tRef = useRef(t)
+    useEffect(() => { tRef.current = t }, [t])
 
     useEffect(() => {
         const cleanup = window.electronAPI.system.onCloseRequested(() => {
@@ -48,14 +54,15 @@ function useCloseGuard() {
                 window.electronAPI.system.confirmClose()
                 return
             }
+            const tt = tRef.current
             getModal().confirm({
-                title: t('common.unsavedTitle'),
-                content: t('common.unsavedMessage'),
+                title: tt('common.unsavedTitle'),
+                content: tt('common.unsavedMessage'),
                 icon: <ExclamationCircleOutlined style={{ color: C.warning, fontSize: 20 }} />,
                 width: 440,
                 centered: true,
-                okText: t('common.discard'),
-                cancelText: t('common.stay'),
+                okText: tt('common.discard'),
+                cancelText: tt('common.stay'),
                 okButtonProps: { danger: true, size: 'large' },
                 cancelButtonProps: { size: 'large' },
                 onOk: () => {
@@ -64,14 +71,19 @@ function useCloseGuard() {
             })
         })
         return cleanup
-    }, [t])
+    }, [])
 }
 
 export default function App() {
     const { settings, isLoading, loadSettings } = useSettingsStore()
+    const refreshCount = useEstimatesListStore((s) => s.refreshCount)
 
     // Load settings from electron-store on first load
     useEffect(() => { loadSettings() }, [loadSettings])
+
+    // H-35: refresh the sidebar badge count once on app start so it is
+    // correct on every route, not only on /history or /dashboard.
+    useEffect(() => { refreshCount() }, [refreshCount])
 
     // Native right-click context menu (Mac trackpad + mouse)
     useContextMenu()
